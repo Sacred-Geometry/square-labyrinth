@@ -172,7 +172,6 @@ a{color:var(--bronze)}
     </div>
     <textarea id="cfgBox" spellcheck="false" aria-label="Design as JSON" placeholder="Paste a design here and press Apply." hidden></textarea>
     <div class="row" id="cfgApplyRow" hidden><button id="cfgApply">Apply</button><button id="cfgClose">Close</button></div>
-    <p class="note">The floor inlays, your own image, the entrance plaque and banner pictures come to the square in a later step.</p>
     <h2>Canopy</h2>
     <label class="field"><span>Pyramid canopy</span>
       <select id="roof">
@@ -220,8 +219,7 @@ a{color:var(--bronze)}
         <option value="obelisk">Obelisk</option>
       </select></label>
     <p class="note" id="statueNote">One statue stands on the wall cap in every bay of the colonnades (5′ figures on a Φ plinth that fits the wall), and one tops the open-corner marker. The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modelled in the page. The bay statues show with open colonnades.</p>
-    <!-- The circular's options below have no square placement yet: they stay hidden until S10 fits them (see docs/HANDOFF.md). -->
-    <div class="later" hidden>
+    <h2>Floor, image and plaque</h2>
     <label class="field"><span>Center floor inlay</span>
       <select id="inlay">
         <option value="sun34">Sunflower spirals · 34 one way, 55 the other</option>
@@ -242,8 +240,7 @@ a{color:var(--bronze)}
       <label class="tog"><input type="checkbox" id="tBannerImg">Image on the banners</label>
     </div>
     <label class="field"><span>Plaque inscription</span><input type="text" id="plaqueText" maxlength="60" placeholder="Optional, up to 60 characters" autocomplete="off"></label>
-    <p class="note" id="imgNote">One upload, three places: the center floor (choose Your own image above), a plaque on a raked stone beside the entrance ramp, and the banners on the drum (they need Banners on the drum, under Wind). The image is cropped to fit each place. It stays in this browser and is not part of Copy JSON.</p>
-    </div>
+    <p class="note" id="imgNote">The inlay is a disc of 21′ (a Fibonacci number) across the floor of the center court, round the foot of the spire. One upload, three places: that floor (choose Your own image above), a plaque on a raked stone on the plaza beside the east opening, and the banners on the beams (they need Banners, under Wind). The image is cropped to fit each place. It stays in this browser and is not part of Copy JSON.</p>
     <h2>Form</h2>
     <label class="field"><span>Tier heights, outer to inner ring</span>
       <select id="tierSet">
@@ -470,7 +467,7 @@ a{color:var(--bronze)}
     <button data-v="aerial">Aerial</button>
     <button data-v="approach">Approach</button>
     <button data-v="entrance">Entrance</button>
-    <button data-v="center" hidden>Center</button>
+    <button data-v="center">Center</button>
     <button data-v="plan">Plan</button>
     <button data-v="elevation">Elevation</button>
     <button data-v="rain">Rain</button>
@@ -939,6 +936,12 @@ function makeImageInlay(ink) {
   const t = new THREE.CanvasTexture(c), mt = new THREE.CanvasTexture(m); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = mt.anisotropy = ANISO;
   return { map: t, metal: mt };
 }
+// the center floor inlay: a disc 21′ (Fibonacci 21) across in the middle of the inner court, round the foot of the spire (the piers stand on it)
+const INLAY_R = 10.5;
+function buildInlay(grp) {
+  const g = new THREE.CircleGeometry(INLAY_R, 128).rotateX(-Math.PI / 2); g.translate(0, WY + 0.012, 0);
+  const m = new THREE.Mesh(g, M.inlay); m.receiveShadow = true; grp.add(m); return m;
+}
 function makeIvyLeaf() {
   const S = 64, c = cnv(S), x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath();
   for (let i = 0; i <= 60; i++) { const t = i / 60 * Math.PI * 2, r = 0.62 + 0.38 * Math.abs(Math.cos(1.5 * t)), px = 32 + 28 * r * Math.sin(t), py = 30 - 26 * r * Math.cos(t); i ? x.lineTo(px, py) : x.moveTo(px, py); }
@@ -1299,19 +1302,21 @@ function plaqueTexture(ink, text) {
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t;
 }
-// an entrance plaque Φ³ × Φ² ft on a raked stone 3′ high, east of the ramp and facing the approach, framed in the metal
+// An entrance plaque Φ³ × Φ² ft on a raked stone 3′ high, on the plaza north of the east opening (13′ out from the wall, 8′ up the wall from the
+// opening's edge), turned to face the approach and framed in the metal. Built round its own origin in a group that is placed and turned.
 function buildPlaque(grp) {
-  const w = PHI3, h = PHI2, mg = 1 / PHI3, Ls = h + 2 * mg, Hs = 3, dt = Math.sqrt(Ls * Ls - Hs * Hs), Wd = w + 2 * mg, bk = 0.5, yb = 0.14 + 0.2;
-  const xc = XR + Q / 2 + 0.75 + Wd / 2, zc = R0 + 6.8, S = [], F = [];
-  boxW(S, xc - Wd / 2 - 0.2, xc + Wd / 2 + 0.2, 0.14, yb, zc - dt / 2 - bk - 0.2, zc + dt / 2 + 0.2);   // footing
+  const w = PHI3, h = PHI2, mg = 1 / PHI3, Ls = h + 2 * mg, Hs = 3, dt = Math.sqrt(Ls * Ls - Hs * Hs), Wd = w + 2 * mg, bk = 0.5, yb = 0.2, S = [], F = [];
+  boxW(S, -Wd / 2 - 0.2, Wd / 2 + 0.2, -0.05, yb, -dt / 2 - bk - 0.2, dt / 2 + 0.2);   // footing
   const sh = new THREE.Shape([new V2(-dt / 2 - bk, 0), new V2(dt / 2, 0), new V2(-dt / 2, Hs), new V2(-dt / 2 - bk, Hs)]);
-  const g = new THREE.ExtrudeGeometry(sh, { depth: Wd, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(xc + Wd / 2, yb, zc);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: Wd, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(Wd / 2, yb, 0);
   g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i)); uvWorld(g, 0, 0, 0); S.push(g);
-  const th = -Math.asin(dt / Ls), ny = dt / Ls, nz = Hs / Ls, py = yb + Hs / 2, pz = zc, fb = 0.12;   // the slope's normal tilts up; the panel and frame stand 0.03 off it
-  const place = (geo, off) => { geo.rotateX(th); geo.translate(xc, py + ny * off, pz + nz * off); return geo; };
+  const th = -Math.asin(dt / Ls), ny = dt / Ls, nz = Hs / Ls, py = yb + Hs / 2, fb = 0.12;   // the slope's normal tilts up; the panel and frame stand 0.03 off it
+  const place = (geo, off) => { geo.rotateX(th); geo.translate(0, py + ny * off, nz * off); return geo; };
   for (const [bw, bh, ox, oy] of [[w + 2 * fb, fb, 0, (h + fb) / 2], [w + 2 * fb, fb, 0, -(h + fb) / 2], [fb, h, -(w + fb) / 2, 0], [fb, h, (w + fb) / 2, 0]]) F.push(place(new THREE.BoxGeometry(bw, bh, 0.1).translate(ox, oy, 0), 0.02));
-  addMesh(grp, S, M.stone); addMesh(grp, F, M.metal);
-  const me = new THREE.Mesh(place(new THREE.PlaneGeometry(w, h), 0.03), M.plaque); me.receiveShadow = true; grp.add(me);
+  const q = new THREE.Group(), px = HALF + 13, pz = OPEN0 - 8; q.position.set(px, 0, pz); q.rotation.y = Math.atan2(112 - px, 54 - pz);   // faces the walk to the opening
+  addMesh(q, S, M.stone); addMesh(q, F, M.metal);
+  const me = new THREE.Mesh(place(new THREE.PlaneGeometry(w, h), 0.03), M.plaque); me.receiveShadow = true; q.add(me);
+  grp.add(q);
 }
 // A chime hangs from the beam over the middle of every open bay: five bars in Φ^(−½) steps, a cord and a sail. `clear` is the height a plasma globe
 // takes under it (the chimes hang shorter to clear the globes).
@@ -2441,6 +2446,8 @@ function buildMonument() {
 // Wind, plasma, statues and planting (S9): groups in the monument, shown by setInfill()
 function buildDecor() {
   const mk = () => { const q = new THREE.Group(); monument.add(q); return q; };
+  REF.inlay = buildInlay(monument);
+  REF.plaque = mk(); buildPlaque(REF.plaque);
   REF.banners = mk(); REF.nBanners = buildBanners(REF.banners);
   REF.plasma = buildPlasma(monument, D());
   REF.chimes = mk(); REF.nChimes = buildChimes(REF.chimes, REF.plasma.nGlobes ? GLOBE_BASE + 2 * GLOBE_R + 0.2 : 0);
@@ -2764,6 +2771,7 @@ function viewDefs() {
     aerial: { p: [228, 196, 272], t: [0, 26, 0], fov: 40 },
     approach: { p: [150, 5.6, 150], t: [6, 34, -6], fov: 50 },
     entrance: { p: [86, Math.max(WY, 0) + EYE, 60], t: [20, 26, 20], fov: 62 },
+    center: { p: [13, WY + 58, 19], t: [0, WY, 0], fov: 38 },
     plan: { p: [0, 900, 0.01], t: [0, 0, 0], fov: 18, fixed: true },
     elevation: { p: [0, 72, 300], t: [0, 38, 0], fov: 32 },
     rain: { p: [190, 210, 250], t: [0, 10, 0], fov: 42 }
@@ -2909,6 +2917,7 @@ function updateSpecs() {
     ['Corner fountain', 'down the open-corner steps into a ' + ftin(BASIN[1] - BASIN[0]) + ' square pool'], ['Water', waterSpec()], ['Drainage', drainSpec()],
     ['Torches', $('#tTorches').checked ? torchSpec() : 'none'], ['Floor lights', floorSpec()],
     ['Wind', windSpec(D())], ['Plasma', plasmaSpec()], ['Planting', plantSpec()], ['Statues', statueSpec()],
+    ['Floor inlay', INLAY_SPEC[$('#inlay').value] + ', a disc ' + ftr(2 * INLAY_R) + ' across the center court (Fibonacci 21)'], ['Image and plaque', artSpec()],
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the opening'], ['Round trip', '≈ ' + (Math.round(TOTAL / 10) * 10).toLocaleString() + ' ft'],
     ['Colonnade infill', $('#infill').selectedOptions[0].textContent],
     ['Plaza', '233′ square (Fibonacci 233), hedged, with axial walks and a walk on the open-corner diagonal'],
@@ -2928,7 +2937,7 @@ function firstLoad() {   // nothing saved yet: set the controls to the default d
   const c = PRESETS.default.cfg;
   CFG_SEL.forEach(k => { $('#' + k).value = c[k]; });
   for (const [k, id] of Object.entries(CFG_CHK)) $('#' + id).checked = c[k];
-  $('#time').value = c.time; setTops(c.heights);
+  $('#time').value = c.time; $('#glow').value = c.glow; $('#plaqueText').value = c.plaqueText; setTops(c.heights);
 }
 function restore() { try { const s = JSON.parse(localStorage.getItem('phiSquare1') || 'null'); if (!s) { firstLoad(); return; }
   if (typeof s.palette === 'string' && LEGACY_PALETTE[s.palette]) { if (s.stone === undefined) s.stone = LEGACY_PALETTE[s.palette][0]; if (s.metal === undefined) s.metal = LEGACY_PALETTE[s.palette][1]; }   // saved before S10
@@ -2993,7 +3002,7 @@ function setInfill() {   // the colonnade bays: open, lattice screens, solid wal
   if (!REF.screen) return;
   const v = $('#infill').value, open = v === 'open', on = id => $('#' + id).checked;
   REF.screen.visible = v === 'screen'; REF.solid.visible = v === 'solid'; REF.hedge.visible = v === 'hedge'; REF.shrub.visible = v === 'shrub';
-  REF.banners.visible = on('tBanners'); REF.chimes.visible = open && on('tChimes');
+  REF.plaque.visible = on('tPlaque'); REF.banners.visible = on('tBanners'); REF.chimes.visible = open && on('tChimes');
   if (REF.plasma.globes) REF.plasma.globes.g.visible = open;
   if (REF.niches && REF.nNiches.bays) REF.nNiches.bays.visible = open;
   REF.vines.visible = on('tVines'); REF.planters.visible = on('tPlanters'); REF.ivy.visible = on('tIvy');
@@ -3038,17 +3047,31 @@ function designNotes() {
     'Night: torches ' + ($('#tTorches').checked ? torchSpec() : 'none') + ' · floor lights ' + floorSpec(),
     'Wind: ' + windSpec(D()) + ' · Plasma: ' + plasmaSpec(),
     'Planting: ' + plantSpec() + ' · Statues: ' + statueSpec(),
+    'Floor: ' + INLAY_SPEC[$('#inlay').value] + ' (a disc ' + ftr(2 * INLAY_R) + ' across the center court) · Image and plaque: ' + artSpec(),
     'My notes: '].join('\n');
 }
 // ---------- presets and saved designs ----------
 // A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-square-labyrinth', MYKEY = 'phiSquare1.presets', MY_MAX = 30;
-const CFG_SEL = ['tierSet', 'sides', 'base', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor'];
+const CFG_SEL = ['tierSet', 'sides', 'base', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'rainRate'];
 const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', skirt: 'tSkirt', spSculpt: 'tSpSculpt', spBeacon: 'tSpBeacon', spWater: 'tSpWater', spSolar: 'tSpSolar', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg' };
-const CFG_DEFAULT = { tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', oculus: true, skirt: false, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', pattern: 'ashlar', bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', time: 14, season: '80' };
+const CFG_DEFAULT = { tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', oculus: true, skirt: false, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', pattern: 'ashlar', bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', rainRate: '1', glow: 50, plaqueText: '', time: 14, season: '80' };
+// Named designs that show the range of the square. Each is a full design: whatever it leaves out comes from CFG_DEFAULT.
 const PRESETS = {
-  default: { label: 'Default', note: 'Gold leaf and white marble, open colonnades, the open corner to the southeast, at 38° N on an equinox afternoon.', cfg: {} }
+  default: { label: 'Default', note: 'Gold leaf and white marble, open colonnades, the open corner to the southeast, at 38° N on an equinox afternoon.', cfg: {} },
+  classic: { label: 'Classic · as modeled', note: 'The monument as the 89 mm study model drew it: travertine and bronze, tiers rising on the north and west, open sky, open colonnades, a raised plinth, the sunflower floor 34 · 55.',
+    cfg: { stone: 'travertine', metal: 'bronze' } },
+  pyramid: { label: 'Four-sided pyramid', note: 'Tier tops 13 · 21 · 34 · 55 on all four sides, so the colonnades step up like the faces of a pyramid; limestone and brass, orange banners and chimes, the sunflower floor 55 · 89.',
+    cfg: { sides: 'four', tierSet: 'fibRise', stone: 'limestone', metal: 'brass', inlay: 'sun55', banners: true, bannerColor: 'orange', chimes: true } },
+  glass: { label: 'Glass pyramid', note: 'A glass roof on silver ribs over four stepped sides, the gilded sculptural spire and its beacon, a golden sphere and the Flower of Life on the floor; white marble, late afternoon.',
+    cfg: { roof: 'glass', sides: 'four', tierSet: 'fibRise', stone: 'marble', metal: 'silver', inlay: 'flower', spSculpt: true, spBeacon: true, centerPiece: 'sphere', time: 16 } },
+  canvas: { label: 'Canvas pavilion', note: 'Tensioned canvas over lattice screens, sandstone and copper on herringbone floors; green banners, chimes and vines in a fresh breeze, a kinetic sculpture under the spire.',
+    cfg: { roof: 'canvas', infill: 'screen', stone: 'sandstone', metal: 'copper', pattern: 'herring', inlay: 'rings', centerPiece: 'kinetic', banners: true, bannerColor: 'green', chimes: true, vines: true, planters: true, windStr: 'fresh', season: '172' } },
+  sunken: { label: 'Sunken garden', note: 'The walkways 6′ below grade behind clipped hedge walls, with rills, the reflecting channel, spouts and the water spire; limestone and bronze, vines and planters, the Water-bearer at the center.',
+    cfg: { base: 'sunk6', infill: 'hedge', stone: 'limestone', metal: 'bronze', pattern: 'incertum', inlay: 'nest', rills: true, reflect: true, spouts: true, spWater: true, vines: true, planters: true, ivy: true, centerPiece: 'bearer', season: '172', time: 11 } },
+  night: { label: 'Night fire', note: 'After dark: basalt and copper, a standing brazier for every torch (34 · 21 · 13 · 8), the lit beacon, a Tesla coil under the spire and violet banners, at full glow on a winter night.',
+    cfg: { stone: 'basalt', metal: 'copper', torchStyle: 'brazier', torchCount: 'full', spSculpt: true, spBeacon: true, centerPiece: 'tesla', globes: true, banners: true, bannerColor: 'violet', arcColor: 'rose', inlay: 'rings', glow: 80, season: '355', time: 20 } }
 };
 for (const p of Object.values(PRESETS)) p.cfg = { ...CFG_DEFAULT, ...p.cfg };
 
@@ -3056,7 +3079,7 @@ function getConfig() {
   const c = { app: CFG_APP, v: 1 };
   CFG_SEL.forEach(k => { c[k] = $('#' + k).value; });
   for (const [k, id] of Object.entries(CFG_CHK)) c[k] = $('#' + id).checked;
-  c.time = +$('#time').value; c.heights = TIERS.map(t => +t[1].toFixed(3));
+  c.time = +$('#time').value; c.glow = +$('#glow').value; c.plaqueText = $('#plaqueText').value; c.heights = TIERS.map(t => +t[1].toFixed(3));
   return c;
 }
 // four tier tops above grade, each between 8′ and 84′ (under the spire's cross plates and apex), or null
@@ -3069,6 +3092,8 @@ function cleanConfig(raw) {
   const c = {}, ignored = [], num = (v, lo, hi) => { v = typeof v === 'string' && v.trim() !== '' ? +v : v; return typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : NaN; };
   const put = (k, v) => { if (v === undefined || (typeof v === 'number' && isNaN(v)) || v === null) ignored.push(k); else c[k] = v; };
   if (raw.time !== undefined) put('time', Math.round(num(raw.time, 5, 21.5) * 4) / 4);
+  if (raw.glow !== undefined) put('glow', Math.round(num(raw.glow, 0, 100) / 5) * 5);
+  if (raw.plaqueText !== undefined) put('plaqueText', typeof raw.plaqueText === 'string' ? raw.plaqueText.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 60) : NaN);
   for (const k of CFG_SEL) if (raw[k] !== undefined) put(k, (typeof raw[k] === 'string' || typeof raw[k] === 'number') && [...$('#' + k).options].some(o => o.value === String(raw[k])) ? String(raw[k]) : NaN);
   for (const k of Object.keys(CFG_CHK)) if (raw[k] !== undefined) put(k, typeof raw[k] === 'boolean' ? raw[k] : NaN);
   if (raw.heights !== undefined) put('heights', cleanHeights(raw.heights) || NaN);
@@ -3078,6 +3103,8 @@ function applyConfig(c) {
   CFG_SEL.forEach(k => { if (c[k] !== undefined) $('#' + k).value = c[k]; });
   for (const [k, id] of Object.entries(CFG_CHK)) if (c[k] !== undefined) $('#' + id).checked = c[k];
   if (c.time !== undefined) $('#time').value = c.time;
+  if (c.glow !== undefined) $('#glow').value = c.glow;
+  if (c.plaqueText !== undefined) $('#plaqueText').value = c.plaqueText;
   if (c.heights) setTops(c.heights); else if (c.tierSet && TIER_SETS[c.tierSet]) setTops(TIER_SETS[c.tierSet]);
   setInlay(); applyMaterials();
   syncForm(); setForm(); setBearing(); updateSun();
