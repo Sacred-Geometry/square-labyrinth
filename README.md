@@ -56,10 +56,11 @@ The STL is one merged, axis-aligned mesh (2,594 triangles). It was decomposed by
 ## Using the viewer
 
 - **Views:** Aerial, Approach (eye level from the southeast walk), Entrance (on the entrance landing), Plan, Elevation (from the south) and **Walk the path**. The walk is a first-person tour at 5′-5″ eye height: in to the center, a pause to look up the spire, then back out through the south exit. It has 1×, 4× and 10× speed. The views can be linked directly, for example `#walk` or `#plan`.
-- **Sun:** time of day from 5 am to 9:30 pm and a season (winter, equinox, summer). This is a sun study at about 38° N in solar time. After sunset the line-point uplights, center light well and plaza lamps come on.
-- **Material palette:** Bronze · travertine (default), Silver · granite, Gold · white marble, Weathering steel · concrete.
+- **Sun:** time of day from 5 am to 9:30 pm and a season (winter, spring, summer, autumn), in solar time at the latitude chosen in the Design sheet (38° N by default). After sunset the line-point uplights, center light well and plaza lamps come on.
+- **Design sheet:** presets (Default, plus your own saved in the browser), Copy and Paste JSON, Export PNG; stone, metal and coursing pattern (gold leaf and white marble by default); which way the open corner faces (southeast by default), a mirrored plan, and the latitude. Copy design notes puts the current settings and measures on the clipboard.
 - **Colonnade infill:** open (as modeled), diamond-lattice metal screens, or solid stone walls up to the lintels.
 - **Toggles:** people, labels and dimensions (off by default), plaza trees, and soft-shadow ambient occlusion (heavier on the GPU).
+- The page shares its shell with the [Circular Labyrinth](https://sacred-geometry.github.io/circular-labyrinth/). Its walls, roof, water, wind, planting, torches and statues come to the square in later steps.
 - The title box and the settings bar can each be minimized with their ×.
 - Drag to orbit, right-drag or two fingers to pan, and scroll or pinch to zoom. Esc leaves the walk.
 
@@ -70,12 +71,14 @@ index.html        The whole rendering in one file: HTML, CSS and an ES-module sc
 README.md         This file
 LICENSE           MIT for the code; the design is CC BY-NC 4.0 (see below)
 AGENTS.md         Notes for coding agents (CLAUDE.md points to it)
+statues/          Three original statue figures as compressed glTF (CC0), for later steps
+tools/            make-statues.mjs, which models the statues (dev only)
 docs/             BUILD-PLAN.md (the step list) and HANDOFF.md (current state)
 .claude/commands/ Session commands for Claude Code
 .github/workflows/unpack-zip.yml   Unpacks an uploaded zip into the repo
 ```
 
-There is no build step. `index.html` loads three.js 0.170.0 from jsDelivr through an import map. All textures (travertine, pavers, grass, bark, leaves, bronze patina) are generated procedurally in the browser, so the repo has no image assets.
+There is no build step. `index.html` loads three.js 0.170.0 from jsDelivr through an import map. All textures (stone, pavers, grass, bark, leaves, metal) are generated procedurally in the browser, so the only binaries are the statue files.
 
 ## Publishing on GitHub Pages
 
