@@ -1630,8 +1630,9 @@ function solarMarks() {   // where the apex's shadow lands at solar noon on the 
     const sw = sunVec(12, doy, lat), o = { name, el: Math.asin(sw.y) / DEG, dir: sw.z > 0 ? 'north' : 'south', ok: false };
     if (sw.y > 0.02) {
       const l = sw.clone().transformDirection(inv); let h = APEX - WY, x = -l.x * h / l.y, z = -l.z * h / l.y, c = Math.max(Math.abs(x), Math.abs(z)), at = WY;
-      if (c > HALF) { h = APEX; x = -l.x * h / l.y; z = -l.z * h / l.y; c = Math.max(Math.abs(x), Math.abs(z)); at = 0; }
-      Object.assign(o, { x, y: -z, d: Math.hypot(x, z), at, ok: c <= 116, plaza: c > HALF });
+      let wall = false;
+      if (c > HALF) { h = APEX; x = -l.x * h / l.y; z = -l.z * h / l.y; c = Math.max(Math.abs(x), Math.abs(z)); at = 0; wall = c <= HALF; }   // past the floor's edge: onto the plaza at grade; in a sunken court grade is nearer in, and the shadow lands on the court wall
+      Object.assign(o, { x, y: -z, d: Math.hypot(x, z), at, wall, ok: !wall && c <= 116, plaza: c > HALF });
     }
     out.push(o);
   }
@@ -1664,7 +1665,7 @@ function spireWater(g) {
 }
 function spireBeacon(g) {   // a lamp in the apex, a halo and a column of light above it; it pulses on an 8-second cycle (Fibonacci) and shows after dusk
   const light = new THREE.PointLight('#ffd9a0', 0, 170, 1.4); light.position.set(0, APEX + 1, 0); g.add(light);
-  const sprites = [], mk = (y, size, op) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlow('rgba(255,214,150,.9)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, toneMapped: false })); sp.scale.set(size, size, 1); sp.position.set(0, y, 0); sp.renderOrder = 2; g.add(sp); sprites.push([sp, op]); };
+  const sprites = [], glowMap = makeGlow('rgba(255,214,150,.9)'), mk = (y, size, op) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, toneMapped: false })); sp.scale.set(size, size, 1); sp.position.set(0, y, 0); sp.renderOrder = 2; g.add(sp); sprites.push([sp, op]); };
   mk(APEX + 0.5, 18, 0.9);
   for (let i = 0; i < 9; i++) mk(APEX + 4 + i * 5, 8 + i * 0.6, 0.55 - i * 0.04);
   REF.beacon = { light, sprites }; addAnim((dt, t) => setBeacon(t), 'spire'); setBeacon(0);
@@ -1675,7 +1676,7 @@ function setBeacon(t) {
   b.light.visible = k > 0.02; b.light.intensity = 1700 * k; b.sprites.forEach(([sp, o]) => { sp.visible = k > 0.01; sp.material.opacity = o * k; });
 }
 function spireSolar(g) {   // a bronze meridian on the floor, and a mark where the apex's shadow lands at noon on each of the three days
-  const marks = solarMarks().filter(m => m.ok); if (!marks.length) return;
+  const marks = solarMarks().filter(m => m.ok && m.d > 0.5); if (!marks.length) return;   // a mark under the apex (the sun overhead) has no direction to draw
   const far = marks.reduce((a, m) => m.d > a.d ? m : a), ux = far.x / far.d, uy = far.y / far.d, c = Math.max(Math.abs(ux), Math.abs(uy)), rIn = HALF / c;
   const L = [], D = [], seg = (r0, r1, yb) => boxSeg(L, ux * r0, -uy * r0, ux * r1, -uy * r1, 0.3, yb, yb + 0.03);
   seg(4.6, Math.min(far.d, rIn), WY + 0.01); if (far.d > rIn + 1) seg(rIn + 0.3, far.d, 0.01);
@@ -1696,7 +1697,7 @@ function spireSpec() {
   if ($('#tSpSculpt').checked) li.push('sculptural: the piers gilded and a golden helix of 5 turns round them to 57′');
   if ($('#tSpBeacon').checked) li.push('lit beacon at the apex after dusk, pulsing on an 8-second cycle');
   if ($('#tSpWater').checked) li.push('water down the stepped piers: two sheets Φ ft wide, 85′ into the light well');
-  if ($('#tSpSolar').checked) li.push('solar marker at ' + $('#lat').selectedOptions[0].textContent.split(' · ')[0] + ': ' + solarMarks().map(m => m.name.toLowerCase() + ' noon ' + (m.y === undefined ? 'no shadow (sun ' + m.el.toFixed(0) + '°)' : m.ok ? ftr(m.d) + ' ' + m.dir + (m.plaza ? ' on the plaza' : '') + ' (sun ' + m.el.toFixed(0) + '°)' : 'off the plaza, ' + ftr(m.d) + ' ' + m.dir)).join(', '));
+  if ($('#tSpSolar').checked) li.push('solar marker at ' + $('#lat').selectedOptions[0].textContent.split(' · ')[0] + ': ' + solarMarks().map(m => m.name.toLowerCase() + ' noon ' + (m.y === undefined ? 'no shadow (sun ' + m.el.toFixed(0) + '°)' : m.ok ? ftr(m.d) + ' ' + m.dir + (m.plaza ? ' on the plaza' : '') + ' (sun ' + m.el.toFixed(0) + '°)' : m.wall ? 'falls on the sunken court’s wall' : 'off the plaza, ' + ftr(m.d) + ' ' + m.dir)).join(', '));
   return li.length ? li.join('; ') : 'the stepped piers as modeled';
 }
 const centerSpec = () => { const v = $('#centerPiece').value; return v === 'none' ? 'open floor under the spire' : $('#centerPiece').selectedOptions[0].textContent + ', scaled to ×' + Math.min(1, CELL_R / PIECE_R[v]).toFixed(2) + ' or less to stand in the free cell under the cross plates'; };

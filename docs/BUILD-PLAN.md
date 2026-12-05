@@ -15,7 +15,7 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 ## Phase 2 · Shared design core
 - [x] S5 Rebuild on the circular's v1.0 page with the square geometry (Opus · high)
 - [x] S6 Square form: tier heights, rising sides and base level (Opus · high)
-- [ ] S7 Pyramid canopy (glass or canvas) and the spire program (Sonnet · high)
+- [x] S7 Pyramid canopy (glass or canvas) and the spire program (Sonnet · high)
 
 ## Phase 3 · Elements and decoration
 - [ ] S8 Fit water, drainage, torches and the night program to the square (Sonnet · high)
