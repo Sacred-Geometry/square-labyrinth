@@ -18,7 +18,7 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 - [x] S7 Pyramid canopy (glass or canvas) and the spire program (Sonnet · high)
 
 ## Phase 3 · Elements and decoration
-- [ ] S8 Fit water, drainage, torches and the night program to the square (Sonnet · high)
+- [x] S8 Fit water, drainage, torches and the night program to the square (Sonnet · high)
 - [ ] S9 Fit wind, plasma, planting and statues to the square (Sonnet · high)
 
 ## Phase 4 · Interactive info
