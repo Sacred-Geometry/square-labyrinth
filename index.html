@@ -172,7 +172,7 @@ a{color:var(--bronze)}
     </div>
     <textarea id="cfgBox" spellcheck="false" aria-label="Design as JSON" placeholder="Paste a design here and press Apply." hidden></textarea>
     <div class="row" id="cfgApplyRow" hidden><button id="cfgApply">Apply</button><button id="cfgClose">Close</button></div>
-    <p class="note">The circular's wind, planting and niche statues come to the square in later steps, fitted to its tiers, diagonals, open corner and spire.</p>
+    <p class="note">The floor inlays, your own image, the entrance plaque and banner pictures come to the square in a later step.</p>
     <h2>Canopy</h2>
     <label class="field"><span>Pyramid canopy</span>
       <select id="roof">
@@ -198,6 +198,8 @@ a{color:var(--bronze)}
         <option value="none" selected>Open floor</option>
         <option value="sphere">Golden sphere and armillary</option>
         <option value="plasma">Plasma globe, large</option>
+        <option value="tesla">Tesla coil · copper, with arcs</option>
+        <option value="kinetic">Kinetic sculpture · three rotors and a vane</option>
         <optgroup label="Statues on a Φ plinth">
           <option value="wayfarer">Wayfarer · figure</option>
           <option value="bearer">Water-bearer · figure</option>
@@ -206,9 +208,7 @@ a{color:var(--bronze)}
         </optgroup>
       </select></label>
     <p class="note" id="centerNote"></p>
-    <!-- The circular's options below have no square placement yet: they stay hidden until S9 and S10 fit them (see docs/HANDOFF.md). -->
-    <div class="later" hidden>
-    <label class="field"><span>Arcade niche statues</span>
+    <label class="field"><span>Statues in the colonnade bays</span>
       <select id="niche">
         <option value="none" selected>None</option>
         <option value="cycle">The three figures in turn</option>
@@ -219,7 +219,9 @@ a{color:var(--bronze)}
         <option value="spiral">Golden spiral</option>
         <option value="obelisk">Obelisk</option>
       </select></label>
-    <p class="note" id="statueNote">One statue stands in each arched recess of the spoke walls, on a plinth in Φ tiers. The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modelled in the page. Niche statues show with stone spoke walls.</p>
+    <p class="note" id="statueNote">One statue stands on the wall cap in every bay of the colonnades (5′ figures on a Φ plinth that fits the wall), and one tops the open-corner marker. The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modelled in the page. The bay statues show with open colonnades.</p>
+    <!-- The circular's options below have no square placement yet: they stay hidden until S10 fits them (see docs/HANDOFF.md). -->
+    <div class="later" hidden>
     <label class="field"><span>Center floor inlay</span>
       <select id="inlay">
         <option value="sun34">Sunflower spirals · 34 one way, 55 the other</option>
@@ -331,8 +333,6 @@ a{color:var(--bronze)}
       <label class="tog"><input type="checkbox" id="tSpouts">Wall spouts</label>
     </div>
     <p class="note">Three rills, one beside each diagonal; a channel Φ² ft wide round the plaza, open across the two causeways; eight spouts from the parapets into the slot drains. The corner fountain always runs. Press <b>Rain</b> in the dock to follow the water.</p>
-    <!-- The circular's options below have no square placement yet: they stay hidden until S9 and S10 fit them (see docs/HANDOFF.md). -->
-    <div class="later" hidden>
     <h2>Wind</h2>
     <label class="field"><span>Wind from</span>
       <select id="windDir">
@@ -358,10 +358,10 @@ a{color:var(--bronze)}
         <option value="violet">Violet</option>
       </select></label>
     <div class="checks">
-      <label class="tog"><input type="checkbox" id="tBanners" checked>Banners on the drum</label>
-      <label class="tog"><input type="checkbox" id="tChimes" checked>Wind chimes in the arcades</label>
+      <label class="tog"><input type="checkbox" id="tBanners" checked>Banners on the beams and the spire</label>
+      <label class="tog"><input type="checkbox" id="tChimes" checked>Wind chimes in the bays</label>
     </div>
-    <p class="note">Thirteen banners hang from the cornice, in any color of the rainbow, a chime in every open arcade bay, and the kinetic center piece turns its three rotors and points its vane into the wind. The compass is fixed, so turning the entrance changes how the wind meets the walls. Calm hangs them still.</p>
+    <p class="note">A banner hangs from the outer face of every beam over a bay, Φ² ft wide and Φ⁴ long, and four small ones hang from the spire’s cross plates, in any color of the rainbow. A chime hangs in every open bay, and the kinetic center piece turns its three rotors and points its vane into the wind. The compass is fixed, so turning the entrance changes how the wind meets the walls. Calm hangs them still.</p>
     <h2>Plasma</h2>
     <label class="field"><span>Arc rate</span>
       <select id="arcRate">
@@ -379,17 +379,16 @@ a{color:var(--bronze)}
         <option value="green">Green</option>
       </select></label>
     <div class="checks">
-      <label class="tog"><input type="checkbox" id="tGlobes" checked>Plasma globes in the arcades</label>
+      <label class="tog"><input type="checkbox" id="tGlobes" checked>Plasma globes in the bays</label>
     </div>
-    <p class="note">A glass plasma globe on the sill of every open arcade bay. Rate and color also drive the center Tesla coil and the large center plasma globe (pick it under Center piece). With globes on, the wind chimes hang shorter to clear them.</p>
+    <p class="note">A glass plasma globe on the wall cap of every open bay (in the right half of the bay when a statue stands in the left). Rate and color also drive the Tesla coil and the large plasma globe (pick them under Center piece, where they are scaled to the free cell under the spire’s cross plates). With globes on, the wind chimes hang shorter to clear them.</p>
     <h2>Planting</h2>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tVines" checked>Climbing vines</label>
-      <label class="tog"><input type="checkbox" id="tPlanters" checked>Planters on the cornices</label>
+      <label class="tog"><input type="checkbox" id="tPlanters" checked>Planters on the beams</label>
       <label class="tog"><input type="checkbox" id="tIvy">Ivy and flowers</label>
     </div>
-    <p class="note">Vines climb every pier and spoke wall with the season set below the dock: bare stems to 1/Φ² of the wall in winter, new leaves to 1/Φ in spring, the full wall in summer and in autumn colour. Planters (Φ³ ft long) sit over each arcade bay, between the coils, with trailing ivy. Choose Shrub walls under Walls for low 5′ shrub walls instead of stone.</p>
-    </div>
+    <p class="note">Vines climb both lane faces of every colonnade post and both faces of the three diagonals, with the season set below the dock: bare stems to 1/Φ² of the height in winter, new leaves to 1/Φ in spring, the full height in summer and in autumn colour (posts to 34′ at most). Planters (Φ³ ft long) sit on the beams over each bay with trailing ivy; Ivy and flowers hangs along the beam tops and the parapet caps. For hedge or shrub walls choose Hedge walls or Shrub walls, low, in the infill menu under the dock.</p>
     <h2>Features</h2>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tTorches" checked>Torches</label>
@@ -491,8 +490,8 @@ a{color:var(--bronze)}
       <option value="screen">Lattice screens</option>
       <option value="solid">Solid walls</option>
       <option value="colonnade" hidden disabled>Greek colonnade, walk-through</option>
-      <option value="hedge" hidden disabled>Hedge walls</option>
-      <option value="shrub" hidden disabled>Shrub walls, low</option>
+      <option value="hedge">Hedge walls</option>
+      <option value="shrub">Shrub walls, low</option>
     </select>
   </div>
   <div class="sep"></div>
@@ -1151,6 +1150,31 @@ function applyMetal() {
 }
 const applyMaterials = () => { applyStone(); applyMetal(); };
 
+// ---------- the colonnade bays (S9) ----------
+// Wind, plasma, statues and planting all sit in or on the colonnade bays. colBays() lists every bay that has a beam over it, tier k on side si
+// (0 north, 1 west, 2 south, 3 east; the south and east beams stand only where a wall, marker or diagonal carries them, as in buildMonument).
+// x, y: the bay's center on the tier line (plan feet); nx, ny: the outward normal; a, b: the two posts; yb, yt: the beam's underside and top;
+// wt: the wall cap under the bay (the sill); walled: a wall carries the whole bay, so something can stand on it; w: the clear span.
+function colBays() {
+  const four = $('#sides').value === 'four', out = [];
+  TIERS.forEach(([c, top], k) => {
+    const pts = GRID.filter(p => Math.abs(p) <= c + 1e-3), yb = top - 2 * HS, wt = k === 0 ? PT : PY;
+    const S = [[p => [p, c], 0, 1, 1], [p => [-c, p], -1, 0, 1]];
+    if (four) S.push([p => [p, -c], 0, -1, 0], [p => [c, p], 1, 0, 0]);
+    S.forEach(([at, nx, ny, full], si) => {
+      const on = full ? pts : pts.filter(p => carried(...at(p)));
+      if (!on.length) return;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p = pts[i], q = pts[i + 1]; if (p < on[0] || q > on[on.length - 1]) continue;
+        const [x, y] = at((p + q) / 2);
+        out.push({ k, si, i, x, y, nx, ny, a: at(p), b: at(q), yb, yt: top, wt, w: q - p - 2 * POST, walled: [0.25, 0.5, 0.75].every(f => onWall(...at(p + (q - p) * f))) });
+      }
+    });
+  });
+  return out;
+}
+const bayAt = (b, t, h, o = 0) => new V3(b.x + b.ny * t + b.nx * o, h, -(b.y - b.nx * t + b.ny * o));   // a point t along the bay (the tangent is (ny, −nx)) and o out from the tier line, at height h
+
 // ---------- wind ----------
 // Banners and chimes bend in the vertex shader, driven by one shared set of uniforms; the kinetic sculpture turns in windTick().
 const WIND_FROM = { n: 0, ne: 45, e: 90, se: 135, s: 180, sw: 225, w: 270, nw: 315 }, WIND_STR = { calm: 0, light: 0.25, fresh: 0.5, strong: 0.75, gale: 1 };
@@ -1166,7 +1190,7 @@ function windTick(dt, t) {   // returns true while something moves
   const a = REF.rotors || [], vane = REF.vane;
   const gust = windBase * (0.82 + 0.18 * Math.sin(t * 0.7) * Math.sin(t * 0.23 + 1));
   WU.uS.value = gust; let moving = false;
-  if (windBase > 0 && (REF.banners || REF.chimes || a.length)) { WU.uT.value += dt * (1.2 + 3.5 * gust); moving = true; }
+  if (windBase > 0 && ((REF.banners && REF.banners.visible) || (REF.chimes && REF.chimes.visible) || a.length)) { WU.uT.value += dt * (1.2 + 3.5 * gust); moving = true; }
   for (const r of a) if (gust > 0) r.g.rotation.y += dt * r.k * gust * 6;
   if (vane) {
     const want = Math.atan2(-windFrom.y, windFrom.x);
@@ -1226,26 +1250,32 @@ M.chime = windShader(new THREE.MeshStandardMaterial({}),
   vec2 sw = vec2(cos(aPh), sin(aPh));
   vec2 tl = uW * uS * 0.3 + sw * sin(uT * 1.3 + aPh * 5.0) * uS * 0.12 + vec2(-sw.y, sw.x) * sin(uT * 2.1 + aBar * 2.4) * uS * 0.07 * (1.0 + aBar * 0.3);
   transformed.xz += tl * arm;`);
-// thirteen banners on the cornice of the outer ring, Φ² wide and Φ⁴ long, hung from a bronze rod over the piers
-function buildBanners(grp, rg) {
-  const L = Math.min(PHI4, H[0] - CORN - 1.2), w = PHI2;
-  if (L < 3.2) return 0;
-  const R = [], G = [], rb = RO[0] + 0.25 * SC + 0.3, yTop = rg.yT - CORN - 0.15, used = new Set(), n = 13;
-  for (let i = 0; i < n; i++) {
-    let a = 90 + i * 360 / n;
-    if (rg.open && rg.piers.length) { let best = 1e9; for (const p of rg.piers) { const dd = Math.abs(((p - a + 540) % 360) - 180); if (dd < best) { best = dd; var pa = p; } } if (best < 360 / n / 2) a = pa; }
-    const key = Math.round(a * 10) % 3600; if (used.has(key)) continue; used.add(key);
-    const c = Math.cos(a * DEG), s = -Math.sin(a * DEG), x = rb * c, z = rb * s; if (inGate(x, z)) continue;
-    const g = new THREE.PlaneGeometry(w, L, 3, 12); g.translate(0, -L / 2, 0); g.rotateY(Math.atan2(c, s)); g.translate(x, yTop, z);
-    const m = g.attributes.position.count;
-    g.setAttribute('aOut', new THREE.BufferAttribute(new Float32Array(Array.from({ length: m * 2 }, (_, j) => j % 2 ? s : c)), 2));
-    g.setAttribute('aPh', new THREE.BufferAttribute(new Float32Array(m).fill(i * 2.39996), 1)); G.push(g);
-    const tx = -s, tz = c;   // tangent
-    rod(R, new V3(x - tx * (w / 2 + 0.2), yTop + 0.05, z - tz * (w / 2 + 0.2)), new V3(x + tx * (w / 2 + 0.2), yTop + 0.05, z + tz * (w / 2 + 0.2)), 0.1);
+// A banner on a bronze rod: w wide and L long, hung from (x, yTop, z) and facing out along (ox, oz) in world x, z. The wind bends it in the shader.
+function hangBanner(G, R, x, z, ox, oz, yTop, w, L, ph) {
+  const g = new THREE.PlaneGeometry(w, L, 3, 12); g.translate(0, -L / 2, 0); g.rotateY(Math.atan2(ox, oz)); g.translate(x, yTop, z);
+  const m = g.attributes.position.count;
+  g.setAttribute('aOut', new THREE.BufferAttribute(new Float32Array(Array.from({ length: m * 2 }, (_, j) => j % 2 ? oz : ox)), 2));
+  g.setAttribute('aPh', new THREE.BufferAttribute(new Float32Array(m).fill(ph), 1)); G.push(g);
+  const tx = -oz, tz = ox, e = w / 2 + 0.2;
+  rod(R, new V3(x - tx * e, yTop + 0.05, z - tz * e), new V3(x + tx * e, yTop + 0.05, z + tz * e), Math.min(0.1, w * 0.06));
+}
+// A banner hangs from the outer face of the beam over every bay, Φ² wide and Φ⁴ long (shorter where the floor is near), and four small ones, Φ wide
+// and Φ³ long, hang from the ends of the spire's cross plates. Returns the count of each.
+function buildBanners(grp) {
+  const G = [], R = [], out = { beams: 0, spire: 0 }; let n = 0;
+  for (const b of colBays()) {
+    const yTop = b.yt - 0.4, L = Math.min(PHI4, yTop - WY - 1);
+    if (L < 3.2) continue;
+    const p = bayAt(b, 0, yTop, POST + 0.3);
+    hangBanner(G, R, p.x, p.z, b.nx, -b.ny, yTop, PHI2, L, n++ * 2.39996); out.beams++;
   }
-  if (!G.length) return 0;
-  const me = new THREE.Mesh(mergeGeometries(G, false), M.banner); me.frustumCulled = false; grp.add(me); G.forEach(g => g.dispose());
-  addMesh(grp, R, M.metal, false); return G.length;
+  for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+    const e = -SPIRE[13][0] + 0.12;   // the plates reach 2.427 from the axis; the banner hangs just outside their end faces
+    hangBanner(G, R, dx * e, -dy * e, dx, -dy, SPIRE[13][5] - 0.3, PHI, PHI3, n++ * 2.39996); out.spire++;
+  }
+  if (!G.length) return out;
+  const me = new THREE.Mesh(mergeGeometries(G, false), M.banner); me.frustumCulled = false; me.castShadow = true; grp.add(me); G.forEach(g => g.dispose());
+  addMesh(grp, R, M.metal, false); return out;
 }
 // the entrance plaque's face, Φ : 1 (1024 × 633): a metal border, the owner's picture in a square window and an inscription
 function plaqueTexture(ink, text) {
@@ -1283,29 +1313,26 @@ function buildPlaque(grp) {
   addMesh(grp, S, M.stone); addMesh(grp, F, M.metal);
   const me = new THREE.Mesh(place(new THREE.PlaneGeometry(w, h), 0.03), M.plaque); me.receiveShadow = true; grp.add(me);
 }
-// a chime in every open arcade bay, hung from the crown of the lowest arch: five bars in Φ^(−½) steps, a cord and a sail
-function buildChimes(grp, rings, clear = 0) {
+// A chime hangs from the beam over the middle of every open bay: five bars in Φ^(−½) steps, a cord and a sail. `clear` is the height a plasma globe
+// takes under it (the chimes hang shorter to clear the globes).
+function buildChimes(grp, clear = 0) {
   const G = []; let count = 0;
-  rings.forEach((rg, k) => {
-    if (!rg.open || !rg.tiers.length) return;
-    const t0 = rg.tiers[0], yc = t0.ys + t0.rise, rm = RM[k], hang = yc - t0.yb;
-    const Lt = Math.min(PHI3, hang - 0.9 - clear); if (Lt < 1.1) return;
-    for (const [a0, b0] of rg.openings) {
-      const c = (a0 + b0) / 2 * DEG, x = rm * Math.cos(c), z = -rm * Math.sin(c), rc = Math.min(0.42, rg.hw * 0.3), top = yc - 0.05, ph = count * 2.39996, cord = Lt * 0.2;
-      const add = (g, bar) => { g.translate(x, 0, z); fixCylUV(g); const m = g.attributes.position.count; g.setAttribute('aPiv', new THREE.BufferAttribute(new Float32Array(m).fill(top), 1)); g.setAttribute('aPh', new THREE.BufferAttribute(new Float32Array(m).fill(ph), 1)); g.setAttribute('aBar', new THREE.BufferAttribute(new Float32Array(m).fill(bar), 1)); G.push(g); };
-      const cyl = (r0, r1, h, yb, ox = 0, oz = 0, seg = 8) => { const g = new THREE.CylinderGeometry(r0, r1, h, seg); g.translate(ox, yb + h / 2, oz); return g; };
-      add(cyl(rc * 0.9, rc, 0.08, top - 0.08), 0); add(cyl(0.025, 0.025, cord, top - 0.08 - cord, 0, 0, 5), 0);
-      for (let i = 0; i < 5; i++) { const q = i * 2 * Math.PI / 5, len = (Lt - cord) * PHI ** (-i / 2) * 0.92; add(cyl(0.035, 0.035, len, top - 0.08 - cord - len, rc * 0.75 * Math.cos(q), rc * 0.75 * Math.sin(q), 6), i + 1); }
-      add(cyl(0.02, 0.02, Lt * 0.5, top - 0.08 - cord - Lt * 0.5, 0, 0, 5), 6); add(cyl(rc * 0.45, rc * 0.45, 0.02, top - 0.08 - cord - Lt * 0.5 - 0.02), 6);
-      count++;
-    }
-  });
+  for (const b of colBays()) {
+    const hang = b.yb - b.wt, Lt = Math.min(PHI3, hang - 0.9 - clear); if (Lt < 1.1) continue;
+    const p = bayAt(b, 0, 0), x = p.x, z = p.z, rc = 0.42, top = b.yb - 0.05, ph = count * 2.39996, cord = Lt * 0.2;
+    const add = (g, bar) => { g.translate(x, 0, z); fixCylUV(g); const m = g.attributes.position.count; g.setAttribute('aPiv', new THREE.BufferAttribute(new Float32Array(m).fill(top), 1)); g.setAttribute('aPh', new THREE.BufferAttribute(new Float32Array(m).fill(ph), 1)); g.setAttribute('aBar', new THREE.BufferAttribute(new Float32Array(m).fill(bar), 1)); G.push(g); };
+    const cyl = (r0, r1, h, yb, ox = 0, oz = 0, seg = 8) => { const g = new THREE.CylinderGeometry(r0, r1, h, seg); g.translate(ox, yb + h / 2, oz); return g; };
+    add(cyl(rc * 0.9, rc, 0.08, top - 0.08), 0); add(cyl(0.025, 0.025, cord, top - 0.08 - cord, 0, 0, 5), 0);
+    for (let i = 0; i < 5; i++) { const q = i * 2 * Math.PI / 5, len = (Lt - cord) * PHI ** (-i / 2) * 0.92; add(cyl(0.035, 0.035, len, top - 0.08 - cord - len, rc * 0.75 * Math.cos(q), rc * 0.75 * Math.sin(q), 6), i + 1); }
+    add(cyl(0.02, 0.02, Lt * 0.5, top - 0.08 - cord - Lt * 0.5, 0, 0, 5), 6); add(cyl(rc * 0.45, rc * 0.45, 0.02, top - 0.08 - cord - Lt * 0.5 - 0.02), 6);
+    count++;
+  }
   if (!G.length) return 0;
   const me = new THREE.Mesh(mergeGeometries(G, false), M.chime); me.frustumCulled = false; grp.add(me); G.forEach(g => g.dispose()); return count;
 }
 function windSpec(d) {
-  const name = id => $('#' + id).selectedOptions[0].textContent.toLowerCase(), li = [];
-  if ($('#tBanners').checked) li.push((REF.nBanners || 0) + ' ' + $('#bannerColor').value + ' banners on the drum, Φ² × Φ⁴ ft');
+  const name = id => $('#' + id).selectedOptions[0].textContent.toLowerCase(), li = [], B = REF.nBanners;
+  if ($('#tBanners').checked && B) li.push(B.beams + ' ' + $('#bannerColor').value + ' banners on the beams, Φ² × Φ⁴ ft, and ' + B.spire + ' on the spire, Φ × Φ³ ft');
   if ($('#tChimes').checked && $('#infill').value === 'open') li.push((REF.nChimes || 0) + ' chimes, five bars each in Φ^(−½) steps');
   if (d.center === 'kinetic') li.push('kinetic sculpture, rotors of 8 · 5 · 3 arms');
   return (li.length ? li.join('; ') + '; ' : '') + 'wind from the ' + name('windDir') + ', ' + name('windStr');
@@ -1326,20 +1353,20 @@ function arcPath(buf, n, p, dir, L, seg, jit, r) {   // one jagged filament from
   }
   return n;
 }
-function buildPlasma(grp, rings, d) {
-  const out = { globes: null, nGlobes: 0, arcs: [] }, wantG = $('#tGlobes').checked, spec = [];   // arc sources: a point and a radius for each globe
-  if (wantG && $('#infill').value === 'open') {
-    const g = new THREE.Group(), P = [], S = [], yS = WY + SILL;
-    rings.forEach((rg, k) => {
-      if (!rg.open || !rg.tiers.length) return;
-      const gr = Math.min(W / (2 * PHI), rg.hw * 0.4), rm = RM[k];
-      for (const [a0, b0] of rg.openings) {
-        const c = (a0 + b0) / 2 * DEG, x = rm * Math.cos(c), z = -rm * Math.sin(c), yc = yS + 0.3 + gr;
-        let gg = new THREE.CylinderGeometry(gr * 0.5, gr * 0.62, 0.3, 16); gg.translate(x, yS + 0.15, z); P.push(gg);
-        gg = new THREE.SphereGeometry(gr, 24, 16); gg.translate(x, yc, z); S.push(gg);
-        spec.push({ x, y: yc, z, r: gr });
-      }
-    });
+// Bay statues (below) take the left half of a bay and globes the right; without statues the globe stands in the middle.
+const BAY_OFF = BAY / 5;
+const GLOBE_R = WALL_T / (2 * PHI), GLOBE_BASE = 0.3;   // globe radius: the wall cap ÷ 2Φ (1′-0″); its pedestal is 0.3′ high
+function buildPlasma(grp, d) {
+  const out = { globes: null, nGlobes: 0 }, spec = [];   // arc sources: a point and a radius for each globe
+  if ($('#tGlobes').checked) {
+    const g = new THREE.Group(), P = [], S = [], off = nicheKinds().length ? BAY_OFF : 0, gr = GLOBE_R;
+    for (const b of colBays()) {
+      if (!b.walled || b.yb - b.wt < GLOBE_BASE + 2 * gr + 1) continue;
+      const c = bayAt(b, off, b.wt + 0.15), yc = b.wt + GLOBE_BASE + gr;
+      let gg = new THREE.CylinderGeometry(gr * 0.5, gr * 0.62, GLOBE_BASE, 16); gg.translate(c.x, c.y, c.z); P.push(gg);
+      gg = new THREE.SphereGeometry(gr, 24, 16); gg.translate(c.x, yc, c.z); S.push(gg);
+      spec.push({ x: c.x, y: yc, z: c.z, r: gr });
+    }
     if (S.length) {
       addMesh(g, P, M.accent); const gm = new THREE.Mesh(mergeGeometries(S), M.globe); gm.renderOrder = 3; g.add(gm); S.forEach(q => q.dispose());
       grp.add(g); out.globes = { g }; out.nGlobes = spec.length;
@@ -1365,7 +1392,7 @@ function buildPlasma(grp, rings, d) {
 }
 function plasmaSpec() {
   const P = REF.plasma, name = id => $('#' + id).selectedOptions[0].textContent.toLowerCase().replace(/ \(.*\)/, ''), li = [];
-  if (P && P.nGlobes) li.push(P.nGlobes + ' plasma globes in the arcade bays');
+  if (P && P.nGlobes) li.push(P.nGlobes + ' plasma globes on the wall caps of the bays, radius ' + ftin(GLOBE_R));
   if ($('#centerPiece').value === 'tesla') li.push('center Tesla coil');
   if ($('#centerPiece').value === 'plasma') li.push('center plasma globe, Ø ' + ftin(2 * PLASMA_R) + ' = 2Φ²');
   return li.length ? li.join('; ') + '; arcs ' + name('arcRate') + ', ' + name('arcColor') : 'none';
@@ -1433,43 +1460,45 @@ function statueUnit(kind) {
 }
 const statueMeshes = (parent, st) => { for (const [slot, mat] of [['S', M.stone], ['A', M.accent], ['K', M.metal]]) if (st[slot]) { const m = new THREE.Mesh(st[slot].clone(), mat); m.castShadow = m.receiveShadow = true; parent.add(m); } };
 
-// Niche statues: one in each arched recess of the spoke walls (the bottom tier of each bay), standing on the sill, facing the corridor.
-// F = recess height ÷ Φ, so statue and plinth together fill 1/Φ × (1 + Φ⁻²) = 0.85 of the opening; the plinth is held to 0.78 of its width, and
-// F to half the corridor (Q ÷ 2), so two statues facing each other leave half the walkway clear. A stone drum 2Φ high, the height of the sill, carries the plinth from the floor.
+// Bay statues: one on the wall cap in the left half of every bay (the globes take the right half), facing out, and one on top of the open-corner marker.
+// F = 5′ (Fibonacci), so the plinth's base, Ø F ÷ Φ = 3′-1″, fits the 3′-2⅞″ wall cap and the 3′-2⅞″ marker top; plinth h = F ÷ Φ², and the figure and plinth
+// together stand 1.38 F = 6′-11″. Where a bay is too low for that, F shrinks to fit (statues under 2½′ are left out).
+const NICHE_F = 5;
+const nicheKinds = () => { const k = $('#niche').value; return k === 'none' || (FIGURES.includes(k) && !FIG[k]) ? [] : k === 'cycle' ? FIGURES.filter(f => FIG[f]) : [k]; };
 function buildNiches(grp) {
-  const kind = $('#niche').value, out = { n: 0, fMin: 0, fMax: 0, kinds: [] };
-  const kinds = kind === 'none' ? [] : kind === 'cycle' ? FIGURES.filter(k => FIG[k]) : [kind];
-  if (!kinds.length || (FIGURES.includes(kind) && !FIG[kind])) return out;
-  const at = kinds.map(() => []), drums = [], q = new THREE.Quaternion(), ax = new V3(0, 1, 0), one = new V3(1, 1, 1);
+  const kinds = nicheKinds(), out = { n: 0, fMin: 0, fMax: 0, kinds: [], corner: null, bays: null };
+  if (!kinds.length) return out;
+  const at = kinds.map(() => []), q = new THREE.Quaternion(), ax = new V3(0, 1, 0), bays = new THREE.Group(); grp.add(bays); out.bays = bays;
   let idx = 0, fMin = 1e9, fMax = 0;
-  for (const [xc, i, j, c] of RADIAL) {
-    const hc = Math.min(H[c], H[c + 1]), y1 = Math.sqrt(RM[i] ** 2 - xc * xc), y2 = Math.sqrt(RM[j] ** 2 - xc * xc), lay = arcadeLay(y2 + W / 2 + 0.1, y1 - W / 2 - 0.1, hc);
-    if (!lay) continue;
-    const F = Math.min(lay.Ho / PHI, lay.ow * 1.26, Q / 2); fMin = Math.min(fMin, F); fMax = Math.max(fMax, F);
-    for (const dir of [-1, 1]) for (let b = 0; b < lay.n; b++) {
-      const cu = -lay.L / 2 + lay.pitch * (b + 0.5), x = xc + dir * (W / 2 + F * 0.19), z = lay.zc - dir * cu, rd = F * 0.28;
-      at[idx++ % kinds.length].push(new THREE.Matrix4().compose(new V3(x, lay.yS + 0.02, z), q.setFromAxisAngle(ax, dir * Math.PI / 2), new V3(F, F, F)));
-      drums.push(new THREE.Matrix4().compose(new V3(x, WY, z), q.identity(), new V3(rd, 1, rd)));
-      out.n++;
-    }
+  for (const b of colBays()) {
+    if (!b.walled) continue;
+    const F = Math.min(NICHE_F, (b.yb - b.wt - 0.8) / (1 + PHI ** -2)); if (F < 2.5) continue;
+    fMin = Math.min(fMin, F); fMax = Math.max(fMax, F);
+    const p = bayAt(b, -BAY_OFF, b.wt);
+    at[idx++ % kinds.length].push(new THREE.Matrix4().compose(p, q.setFromAxisAngle(ax, Math.atan2(b.nx, -b.ny)), new V3(F, F, F))); out.n++;
   }
-  kinds.forEach((k, ki) => {
-    const st = statueUnit(k), list = at[ki];
-    if (!list.length) return;
+  const place = (parent, k, list) => {
+    const st = statueUnit(k);
     for (const [slot, mat] of [['S', M.stone], ['A', M.accent], ['K', M.metal]]) if (st[slot]) {
-      const im = new THREE.InstancedMesh(st[slot].clone(), mat, list.length); list.forEach((m, n) => im.setMatrixAt(n, m)); im.instanceMatrix.needsUpdate = true; im.castShadow = im.receiveShadow = true; grp.add(im);
+      const im = new THREE.InstancedMesh(st[slot].clone(), mat, list.length); list.forEach((m, n) => im.setMatrixAt(n, m)); im.instanceMatrix.needsUpdate = true; im.castShadow = im.receiveShadow = true; parent.add(im);
     }
-  });
-  if (drums.length) { const dg = new THREE.CylinderGeometry(1, 1, SILL + 0.02, 40).translate(0, (SILL + 0.02) / 2, 0), im = new THREE.InstancedMesh(fixCylUV(dg), M.stone, drums.length); drums.forEach((m, n) => im.setMatrixAt(n, m)); im.instanceMatrix.needsUpdate = true; im.castShadow = im.receiveShadow = true; grp.add(im); }
-  if (out.n) { out.fMin = fMin; out.fMax = fMax; out.kinds = kinds; }
-  return out;
+  };
+  kinds.forEach((k, ki) => { if (at[ki].length) place(bays, k, at[ki]); });
+  // the open corner: the figure stands on the 13 mm block that the corner fountain runs down, facing out along the diagonal
+  const [x0, x1, y0, y1, top] = MARKERS[0], ck = kinds[idx % kinds.length], cg = new THREE.Group(); grp.add(cg);
+  place(cg, ck, [new THREE.Matrix4().compose(P3((x0 + x1) / 2, (y0 + y1) / 2, top + 0.06), q.setFromAxisAngle(ax, Math.PI / 4), new V3(NICHE_F, NICHE_F, NICHE_F))]);
+  out.corner = { g: cg, kind: ck };
+  if (out.n) { out.fMin = fMin; out.fMax = fMax; }
+  out.kinds = kinds; return out;
 }
 function statueSpec() {
   const li = [], d = D(), plinth = F => 'plinth ' + ftin(F / PHI ** 2) + ' high (figure ÷ Φ²), base Ø ' + ftin(F / PHI) + ' (figure ÷ Φ)';
-  if (STATUE_NAME[d.center] && !['sphere', 'spiral'].includes(d.center)) li.push('center ' + STATUE_NAME[d.center].toLowerCase() + ', ' + STATUE_F + '′, ' + plinth(STATUE_F) + (FIGURES.includes(d.center) && !FIG[d.center] ? ' (the figure file did not load: plinth only)' : ''));
-  const N = REF.nNiches;
-  if (N && N.n) li.push(N.n + ' niche statues (' + N.kinds.map(k => STATUE_NAME[k].toLowerCase()).join(', ') + '), ' + ftr(N.fMin) + (N.fMax - N.fMin > 0.05 ? ' to ' + ftr(N.fMax) : '') + ' tall (recess height ÷ Φ, held to half the corridor width); ' + plinth(N.fMax).replace(/^plinth/, 'plinths') + (N.fMax - N.fMin > 0.05 ? ' at the larger size' : '') + '; each on a stone drum 2Φ high, level with the sill; seen with stone spoke walls');
-  else if ($('#niche').value !== 'none') li.push(FIGURES.includes($('#niche').value) && !FIG[$('#niche').value] ? 'niche statues: the figure files did not load' : 'niche statues: no spoke recess is tall enough at these walls');
+  if (STATUE_NAME[d.center] && !['sphere', 'spiral'].includes(d.center)) li.push('center ' + STATUE_NAME[d.center].toLowerCase() + ', ' + STATUE_F + '′, ' + plinth(STATUE_F) + (FIGURES.includes(d.center) && !FIG[d.center] ? ' (the figure file did not load: a plinth only)' : '') + ', scaled to the free cell under the spire');
+  const N = REF.nNiches, k = $('#niche').value;
+  if (N && N.kinds.length) {
+    const names = [...new Set(N.kinds)].map(x => STATUE_NAME[x].toLowerCase()).join(', ');
+    li.push((N.n ? N.n + ' bay statues (' + names + '), ' + ftr(N.fMin) + (N.fMax - N.fMin > 0.05 ? ' to ' + ftr(N.fMax) : '') + ' tall on the wall caps, facing out; ' : '') + 'one on the open-corner marker (' + STATUE_NAME[N.corner.kind].toLowerCase() + ', ' + ftr(NICHE_F) + '); ' + plinth(NICHE_F));
+  } else if (k !== 'none') li.push('bay statues: the figure files did not load');
   return li.length ? li.join('; ') : 'none';
 }
 
@@ -1811,7 +1840,6 @@ function buildCenter(grp0, d) {
 const PHI2 = PHI * PHI, PHI3 = PHI2 * PHI, PHI4 = PHI2 * PHI2;
 const WATER = { rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts' };
 const wetOn = k => $('#' + WATER[k]).checked;
-const inGate = (x, z) => z > 0 && Math.abs(x - XR) < Q / 2 + 0.9;   // the circular's entrance gate: the banners (S9) still use it
 // free the GPU side of a group being thrown away: geometry, the instance buffers of an InstancedMesh (geometry.dispose() leaves those), and a sprite's glow texture
 function disposeTree(g) {
   g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.isSprite) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
@@ -2152,35 +2180,6 @@ function spokeColonnade(Gc) {
     boxW(Gc, xc - W / 2 - 0.25 * SC, xc + W / 2 + 0.25 * SC, WY + hc - ent * 0.38, WY + hc, y2, y1);
   }
 }
-// hanging ivy and flowers along every cornice and spoke top
-function buildIvy(grp, rings, bearK) {
-  const r = rng(7), leaves = [], flowers = [], L = (x, y, z, ry, s, tilt) => leaves.push([x, y, z, ry, s, tilt]), F = (x, y, z, ry, s) => flowers.push([x, y, z, ry, s]);
-  const strand = (x, z, y, nx, nz, ry, len) => { for (let t = 0; t < len; t += 0.22) { const sw = Math.sin(t * 1.7 + x) * 0.18; L(x + nx * (0.08 + sw) + (r() - 0.5) * 0.22, y - t, z + nz * (0.08 + sw) + (r() - 0.5) * 0.22, ry + (r() - 0.5) * 1.2, 0.3 + r() * 0.18, (r() - 0.5) * 0.9); if (r() < 0.07) F(x + nx * 0.25, y - t, z + nz * 0.25, ry, 0.42 + r() * 0.2); } };
-  rings.forEach((rg, k) => {
-    const h = H[k], y = WY + h, a0 = k === bearK ? 0 : rg.s0, a1 = k === bearK ? 360 : rg.s1;
-    for (const [rad, sg] of [[RO[k] + 0.3 * SC, 1], [RI[k] - 0.3 * SC, -1]]) {
-      const n = Math.floor((a1 - a0) * DEG * rad / 0.4);
-      for (let i = 0; i < n; i++) {
-        const a = (a0 + (a1 - a0) * (i + r() * 0.6) / n) * DEG, c = Math.cos(a), s = -Math.sin(a), x = rad * c, z = rad * s, ry = Math.atan2(c, s);
-        L(x, y + 0.05, z, ry + (r() - 0.5), 0.36 + r() * 0.16, 1.2 + (r() - 0.5) * 0.4);
-        if (i % 4 === 0 && r() < 0.6) strand(x, z, y, c * sg, s * sg, ry, 0.8 + r() ** 1.6 * Math.min(6, h * 0.45));
-        if (r() < 0.05) F(x, y + 0.2, z, ry, 0.5);
-      }
-    }
-  });
-  for (const [xc, i, j, c] of RADIAL) {
-    const hc = Math.min(H[c], H[c + 1]), y1 = Math.sqrt(RM[i] ** 2 - xc * xc), y2 = Math.sqrt(RM[j] ** 2 - xc * xc), y = WY + hc;
-    for (const sx of [-1, 1]) for (let z = y2; z < y1; z += 0.55) { const x = xc + sx * (W / 2 + 0.28 * SC); L(x, y + 0.05, z, Math.PI / 2 + (r() - 0.5), 0.5 + r() * 0.25, 1.2); if (r() < 0.14) strand(x, z, y, sx, 0, Math.PI / 2, 0.8 + r() ** 1.6 * Math.min(5, hc * 0.45)); }
-  }
-  const mk = (arr, mat, cols) => {
-    const g = new THREE.PlaneGeometry(1, 1), im = new THREE.InstancedMesh(g, mat, arr.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
-    arr.forEach(([x, y, z, ry, s, tilt], i) => { e.set(tilt || 0, ry, (r() - 0.5) * 0.6, 'YXZ'); q.setFromEuler(e); m4.compose(new V3(x, y, z), q, new V3(s, s, s)); im.setMatrixAt(i, m4); im.setColorAt(i, cols(col)); });
-    im.castShadow = true; im.userData.noAO = true; grp.add(im);
-  };
-  const petals = ['#f6f2ec', '#f2b8c6', '#c9a0dc', '#f6d36b', '#e8826c'];
-  mk(leaves, M.ivy, c => c.setHSL(0.24 + r() * 0.06, 0.38 + r() * 0.2, 0.22 + r() * 0.16));
-  mk(flowers, M.flower, c => c.set(petals[(r() * petals.length) | 0]));
-}
 // ---------- planting ----------
 // Vines climb the piers and spoke faces, shrubs make low walls (infill "Shrub walls"), planters sit on the cornices. All of it is instanced
 // foliage that follows the season: every item knows its height up the wall (yF) and a random rank (u), so a season change only re-lays
@@ -2192,7 +2191,6 @@ const SEASONS = {
   266: { name: 'autumn', reach: 1, dens: { leaf: 0.7, trail: 0.7, flower: 0.45, blob: 1, stem: 1 }, leaf: [0.05, 0.72, 0.4], blob: [0.14, 0.45, 0.54], petals: ['#d9772b', '#b8432a', '#e9b23c', '#8a4a2a'], note: 'in autumn colour to the cornice' }
 };
 const seasonLook = () => SEASONS[$('#season').value] || SEASONS[80];
-const VINE_N = [21, 13, 8, 5], SHRUB_H = 5, SHRUB_SP = 1.5, PLANTER_L = PHI ** 3;   // vine piers per ring; shrub wall height (Fibonacci), blob spacing; planter length Φ³
 const PAINT = {
   leaf: (c, L, it) => c.setHSL(L.leaf[0] + (it.a - 0.5) * 0.06, L.leaf[1] + (it.b - 0.5) * 0.2, L.leaf[2] + (it.a - 0.5) * 0.14),
   blob: (c, L, it) => c.setHSL(L.blob[0] + (it.a - 0.5) * 0.04, L.blob[1], L.blob[2] + (it.b - 0.5) * 0.12),
@@ -2220,7 +2218,7 @@ function instKind(grp, S, kind, geom, mat, items, cast) {
 }
 // one climbing vine: a swaying stem up the wall face, leaves along it and the odd side tendril. (x, z) is on the face; (nx, nz) points away from the wall.
 function vineStrand(r, out, x, z, nx, nz, hTop) {
-  const tx = -nz, tz = nx, y0 = WY + 0.05, span = Math.max(1, hTop - y0), ph = r() * 6.28, amp = Math.min(0.32, W * 0.2), ry0 = Math.atan2(nx, nz);
+  const tx = -nz, tz = nx, y0 = WY + 0.05, span = Math.max(1, hTop - y0), ph = r() * 6.28, amp = Math.min(0.32, WALL_T * 0.2), ry0 = Math.atan2(nx, nz);
   const at = (lat, y, o) => new V3(x + tx * lat + nx * o, y, z + tz * lat + nz * o);
   const stem = (a, b, yF, w) => { const d = new V3().subVectors(b, a), len = d.length(); if (len < 1e-3) return; out.stem.push(plantItem(r, a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(_up, d.divideScalar(len)), new V3(w, len, w), yF)); };
   const leaf = (p, yF, s) => {
@@ -2231,94 +2229,125 @@ function vineStrand(r, out, x, z, nx, nz, hTop) {
   for (let y = y0 + 0.75; y <= hTop; y += 0.75) {
     const yF = (y - y0) / span, lat = Math.sin(y * 0.9 + ph) * amp, p = at(lat, y, 0.06);
     stem(prev, p, yF, 0.05); prev = p;
-    for (let n = 2 + (r() < 0.5 ? 1 : 0); n--;) leaf(at(lat + (r() - 0.5) * W * 0.85, y + (r() - 0.5) * 0.5, 0.1 + r() * 0.14), yF, 0.55 + r() * 0.35);
+    for (let n = 2 + (r() < 0.5 ? 1 : 0); n--;) leaf(at(lat + (r() - 0.5) * WALL_T * 0.85, y + (r() - 0.5) * 0.5, 0.1 + r() * 0.14), yF, 0.55 + r() * 0.35);
     if (r() < 0.28 && y < hTop - 1) {
       const dir = r() < 0.5 ? -1 : 1; let q = p, l = lat;
-      for (let j = 1; j <= 4; j++) { l += dir * W * 0.2; const t = at(l, y + j * 0.28, 0.08 + r() * 0.05); stem(q, t, yF, 0.03); q = t; leaf(t, yF, 0.45 + r() * 0.25); }
+      for (let j = 1; j <= 4; j++) { l += dir * WALL_T * 0.2; const t = at(l, y + j * 0.28, 0.08 + r() * 0.05); stem(q, t, yF, 0.03); q = t; leaf(t, yF, 0.45 + r() * 0.25); }
     }
   }
 }
-function buildVines(grp, S, rings, g) {
-  const r = rng(11), out = { leaf: [], stem: [], flower: [] }, off = 0.34 * SC; let n = 0;   // 0.34: clear of the 0.3 hedge face and the cornice
-  rings.forEach((rg, k) => {
-    const have = rg.open ? rg.piers.length : 0, cnt = have ? Math.min(VINE_N[k], have) : VINE_N[k], hTop = rg.yT - CORN - 0.2;
-    let angs = Array.from({ length: cnt }, (_, i) => have ? rg.piers[Math.floor(i * have / cnt)] : 90 + i * 360 / cnt);
-    angs = angs.map(a => { while (a < rg.s0) a += 360; while (a >= rg.s0 + 360) a -= 360; return a; }).filter(a => a >= rg.s0 + 2 && a <= rg.s1 - 2);
-    for (const a of angs) { const c = Math.cos(a * DEG), s = -Math.sin(a * DEG); for (const [rad, sg] of [[RO[k] + off, 1], [RI[k] - off, -1]]) { vineStrand(r, out, rad * c, rad * s, c * sg, s * sg, hTop); n++; } }
-  });
-  for (const [xc, i, j, c] of RADIAL) {
-    const hc = Math.min(H[c], H[c + 1]), z1 = Math.sqrt(RM[i] ** 2 - xc * xc), z2 = Math.sqrt(RM[j] ** 2 - xc * xc), za = z2 + W / 2 + 0.6, zb = z1 - W / 2 - 0.6, m = Math.max(1, Math.floor((zb - za) / 8));
-    if (zb <= za) continue;
-    for (let q = 0; q < m; q++) for (const sx of [-1, 1]) { vineStrand(r, out, xc + sx * (W / 2 + off), za + (zb - za) * (q + 0.5) / m, sx, 0, WY + hc - CORN - 0.2); n++; }
+const VINE_H = 34, SHRUB_H = 5, SHRUB_SP = 1.5, PLANTER_L = PHI ** 3;   // vines climb at most 34′ up a post (Fibonacci); shrub wall height, blob spacing; planter length Φ³
+const plantKit = () => ({ plane: new THREE.PlaneGeometry(1, 1), ball: new THREE.IcosahedronGeometry(1, 1), stem: new THREE.CylinderGeometry(1, 1, 1, 5) });   // unit leaf, shrub blob and stem, scaled per item
+// Vines climb both lane faces of every colonnade post (to the beam, or 34′) and both faces of the three diagonals (to the parapet cap).
+function buildVines(grp, S, g) {
+  const r = rng(11), out = { leaf: [], stem: [], flower: [] }, off = 0.34, seen = new Set(); let n = 0;
+  for (const b of colBays()) for (const [px, py] of [b.a, b.b]) {
+    const key = px + ',' + py + ',' + (b.nx ? 'x' : 'y'); if (seen.has(key)) continue; seen.add(key);
+    for (const sg of [1, -1]) {
+      const p = bayAt({ x: px, y: py, nx: b.nx, ny: b.ny }, 0, 0, sg * (POST + off));
+      vineStrand(r, out, p.x, p.z, b.nx * sg, -b.ny * sg, Math.min(b.yb - 0.2, WY + VINE_H)); n++;
+    }
+  }
+  for (const [a, b] of DIAGS) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, m = Math.max(1, Math.floor((L - 6) / 6));
+    for (let q = 0; q < m; q++) for (const sg of [1, -1]) {
+      const s = 3 + (L - 6) * (q + 0.5) / m, o = sg * (WALL_T / 2 + off);
+      vineStrand(r, out, a[0] + ux * s + uy * o, -(a[1] + uy * s - ux * o), uy * sg, ux * sg, PY - CAP - 0.1); n++;
+    }
   }
   instKind(grp, S, 'stem', g.stem, M.vineStem, out.stem, false); instKind(grp, S, 'leaf', g.plane, M.ivy, out.leaf, false); instKind(grp, S, 'flower', g.plane, M.flower, out.flower, false);
   return n;
 }
-// shrub walls: a chain of clipped blobs along each ring and spoke, 5′ high and Φ ft × Φ thick, flowering in season
-function buildShrubs(grp, S, rings, bearK, g) {
-  const r = rng(13), res = { rings: [], spokes: new THREE.Group(), n: 0 }, rx0 = W * PHI / 2;
-  const blobAt = (blobs, fl, x, z) => {
-    const rx = rx0 * (0.92 + r() * 0.16), ry = SHRUB_H / 1.8 * (0.9 + r() * 0.2), cy = WY + ry * 0.8;
-    blobs.push(plantItem(r, new V3(x, cy, z), _qI, new V3(rx, ry, rx))); res.n++;
+// Shrub walls, low: a chain of clipped shrubs 5′ high and Φ² ft thick on the wall cap of every walled bay, flowering in season
+function buildShrubs(grp, S, g) {
+  const r = rng(13), blobs = [], fl = [], rx0 = WALL_T * PHI / 2; let n = 0;
+  const blobAt = p => {
+    const rx = rx0 * (0.92 + r() * 0.16), ry = SHRUB_H / 1.8 * (0.9 + r() * 0.2), cy = p.y + ry * 0.8;
+    blobs.push(plantItem(r, new V3(p.x, cy, p.z), _qI, new V3(rx, ry, rx))); n++;
     for (let f = 0; f < 2; f++) { const th = r() * 6.28, el = 0.15 + r() * 0.9, dx = Math.cos(th) * Math.cos(el), dz = Math.sin(th) * Math.cos(el), s = 0.4 + r() * 0.2;
-      fl.push(plantItem(r, new V3(x + dx * rx * 1.02, cy + Math.sin(el) * ry * 1.02, z + dz * rx * 1.02), leafQ(Math.atan2(dx, dz), -el, r() * 6.28), new V3(s, s, s))); }
+      fl.push(plantItem(r, new V3(p.x + dx * rx * 1.02, cy + Math.sin(el) * ry * 1.02, p.z + dz * rx * 1.02), leafQ(Math.atan2(dx, dz), -el, r() * 6.28), new V3(s, s, s))); }
   };
-  rings.forEach((rg, k) => {
-    if (k === bearK) { res.rings.push(null); return; }
-    const rm = RM[k], ins = 0.7 / rm / DEG, a0 = rg.s0 + ins, a1 = rg.s1 - ins, n = Math.max(2, Math.round((a1 - a0) * DEG * rm / SHRUB_SP)), blobs = [], fl = [], gp = new THREE.Group();
-    for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * DEG, rr = rm + (r() - 0.5) * 0.2; blobAt(blobs, fl, rr * Math.cos(a), -rr * Math.sin(a)); }
-    instKind(gp, S, 'blob', g.ball, M.shrub, blobs, true); instKind(gp, S, 'flower', g.plane, M.flower, fl, false); grp.add(gp); res.rings.push(gp);
-  });
-  const blobs = [], fl = [];
-  for (const [xc, i, j] of RADIAL) {
-    const z1 = Math.sqrt(RM[i] ** 2 - xc * xc), z2 = Math.sqrt(RM[j] ** 2 - xc * xc), n = Math.max(1, Math.round((z1 - z2) / SHRUB_SP));
-    for (let q = 0; q <= n; q++) blobAt(blobs, fl, xc + (r() - 0.5) * 0.2, z2 + (z1 - z2) * q / n);
+  for (const b of colBays()) {
+    if (!b.walled) continue;
+    const m = Math.max(2, Math.round(b.w / SHRUB_SP));
+    for (let i = 0; i <= m; i++) { const p = bayAt(b, -b.w / 2 + b.w * i / m, b.wt - 0.1, (r() - 0.5) * 0.2); blobAt(p); }
   }
-  instKind(res.spokes, S, 'blob', g.ball, M.shrub, blobs, true); instKind(res.spokes, S, 'flower', g.plane, M.flower, fl, false); grp.add(res.spokes);
-  return res;
+  instKind(grp, S, 'blob', g.ball, M.shrub, blobs, true); instKind(grp, S, 'flower', g.plane, M.flower, fl, false);
+  return n;
 }
-// planters on the cornice tops, one over every arcade bay (so never on a pier): a stone trough, soil, shrubs, flowers and trailing ivy
-function buildPlanters(grp, S, rings, bearK, g) {
-  const r = rng(17), cw = W + 0.5 * SC, wP = Math.min(W * 0.9, cw - 0.3), hT = CORN, list = []; let nP = 0;
-  rings.forEach((rg, k) => {
-    if (k === bearK) return;
-    const rm = RM[k], bay = 360 / BAYS[k], pw = W / rm / DEG, da = Math.min((bay - pw) * 0.4, PLANTER_L / 2 / (rm * DEG)), yT = rg.yT, T = [], Sg = [], blobs = [], fl = [], tr = [];
-    const cs = rg.open && rg.openings.length ? rg.openings.map(([a, b]) => (a + b) / 2)
-      : Array.from({ length: BAYS[k] }, (_, i) => { let c = 90 + i * bay; while (c < rg.s0) c += 360; while (c >= rg.s0 + 360) c -= 360; return c; }).filter(c => c - da >= rg.s0 + 1 && c + da <= rg.s1 - 1);
-    if (!cs.length) return;
-    const di = 0.12 / (rm * DEG);
-    for (const c of cs) {
-      annSeg(T, rm - wP / 2, rm + wP / 2, c - da, c + da, c - da, c + da, yT, yT + hT);
-      annSeg(Sg, rm - wP / 2 + 0.12, rm + wP / 2 - 0.12, c - da + di, c + da - di, c - da + di, c + da - di, yT + hT - 0.02, yT + hT + 0.04, { bottom: false });
-      const nb = da * DEG * rm > 1.9 ? 3 : 2;
-      for (let j = 0; j < nb; j++) {
-        const a = (c + da * 0.78 * ((j + 0.5) / nb * 2 - 1)) * DEG, rb = wP * 0.42 * (0.9 + r() * 0.2), cy = yT + hT + rb * 0.55, x = rm * Math.cos(a), z = -rm * Math.sin(a);
-        blobs.push(plantItem(r, new V3(x, cy, z), _qI, new V3(rb, rb * 0.95, rb)));
-        for (let f = 0; f < 2; f++) { const th = r() * 6.28, el = 0.5 + r() * 0.6, dx = Math.cos(th) * Math.cos(el), dz = Math.sin(th) * Math.cos(el), s = 0.34 + r() * 0.18;
-          fl.push(plantItem(r, new V3(x + dx * rb * 1.02, cy + Math.sin(el) * rb, z + dz * rb * 1.02), leafQ(Math.atan2(dx, dz), -el, r() * 6.28), new V3(s, s, s))); }
-      }
-      for (const sg of [1, -1]) for (let q = 0; q < 4; q++) {   // ivy trailing over the lip and down the cornice face
-        const a = (c + da * (r() * 1.7 - 0.85)) * DEG, len = 0.6 + r() * 1.5, ca = Math.cos(a), sa = -Math.sin(a);
-        for (let t = 0; t <= len; t += 0.3) {
-          const rad = rm + sg * (t < hT ? wP / 2 + 0.07 + (W / 2 + 0.25 * SC + 0.08 - wP / 2 - 0.07) * t / hT : W / 2 + 0.25 * SC + 0.08), s = 0.4 + r() * 0.2;
-          tr.push(plantItem(r, new V3(rad * ca, yT + hT - 0.1 - t, rad * sa), leafQ(Math.atan2(ca * sg, sa * sg) + (r() - 0.5) * 1.2, (r() - 0.5) * 0.7, r() * 6.28), new V3(s, s, s)));
-        }
-      }
-      nP++;
+// Planters on the beams, one over the middle of every bay: a stone trough Φ³ ft long and 2Φ wide, soil, shrubs, flowers and trailing ivy over both beam faces
+function buildPlanters(grp, S, g) {
+  const r = rng(17), wP = 2 * PHI, hT = CORN, T = [], Sg = [], blobs = [], fl = [], tr = []; let nP = 0;
+  for (const b of colBays()) {
+    const c = bayAt(b, 0, b.yt), alongX = b.ny !== 0, hl = PLANTER_L / 2, hw = wP / 2, [x0, x1, z0, z1] = alongX ? [c.x - hl, c.x + hl, c.z - hw, c.z + hw] : [c.x - hw, c.x + hw, c.z - hl, c.z + hl];
+    boxW(T, x0, x1, b.yt, b.yt + hT, z0, z1); boxW(Sg, x0 + 0.12, x1 - 0.12, b.yt + hT - 0.02, b.yt + hT + 0.04, z0 + 0.12, z1 - 0.12);
+    const nb = 3;
+    for (let j = 0; j < nb; j++) {
+      const p = bayAt(b, hl * 0.78 * ((j + 0.5) / nb * 2 - 1), 0), rb = hw * 0.8 * (0.9 + r() * 0.2), cy = b.yt + hT + rb * 0.55;
+      blobs.push(plantItem(r, new V3(p.x, cy, p.z), _qI, new V3(rb, rb * 0.95, rb)));
+      for (let f = 0; f < 2; f++) { const th = r() * 6.28, el = 0.5 + r() * 0.6, dx = Math.cos(th) * Math.cos(el), dz = Math.sin(th) * Math.cos(el), s = 0.34 + r() * 0.18;
+        fl.push(plantItem(r, new V3(p.x + dx * rb * 1.02, cy + Math.sin(el) * rb, p.z + dz * rb * 1.02), leafQ(Math.atan2(dx, dz), -el, r() * 6.28), new V3(s, s, s))); }
     }
-    const gp = new THREE.Group(); addMesh(gp, T, M.stone); addMesh(gp, Sg, M.soil, false);
-    instKind(gp, S, 'blob', g.ball, M.shrub, blobs, true); instKind(gp, S, 'flower', g.plane, M.flower, fl, false); instKind(gp, S, 'trail', g.plane, M.ivy, tr, false);
-    grp.add(gp); list.push({ g: gp, k });
-  });
-  return { list, n: nP };
+    for (const sg of [1, -1]) for (let q = 0; q < 4; q++) {   // ivy trailing over the lip and down the beam face
+      const t = (r() * 1.7 - 0.85) * hl, len = 0.6 + r() * 1.5, wx = b.nx * sg, wz = -b.ny * sg;
+      for (let u = 0; u <= len; u += 0.3) {
+        const o = u < hT ? hw + 0.07 + (POST + 0.08 - hw - 0.07) * u / hT : POST + 0.08, p = bayAt(b, t, b.yt + hT - 0.1 - u, sg * o), s = 0.4 + r() * 0.2;
+        tr.push(plantItem(r, p, leafQ(Math.atan2(wx, wz) + (r() - 0.5) * 1.2, (r() - 0.5) * 0.7, r() * 6.28), new V3(s, s, s)));
+      }
+    }
+    nP++;
+  }
+  addMesh(grp, T, M.stone); addMesh(grp, Sg, M.soil, false);
+  instKind(grp, S, 'blob', g.ball, M.shrub, blobs, true); instKind(grp, S, 'flower', g.plane, M.flower, fl, false); instKind(grp, S, 'trail', g.plane, M.ivy, tr, false);
+  return nP;
+}
+// Ivy and flowers: leaves along the top of every beam and every parapet cap, with a strand hanging from every few of them (not seasonal)
+function buildIvy(grp) {
+  const r = rng(7), leaves = [], flowers = [], L = (x, y, z, ry, s, tilt) => leaves.push([x, y, z, ry, s, tilt]), F = (x, y, z, ry, s) => flowers.push([x, y, z, ry, s]);
+  const strand = (x, z, y, nx, nz, ry, len) => { for (let t = 0; t < len; t += 0.22) { const sw = Math.sin(t * 1.7 + x) * 0.18; L(x + nx * (0.08 + sw) + (r() - 0.5) * 0.22, y - t, z + nz * (0.08 + sw) + (r() - 0.5) * 0.22, ry + (r() - 0.5) * 1.2, 0.3 + r() * 0.18, (r() - 0.5) * 0.9); if (r() < 0.07) F(x + nx * 0.25, y - t, z + nz * 0.25, ry, 0.4); } };
+  // along a run (plan a to b) on both faces, o from its center line to the face
+  const run = (ax, ay, bx, by, o, y, hang) => {
+    const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len, n = Math.floor(len / 0.55);
+    for (let i = 0; i < n; i++) for (const sg of [1, -1]) {
+      const s = (i + r() * 0.6) * len / n, px = ax + ux * s + uy * sg * o, py = ay + uy * s - ux * sg * o, nx = uy * sg, nz = ux * sg, ry = Math.atan2(nx, nz);
+      L(px, y + 0.05, -py, ry + (r() - 0.5), 0.36 + r() * 0.16, 1.2 + (r() - 0.5) * 0.4);
+      if (i % 5 === 0 && r() < 0.6) strand(px, -py, y, nx, nz, ry, 0.8 + r() ** 1.6 * hang);
+      if (r() < 0.05) F(px, y + 0.2, -py, ry, 0.5);
+    }
+  };
+  for (const b of colBays()) { const ux = b.ny, uy = -b.nx, h = b.w / 2 + POST; run(b.x - ux * h, b.y - uy * h, b.x + ux * h, b.y + uy * h, POST + 0.1, b.yt, 3); }
+  WALLS.forEach(([x0, x1, y0, y1], i) => { const t = i < 4 ? PT : PY, a = x1 - x0 > y1 - y0; run(a ? x0 : (x0 + x1) / 2, a ? (y0 + y1) / 2 : y0, a ? x1 : (x0 + x1) / 2, a ? (y0 + y1) / 2 : y1, WALL_T / 2 + 0.08, t, Math.min(2.5, t - WY - 0.3)); });
+  for (const [a, b] of DIAGS) run(a[0], a[1], b[0], b[1], WALL_T / 2 + 0.08, PY, 2.5);
+  const mk = (arr, mat, cols) => {
+    if (!arr.length) return;
+    const g = new THREE.PlaneGeometry(1, 1), im = new THREE.InstancedMesh(g, mat, arr.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
+    arr.forEach(([x, y, z, ry, s, tilt], i) => { e.set(tilt || 0, ry, (r() - 0.5) * 0.6, 'YXZ'); q.setFromEuler(e); m4.compose(new V3(x, y, z), q, new V3(s, s, s)); im.setMatrixAt(i, m4); im.setColorAt(i, cols(col)); });
+    im.castShadow = true; im.userData.noAO = true; grp.add(im);
+  };
+  const petals = ['#f6f2ec', '#f2b8c6', '#c9a0dc', '#f6d36b', '#e8826c'];
+  mk(leaves, M.ivy, c => c.setHSL(0.24 + r() * 0.06, 0.38 + r() * 0.2, 0.22 + r() * 0.16));
+  mk(flowers, M.flower, c => c.set(petals[(r() * petals.length) | 0]));
+  return leaves.length;
+}
+// All the planting: one group each, shown by setInfill(); the seasonal items (vines, shrubs, planters) are listed in REF.seasonal for setSeasonal()
+function buildPlanting() {
+  const g = plantKit(), S = [], mk = () => { const q = new THREE.Group(); monument.add(q); return q; };
+  REF.vines = mk(); REF.nVines = buildVines(REF.vines, S, g);
+  REF.shrub = mk(); REF.nShrub = buildShrubs(REF.shrub, S, g);
+  REF.planters = mk(); REF.nPlanters = buildPlanters(REF.planters, S, g);
+  REF.ivy = mk(); REF.nIvy = buildIvy(REF.ivy);
+  REF.seasonal = S;
 }
 function plantSpec() {
-  const L = seasonLook(), li = [];
-  if ($('#tVines').checked && REF.nVines && $('#infill').value !== 'colonnade') li.push(REF.nVines + ' climbing vines (' + VINE_N.join(' · ') + ' piers a ring, both faces, and the spoke walls), ' + L.name + ': ' + L.note);
-  if ($('#infill').value === 'shrub') li.push('shrub walls ' + SHRUB_H + '′ high and ' + ftin(W * PHI) + ' = Φ² thick, flowering in spring and summer');
-  if ($('#tPlanters').checked && REF.nPlanters) li.push(REF.nPlanters + ' planters on the cornices, Φ³ ft long, one over each arcade bay');
+  const L = seasonLook(), li = [], v = $('#infill').value;
+  if ($('#tVines').checked && REF.nVines) li.push(REF.nVines + ' climbing vines (both lane faces of the posts, up to the beam or 34′, and both faces of the diagonals), ' + L.name + ': ' + L.note);
+  if (v === 'shrub') li.push('shrub walls ' + SHRUB_H + '′ high and ' + ftin(WALL_T * PHI) + ' = Φ² thick on the wall caps, flowering in spring and summer');
+  if (v === 'hedge') li.push('clipped hedge walls fill the bays from the wall cap to the beam');
+  if ($('#tPlanters').checked && REF.nPlanters) li.push(REF.nPlanters + ' planters on the beams, Φ³ ft long (' + ftin(PLANTER_L) + '), one over each bay');
+  if ($('#tIvy').checked) li.push('ivy and flowers hanging from the beam tops and parapet caps');
   return li.length ? li.join('; ') : 'none';
 }
+
 // The square monument: parapets and diagonals, the colonnade tiers with their infill, the Fibonacci markers, the spire,
 // the uplights and light well, and the corner fountain. Everything in plan feet (y north), placed in world z = −y.
 const boxP = (list, x0, x1, y0, y1, yb, yt) => boxW(list, x0, x1, yb, yt, -y1, -y0);
@@ -2340,7 +2369,7 @@ function buildMonument() {
   labelObjs.splice(0).forEach(o => o.parent && o.parent.remove(o));
   anims.length = 0; setArcLook();
   monument = new THREE.Group(); world.add(monument);
-  const G = { stone: [], metal: [], accent: [], dark: [], glass: [], water: [], film: [], fall: [], solid: [], screen: [] };
+  const G = { stone: [], metal: [], accent: [], dark: [], glass: [], water: [], film: [], fall: [], solid: [], screen: [], hedge: [] };
   // parapet walls with coping (the first four are the perimeter, a curb in a sunken court); the three diagonals
   WALLS.forEach(([x0, x1, y0, y1], i) => { const t = i < 4 ? PT : PY; boxP(G.stone, x0 + INS, x1 - INS, y0 + INS, y1 - INS, WY - 0.02, t - CAP); boxP(G.stone, x0, x1, y0, y1, t - CAP, t); });
   for (const [a, b] of DIAGS) {
@@ -2365,7 +2394,7 @@ function buildMonument() {
       for (let i = 0; i < pts.length - 1; i++) {
         const p = pts[i], q = pts[i + 1];
         if (!full && !(on.includes(p) && on.includes(q) && [0.25, 0.5, 0.75].every(f => onWall(...at(p + (q - p) * f))))) continue;
-        sideBox(G.solid, si, c, p + POST, q - POST, PS, wt, yb); sideBox(G.screen, si, c, p + POST, q - POST, 0.1 * PS, wt, yb);
+        sideBox(G.solid, si, c, p + POST, q - POST, PS, wt, yb); sideBox(G.hedge, si, c, p + POST, q - POST, PS, wt, yb); sideBox(G.screen, si, c, p + POST, q - POST, 0.1 * PS, wt, yb);
       }
     });
     for (const key of posts) { const [x, y] = key.split(',').map(Number); boxP(G.metal, x - POST, x + POST, y - POST, y + POST, WY - 0.02, yb); }
@@ -2389,7 +2418,7 @@ function buildMonument() {
   addMesh(monument, G.glass, M.glass, false); addMesh(monument, G.water, M.rill, false); addMesh(monument, G.film, M.rill, false);
   const fall = new THREE.Group(); addMesh(fall, G.fall, M.fall, false); fall.traverse(o => { o.renderOrder = 3; o.userData.noAO = true; }); monument.add(fall);
   addAnim(dt => { const a = M.fall.alphaMap; if (a) a.offset.y = (a.offset.y + dt * 1.2) % 1; }, 'water');
-  const screen = new THREE.Group(), solid = new THREE.Group(); addMesh(screen, G.screen, M.screen); addMesh(solid, G.solid, M.stone); monument.add(screen, solid);
+  const screen = new THREE.Group(), solid = new THREE.Group(), hedge = new THREE.Group(); addMesh(screen, G.screen, M.screen); addMesh(solid, G.solid, M.stone); addMesh(hedge, G.hedge, M.hedge); monument.add(screen, solid, hedge);
   // night uplights from the line points and the light well, washing the colonnades and the spire
   const ups = [], wc = [(WELL[1][0] + WELL[1][1]) / 2, (WELL[1][2] + WELL[1][3]) / 2];
   for (const [x, y] of LIGHTS.concat([wc])) {
@@ -2400,12 +2429,23 @@ function buildMonument() {
   syncCanopyUi();
   const cg = new THREE.Group(); cg.position.set(CELL[0], 0, -CELL[1]); monument.add(cg);
   const cen = d.center !== 'none' ? buildCenter(cg, d) : null, roof = buildCanopy(d);
-  REF = { screen, solid, fall, ups, top: APEX, roof, centerLight: cen && cen.light };
+  REF = { screen, solid, hedge, fall, ups, top: APEX, roof, centerLight: cen && cen.light, rotors: cen && cen.rotors, vane: cen && cen.vane };
   buildSpireProgram();
   buildNight();
+  buildDecor();
   buildLabels(d);
   setSeasonal(); setInfill(); updateSpecs(d, REF.dome); drawPlan(d, REF.dome);
   renderer.shadowMap.needsUpdate = true; invalidate();
+}
+
+// Wind, plasma, statues and planting (S9): groups in the monument, shown by setInfill()
+function buildDecor() {
+  const mk = () => { const q = new THREE.Group(); monument.add(q); return q; };
+  REF.banners = mk(); REF.nBanners = buildBanners(REF.banners);
+  REF.plasma = buildPlasma(monument, D());
+  REF.chimes = mk(); REF.nChimes = buildChimes(REF.chimes, REF.plasma.nGlobes ? GLOBE_BASE + 2 * GLOBE_R + 0.2 : 0);
+  REF.niches = mk(); REF.nNiches = buildNiches(REF.niches);
+  buildPlanting();
 }
 
 // The base under the walkways, by base level (S6), and the plaza paving around it, at grade (y 0).
@@ -2868,6 +2908,7 @@ function updateSpecs() {
     ['Spire', 'three stepped piers (SW, NW, NE) and cross plates to ' + ftr(APEX)], ['Canopy', canopySpec()], ['Spire program', spireSpec()], ['Center piece', centerSpec()],
     ['Corner fountain', 'down the open-corner steps into a ' + ftin(BASIN[1] - BASIN[0]) + ' square pool'], ['Water', waterSpec()], ['Drainage', drainSpec()],
     ['Torches', $('#tTorches').checked ? torchSpec() : 'none'], ['Floor lights', floorSpec()],
+    ['Wind', windSpec(D())], ['Plasma', plasmaSpec()], ['Planting', plantSpec()], ['Statues', statueSpec()],
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the opening'], ['Round trip', '≈ ' + (Math.round(TOTAL / 10) * 10).toLocaleString() + ' ft'],
     ['Colonnade infill', $('#infill').selectedOptions[0].textContent],
     ['Plaza', '233′ square (Fibonacci 233), hedged, with axial walks and a walk on the open-corner diagonal'],
@@ -2948,10 +2989,14 @@ function readImageFile(file) {
   });
 }
 function storeImage() { try { if (IMG_SRC) localStorage.setItem(IMGKEY, IMG_SRC.toDataURL('image/jpeg', 0.86)); else localStorage.removeItem(IMGKEY); return true; } catch (e) { return false; } }
-function setInfill() {   // the colonnade bays: open, lattice screens or solid walls (the circular's colonnade, hedge and shrub walls arrive with S6 to S10)
+function setInfill() {   // the colonnade bays: open, lattice screens, solid walls, hedge or low shrubs; and what stands in or hangs over them
   if (!REF.screen) return;
-  const v = $('#infill').value;
-  REF.screen.visible = v === 'screen'; REF.solid.visible = v === 'solid';
+  const v = $('#infill').value, open = v === 'open', on = id => $('#' + id).checked;
+  REF.screen.visible = v === 'screen'; REF.solid.visible = v === 'solid'; REF.hedge.visible = v === 'hedge'; REF.shrub.visible = v === 'shrub';
+  REF.banners.visible = on('tBanners'); REF.chimes.visible = open && on('tChimes');
+  if (REF.plasma.globes) REF.plasma.globes.g.visible = open;
+  if (REF.niches && REF.nNiches.bays) REF.nNiches.bays.visible = open;
+  REF.vines.visible = on('tVines'); REF.planters.visible = on('tPlanters'); REF.ivy.visible = on('tIvy');
   updateSpecs(); renderer.shadowMap.needsUpdate = true; invalidate();
 }
 function setMirror() { world.scale.x = $('#mirror').value === '1' ? -1 : 1; world.updateMatrixWorld(); if (M.inlay.map) { setInlay(); invalidate(); } }
@@ -2991,6 +3036,8 @@ function designNotes() {
     'Canopy: ' + canopySpec() + ' · Spire program: ' + spireSpec() + ' · Center piece: ' + centerSpec(),
     'Water: ' + waterSpec() + ' · Drainage: ' + drainSpec(),
     'Night: torches ' + ($('#tTorches').checked ? torchSpec() : 'none') + ' · floor lights ' + floorSpec(),
+    'Wind: ' + windSpec(D()) + ' · Plasma: ' + plasmaSpec(),
+    'Planting: ' + plantSpec() + ' · Statues: ' + statueSpec(),
     'My notes: '].join('\n');
 }
 // ---------- presets and saved designs ----------
