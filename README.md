@@ -29,7 +29,7 @@ In other words, **1 mm of the model becomes Φ feet**.
 |---|---|---|
 | Footprint | 89 × 89 mm | 144′ × 144′ |
 | Apex of central spire | 55 mm | 89′-0″ |
-| Base plate → raised plinth | 2 mm | 3′-3″ |
+| Base plate → raised plinth | 2 mm | 3′-2⅞″ (2Φ) |
 | Parapet walls | 2 mm thick, 2 mm above plate | 3′-3″ thick, 3′-3″ above the walkway |
 | Path lanes between rings | 10 mm | 16′-2″ clear |
 | Diagonal lanes | x + y = −11.5, 0.5, 11.5 mm | 9′-4″ to 10′-6″ clear |
@@ -61,9 +61,21 @@ The STL is one merged, axis-aligned mesh (2,594 triangles). It was decomposed by
 - **Canopy and spire:** an optional square pyramid over the whole labyrinth (glass on bronze ribs, or tensioned canvas that can come down to the ground), with an oculus of 144 ÷ Φ⁴ (21′) at the apex. The spire program has four toggles: sculptural (gilded piers and a golden helix), a lit beacon after dusk, water down the piers into the center well, and a solar marker (noon shadows of the apex on the solstices and equinox, following the latitude). The center piece (golden sphere, plasma globe or a statue) is scaled to the free cell under the spire.
 - **Colonnade infill:** open (as modeled), diamond-lattice metal screens, or solid stone walls up to the lintels.
 - **Toggles:** people, labels and dimensions (off by default), plaza trees, and soft-shadow ambient occlusion (heavier on the GPU).
-- The page shares its shell with the [Circular Labyrinth](https://sacred-geometry.github.io/circular-labyrinth/). The pyramid canopy (glass or canvas) and the spire program are in; water, wind, planting, torches and statues come to the square in later steps.
+- **Water and fire:** three rills beside the diagonals, a reflecting channel round the plaza, spouts on the parapets, slot drains along the walls, drains round the spire, and torches and floor lights that come on after dusk.
+- **Wind, plasma, planting and statues:** banners on the beams and the spire's cross plates, chimes, plasma globes, hedge and shrub walls, vines and planters, and five-foot statues in the bays.
+- **Center, inlay and plaque:** a 21′ floor inlay in the inner court (seven patterns, or your own image), and an entrance plaque with your own text.
+- **Presets:** Default, Classic · as modeled, Four-sided pyramid, Glass pyramid, Canvas pavilion, Sunken garden and Night fire, plus any design you save in the browser.
+- The page shares its shell with the [Circular Labyrinth](https://sacred-geometry.github.io/circular-labyrinth/), so features port between the two.
 - The title box and the settings bar can each be minimized with their ×.
 - Drag to orbit, right-drag or two fingers to pan, and scroll or pinch to zoom. Esc leaves the walk.
+
+## Sister site
+
+The [Circular Labyrinth](https://sacred-geometry.github.io/circular-labyrinth/) (89′ × 89′ × 34′, finished at v1.0) shares this page's shell, element ids and function names. Each feature is built once and ported to the other site.
+
+## Sharing and search
+
+The page carries Open Graph and Twitter card tags with a 1200 × 630 preview (`social/og.png`), a canonical URL, and JSON-LD describing the concept. The preview is a plain render of the default view; regenerate it if the default look changes.
 
 ## Repository layout
 
@@ -72,7 +84,8 @@ index.html        The whole rendering in one file: HTML, CSS and an ES-module sc
 README.md         This file
 LICENSE           MIT for the code; the design is CC BY-NC 4.0 (see below)
 AGENTS.md         Notes for coding agents (CLAUDE.md points to it)
-statues/          Three original statue figures as compressed glTF (CC0), for later steps
+statues/          Three original statue figures as compressed glTF (CC0)
+social/og.png     The 1200 × 630 social preview
 tools/            make-statues.mjs, which models the statues (dev only)
 docs/             BUILD-PLAN.md (the step list) and HANDOFF.md (current state)
 .claude/commands/ Session commands for Claude Code

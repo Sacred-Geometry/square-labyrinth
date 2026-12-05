@@ -27,5 +27,5 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 - [~] S16 Info hotspots and guided tour · dropped, as on the circular
 
 ## Phase 5 · Share and publish
-- [ ] S17 README, social preview and SEO pass (Haiku · low)
+- [x] S17 README, social preview and SEO pass (Haiku · low)
 - [ ] S18 Release v1.0 on GitHub Pages (owner)
