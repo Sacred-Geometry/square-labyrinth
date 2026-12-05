@@ -22,7 +22,7 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 - [x] S9 Fit wind, plasma, planting and statues to the square (Sonnet · high)
 
 ## Phase 4 · Interactive info
-- [ ] S10 Your own images, floor inlays and square presets (Sonnet · high)
+- [x] S10 Your own images, floor inlays and square presets (Sonnet · high)
 - [~] S15 Golden measures overlay · dropped, as on the circular
 - [~] S16 Info hotspots and guided tour · dropped, as on the circular
 
