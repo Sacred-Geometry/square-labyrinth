@@ -16,17 +16,18 @@ The square is rebuilt on the circular's finished page instead of porting feature
 - **S5 (done)** copied circular-labyrinth's `index.html`, `statues/` and `tools/make-statues.mjs` and replaced only the square-specific parts: the golden layout constants, `buildMonument()`, `buildBase()`, `buildSite()`, trees, people, labels, the walking route, the views, the plan and specs, the design notes and the presets (Default only).
 - Everything else keeps the circular's ids, CSS and function names, so a fix in one site applies to the other: presets and saved designs, materials, water, torches, wind, plasma, planting, statues, your own images, sky, Rain and Walk the path.
 - The circular's options with no square placement yet sit in `<div class="later" hidden>` blocks in the Design pane (and the Center and Rain view buttons are hidden). Their builders (`ringWall`, `buildRoof`, `buildTorches`, `buildWater`, `buildVines` and the rest) are still in the file but not called; they use the circular's ring names (`RO`, `RI`, `RM`, `W`, `P`, `Q`, `XR`, `RC`, `RING_END`, `RADIAL`), which the square does not define.
-- **S6 to S10** fit each feature group to the square: tiers instead of rings, the three diagonals instead of spokes, the open corner and the spire instead of the drum and dome.
+- **S6 (done)** fitted the form: tier heights, rising sides and base level. **S7 to S10** fit each remaining feature group to the square: tiers instead of rings, the three diagonals instead of spokes, the open corner and the spire instead of the drum and dome.
 - The old v0.1 page is in git history: `git show 34ec16d:index.html`.
 
 ## Square geometry
 
 - Footprint 144′ × 144′, spire apex 89′. The 89 mm study model scales by about Φ ft per mm (144 ÷ 89 in plan, 89 ÷ 55 in height): `PS` and `HS`.
 - Four square rings. Three parallel diagonals tie the southeast **open corner** to the center. Visitors enter through the east opening of the open corner and leave through the south opening.
-- Colonnade tier tops 17′-10″ · 37′-3″ · 56′-8″ · 76′-1″ on the north and west sides; the south and east sides stay at parapet height (S6 adds a four-sided option). 36 columns, 19′-5″ bays. Lanes between rings 16′-2″ clear; diagonal lanes 9′-4″ to 10′-6″.
+- Colonnade tier tops as modeled 17′-10″ · 37′-3″ · 56′-8″ · 76′-1″ (45° faces) on the north and west sides; the south and east stay at parapet height. S6 made the tops a setting (Fibonacci sliders 13 · 21 · 34 · 55 and presets) and added all four sides, where south and east posts stand only on a wall, marker or diagonal (`carried()`). 36 columns, 19′-5″ bays. Lanes between rings 16′-2″ clear; diagonal lanes 9′-4″ to 10′-6″.
 - Central spire: three stepped piers (SW, NW, NE), cross plates, apex 89′. Open-corner marker steps 3 · 5 · 8 · 13; Point B marker 5 · 8 · 13 · 21. The corner fountain runs down the open-corner marker into a pool.
-- 3′-2⅞″ plinth (2 mm) with stairs and 1 : 12 ramps, and a 233′ square plaza.
-- The constants live under `// ---------- golden layout` in plan feet (x east, y north): `WALLS`, `DIAGS`, `TIERS`, `GRID`, `MARKERS`, `SPIRE`, `LIGHTS`, `WELL`, `BASIN`; the route is `ROUTE_IN` and `ROUTE_OUT`. `boxP()` places a plan box in the world (z = −y).
+- Heights (tiers, markers, spire) are measured from grade, so the apex is 89′ and 144 : 89 holds from grade at every base level. The base level (S6) moves only the walkway floor `WY`: raised plinth 3′-2⅞″ (2 mm, 2Φ, as modeled), flush, low plinth 1/Φ ft, or sunken 3′ or 6′. `PY` (parapet top) and `PT` (perimeter top) follow it; `floorAt()` gives the floor for the walk and the people. Grade is the plaza top, y 0; the lawn is 0.14 below it.
+- A 233′ square plaza, built in `buildBase()` with holes for the court and the stair wells.
+- The constants live under `// ---------- golden layout` in plan feet (x east, y north): `WALLS`, `DIAGS`, `TIERS` (tops change in place, `setTops()`), `GRID`, `MARKERS`, `SPIRE`, `LIGHTS`, `WELL`, `BASIN`; the route is `ROUTE_IN` and `ROUTE_OUT`. `boxP()` places a plan box in the world (z = −y).
 - The local frame has the open corner to the southeast (`BEAR0 = 135`). `turnY()` turns the world group for Entrance faces; the mirrored plan flips across the open-corner diagonal, so the corner stays put (the plan SVG uses `matrix(0 1 1 0 0 0)`).
 
 ## Ground rules
