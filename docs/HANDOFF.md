@@ -18,5 +18,8 @@ Updated 5 Dec 2026, in chat, before the first Code session.
 - Base: 3′-3″ plinth, flush with grade, low plinth of 1/Φ ft, or a sunken walkway with steps down 3′ or 6′ (S6); a canvas pyramid face that can meet the ground (S7).
 - Spire: sculptural, lit beacon, water spire and solar marker, each a toggle (S7).
 
+## S4 done (5 Dec 2026)
+The study-model STL and `square-labyrinth.zip` are gone from all of `main`'s history. `main` was force-pushed from a29b16f to 8d535dd; the tree is unchanged (a9776ab). A fresh clone has no commits touching `models/` or the zip. Anyone with an old clone should re-clone or reset to `origin/main`.
+
 ## Next
-S4 Purge the study-model STL from git history (Haiku · low), then S5 the rebuild (Opus · high).
+S5 the rebuild (Opus · high).

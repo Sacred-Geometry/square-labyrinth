@@ -10,7 +10,7 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 
 ## Phase 1 · Open questions
 - [x] S3 Answer the v0.1 open questions (owner, in chat)
-- [ ] S4 Purge the study-model STL from git history (Haiku · low)
+- [x] S4 Purge the study-model STL from git history (Haiku · low)
 
 ## Phase 2 · Shared design core
 - [ ] S5 Rebuild on the circular's v1.0 page with the square geometry (Opus · high)
