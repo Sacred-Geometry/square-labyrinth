@@ -19,7 +19,7 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 
 ## Phase 3 · Elements and decoration
 - [x] S8 Fit water, drainage, torches and the night program to the square (Sonnet · high)
-- [ ] S9 Fit wind, plasma, planting and statues to the square (Sonnet · high)
+- [x] S9 Fit wind, plasma, planting and statues to the square (Sonnet · high)
 
 ## Phase 4 · Interactive info
 - [ ] S10 Your own images, floor inlays and square presets (Sonnet · high)
