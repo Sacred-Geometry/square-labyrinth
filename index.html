@@ -2649,7 +2649,8 @@ function openings() {
   const b = +$('#bearing').value, m = $('#mirror').value === '1', nm = a => BEARING_NAMES[(a + 360) % 360].toLowerCase();
   return { corner: nm(b), in: nm(m ? b + 45 : b - 45), out: nm(m ? b - 45 : b + 45) };
 }
-const tierTops = () => TIERS.map(t => ftr(t[1])).join(' · ');
+const ftIn = f => ftr(Math.round(f * 12) / 12);   // to the whole inch, as the tier presets are named
+const tierTops = () => TIERS.map(t => ftIn(t[1])).join(' · ');
 const sidesSpec = () => $('#sides').value === 'four' ? 'all four sides, a stepped pyramid; the south and east beams span the openings and stop short of the open corner' : 'the north and west sides; the south and east stay at parapet height';
 function baseSpec() {
   const m = baseMode(), n = stepsDown();
@@ -2668,7 +2669,7 @@ function ratioNote() {
 function updateSpecs() {
   const o = openings(), steps = [3, 2, 1, 0].map(i => ftin(MARKERS[i][4])).join(' · '), stepsB = [10, 9, 8, 7].map(i => ftin(MARKERS[i][4])).join(' · ');
   const specs = [
-    ['Footprint', ftr(SIDE) + ' × ' + ftr(SIDE) + ' (Fibonacci 144)'], ['Height to apex', ftr(APEX) + ' above grade (Fibonacci 89)' + (WY ? '; ' + ftin(APEX - WY) + ' above the walkway floor' : '')],
+    ['Footprint', ftr(SIDE) + ' × ' + ftr(SIDE) + ' (Fibonacci 144)'], ['Height to apex', ftr(APEX) + ' above grade (Fibonacci 89)' + (WY ? '; ' + ftr(APEX - WY) + ' above the walkway floor' : '')],
     ['Base ÷ height', (SIDE / APEX).toFixed(4) + ' ≈ Φ from grade' + (WY ? '; ' + (SIDE / (APEX - WY)).toFixed(3) + ' from the walkway floor' : ', which is the walkway floor')],
     ['Study model', '89 mm; ' + (PS).toFixed(4) + ' ft per mm in plan, ' + (HS).toFixed(4) + ' in height (both ≈ Φ)'],
     ['Colonnade tiers', tierTops() + ' above grade (' + $('#tierSet').selectedOptions[0].textContent.split(' · ')[0].toLowerCase() + '), on ' + sidesSpec()], ['Base level', baseSpec()],
@@ -2774,7 +2775,7 @@ let toastT = 0;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
 // Form (S6): tier sliders snap to FIB_T; a preset that is off those steps (as modeled) shows its own heights beside the nearest step
 function syncForm() {
-  TIERS.forEach(([, t], k) => { let i = 0; FIB_T.forEach((v, j) => { if (Math.abs(v - t) < Math.abs(FIB_T[i] - t)) i = j; }); $('#tier' + k).value = i; $('#tier' + k + 'v').textContent = ftr(t); });
+  TIERS.forEach(([, t], k) => { let i = 0; FIB_T.forEach((v, j) => { if (Math.abs(v - t) < Math.abs(FIB_T[i] - t)) i = j; }); $('#tier' + k).value = i; $('#tier' + k + 'v').textContent = ftIn(t); });
   const set = $('#tierSet').value, d = TIERS.map(t => t[1]);
   $('#tierNote').textContent = 'Tier tops above grade; the sliders step through the Fibonacci heights 13 · 21 · 34 · 55, and the spire apex stays 89′.' +
     (set === 'rise' || set === 'inv' ? ' As modeled, each tier steps one bay (' + ftin(BAY) + ') in plan and ' + ftin(d[1] - d[0] > 0 ? d[1] - d[0] : d[0] - d[1]) + ' in height: the faces ' + (set === 'rise' ? 'rise' : 'fall') + ' at 45°.' : '');
