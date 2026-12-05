@@ -1,4 +1,4 @@
-# Phi Pyramidal Square Labyrinth
+# Square Labyrinth
 
 A lifelike 3D architectural rendering of a **144′ × 144′ × 89′** square labyrinth, proposed as a monument for a public park. It is developed from the 89 mm *Phi Pyramidal Labyrinth* study model and the [Bronze Square Labyrinth](https://bronzesquare.wixsite.com/labyrinth) concept.
 
@@ -55,7 +55,7 @@ The STL is one merged, axis-aligned mesh (2,594 triangles). It was decomposed by
 
 ## Using the viewer
 
-- **Views:** Aerial, Approach (eye level from the southeast walk), Entrance (on the entrance landing), Plan, Elevation (from the south) and **Walk the path**. The walk is a first-person tour at 5′-5″ eye height: in to the center, a pause to look up the spire, then back out through the south exit. It has 1×, 4× and 10× speed. The views can be linked directly, for example `#walk` or `#plan`.
+- **Views:** Aerial, Approach (from the southeast walk, looking up at the monument), **Eye level** (level gaze at 5′-5″ from the same spot), Entrance (on the entrance landing), Plan, Elevation (from the south) and **Walk the path**. The walk is a first-person tour at 5′-5″ eye height: in to the center, a pause to look up the spire, then back out through the south exit. It has 1×, 4× and 10× speed. The views can be linked directly, for example `#walk` or `#plan`.
 - **Sun:** time of day from 5 am to 9:30 pm and a season (winter, spring, summer, autumn), in solar time at the latitude chosen in the Design sheet (38° N by default). After sunset the line-point uplights, center light well and plaza lamps come on.
 - **Design sheet:** presets (Default, plus your own saved in the browser), Copy and Paste JSON, Export PNG; stone, metal and coursing pattern (gold leaf and white marble by default); which way the open corner faces (southeast by default), a mirrored plan, and the latitude. Copy design notes puts the current settings and measures on the clipboard.
 - **Canopy and spire:** an optional square pyramid over the whole labyrinth (glass on bronze ribs, or tensioned canvas that can come down to the ground), with an oculus of 144 ÷ Φ⁴ (21′) at the apex. The spire program has four toggles: sculptural (gilded piers and a golden helix), a lit beacon after dusk, water down the piers into the center well, and a solar marker (noon shadows of the apex on the solstices and equinox, following the latitude). The center piece (golden sphere, plasma globe or a statue) is scaled to the free cell under the spire.

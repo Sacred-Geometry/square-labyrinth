@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phi Pyramidal Square Labyrinth</title>
-<meta name="description" content="Lifelike 3D architectural rendering of the Phi Pyramidal Square Labyrinth, a 144 x 144 x 89 ft public park monument concept built on the golden ratio.">
+<title>Square Labyrinth</title>
+<meta name="description" content="Lifelike 3D architectural rendering of the Square Labyrinth, a 144 x 144 x 89 ft public park monument concept built on the golden ratio.">
 <meta name="author" content="Sacred Geometry">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://sacred-geometry.github.io/square-labyrinth/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Phi Pyramidal Square Labyrinth">
-<meta property="og:title" content="Phi Pyramidal Square Labyrinth">
+<meta property="og:site_name" content="Square Labyrinth">
+<meta property="og:title" content="Square Labyrinth">
 <meta property="og:description" content="A lifelike 3D concept of a 144 x 144 x 89 ft public park monument built on the golden ratio. Walk the path, move the sun, design your own.">
 <meta property="og:url" content="https://sacred-geometry.github.io/square-labyrinth/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Phi Pyramidal Square Labyrinth">
+<meta name="twitter:title" content="Square Labyrinth">
 <meta name="twitter:description" content="A lifelike 3D concept of a 144 x 144 x 89 ft public park monument built on the golden ratio.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Phi Pyramidal Square Labyrinth","url":"https://sacred-geometry.github.io/square-labyrinth/","description":"A lifelike 3D concept of a 144 x 144 x 89 ft public park monument built on the golden ratio.","isPartOf":{"@type":"WebSite","name":"Sacred Geometry","url":"https://sacred-geometry.github.io/square-labyrinth/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Square Labyrinth","url":"https://sacred-geometry.github.io/square-labyrinth/","description":"A lifelike 3D concept of a 144 x 144 x 89 ft public park monument built on the golden ratio.","isPartOf":{"@type":"WebSite","name":"Sacred Geometry","url":"https://sacred-geometry.github.io/square-labyrinth/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -132,12 +132,12 @@ a{color:var(--bronze)}
 </script>
 </head>
 <body>
-<div id="view" aria-label="3D model of the Phi Pyramidal Square Labyrinth; drag to orbit, scroll or pinch to zoom"></div>
+<div id="view" aria-label="3D model of the Square Labyrinth; drag to orbit, scroll or pinch to zoom"></div>
 <div id="labels"></div>
 
 <header id="title" class="glass">
   <button id="titleMin" class="x" aria-label="Minimize title">×</button>
-  <h1>Phi Pyramidal Square Labyrinth</h1>
+  <h1>Square Labyrinth</h1>
   <p class="kick">Concept rendering for a public park monument · sister site: <a href="https://sacred-geometry.github.io/circular-labyrinth/">Circular Labyrinth</a></p>
   <p class="sub"><b id="sizeLine">144′ × 144′ × 89′</b> · <span id="subLine">open corner to the southeast</span></p>
 </header>
@@ -466,6 +466,7 @@ a{color:var(--bronze)}
   <div class="grp" id="views" role="group" aria-label="Camera views">
     <button data-v="aerial">Aerial</button>
     <button data-v="approach">Approach</button>
+    <button data-v="eye">Eye level</button>
     <button data-v="entrance">Entrance</button>
     <button data-v="center">Center</button>
     <button data-v="plan">Plan</button>
@@ -504,7 +505,7 @@ a{color:var(--bronze)}
 <div id="toast" class="glass" role="status" hidden></div>
 
 <div id="loader"><div>
-  <h1>Phi Pyramidal Square Labyrinth</h1>
+  <h1>Square Labyrinth</h1>
   <div id="loadBar"><i></i></div>
   <div id="loadMsg">Loading three.js…</div>
 </div></div>
@@ -1288,7 +1289,7 @@ function plaqueTexture(ink, text) {
   if (img) { const ix = text ? m + 10 : (Wd - side) / 2; x.drawImage(cropTo(img, side, side), ix, m); x.lineWidth = 6; x.strokeRect(ix - 3, m - 3, side + 6, side + 6); }
   x.textAlign = 'center'; x.textBaseline = 'middle';
   if (text || !img) {
-    const tx0 = img ? m + 10 + side + 44 : m, tw = Wd - tx0 - m - 10, cx = tx0 + tw / 2, words = (text || 'Phi Pyramidal Square Labyrinth').split(/\s+/);
+    const tx0 = img ? m + 10 + side + 44 : m, tw = Wd - tx0 - m - 10, cx = tx0 + tw / 2, words = (text || 'Square Labyrinth').split(/\s+/);
     for (const fs of text ? [68, 58, 50, 42, 36, 30] : [64]) {
       x.font = 'italic ' + fs + 'px Georgia, "Times New Roman", serif'; const lines = []; let cur = '';
       for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cur && x.measureText(t).width > tw) { lines.push(cur); cur = w; } else cur = t; }
@@ -2770,6 +2771,7 @@ function viewDefs() {
   return {
     aerial: { p: [228, 196, 272], t: [0, 26, 0], fov: 40 },
     approach: { p: [150, 5.6, 150], t: [6, 34, -6], fov: 50 },
+    eye: { p: [150, EYE, 150], t: [0, EYE, 0], fov: 56 },   // level gaze: the camera limit lifts any view that looks up, so this one looks straight ahead
     entrance: { p: [86, Math.max(WY, 0) + EYE, 60], t: [20, 26, 20], fov: 62 },
     center: { p: [13, WY + 58, 19], t: [0, WY, 0], fov: 38 },
     plan: { p: [0, 900, 0.01], t: [0, 0, 0], fov: 18, fixed: true },
@@ -3033,7 +3035,7 @@ function setForm() {
 }
 function designNotes() {
   const name = id => $('#' + id).selectedOptions[0].textContent, o = openings();
-  return ['Phi Pyramidal Square Labyrinth · design notes',
+  return ['Square Labyrinth · design notes',
     'Plan: ' + ftr(SIDE) + ' × ' + ftr(SIDE) + ', spire ' + ftr(APEX) + ' (144 : 89 ≈ Φ); four square rings, three diagonals from the open corner',
     'Colonnade tiers: ' + tierTops() + ' above grade (' + name('tierSet').split(' · ')[0].toLowerCase() + ') on ' + ($('#sides').value === 'four' ? 'all four sides' : 'the north and west sides') + ' · ' + name('infill'),
     'Base: ' + baseSpec() + ' · ' + ratioNote(),

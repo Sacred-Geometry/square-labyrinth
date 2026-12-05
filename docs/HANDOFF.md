@@ -12,7 +12,7 @@ Updated 5 Dec 2026, end of S10.
 - Copy JSON: now also carries Night glow, the plaque inscription and the rain rate. A scripted check (51 keys, eight random designs with real change events, every preset) round-trips with no differences and no console errors. Not in the JSON on purpose: People, Labels, Plaza trees, Soft shadows, Walk speed and the uploaded picture.
 
 ## Known problems
-- Approach sits above eye level (shared `maxPolarAngle` 1.54); gold leaf posts read dark brown in low aerial light. Sunken courts have steps only.
+- Approach sits above eye level (shared `maxPolarAngle` 1.54 lifts any view that looks up); the Eye level view is the level-gaze one; gold leaf posts read dark brown in low aerial light. Sunken courts have steps only.
 - Canopy casts no sun shadow; opaque canvas hides the inside from the aerial views. Solar marks are hidden where a wall stands on the spot.
 - The kinetic piece and the Tesla coil are scaled to the 3′ cell under the spire's cross plates, so the rotors are small. Chimes are thin and read only up close.
 - Vines on the northeast faces of the diagonals sit 0.34′ off the stone, inside the rill's curb where rills are on.
