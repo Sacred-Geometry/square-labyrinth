@@ -2,7 +2,7 @@
 
 A lifelike 3D architectural rendering of a **144′ × 144′ × 89′** square labyrinth, proposed as a monument for a public park. It is developed from the 89 mm *Phi Pyramidal Labyrinth* study model and the [Bronze Square Labyrinth](https://bronzesquare.wixsite.com/labyrinth) concept.
 
-**Live site:** https://sacred-geometry.github.io/square-labyrinth/ (after GitHub Pages is turned on, see below)
+**Live site:** https://sacred-geometry.github.io/square-labyrinth/
 
 > Concept visualization for discussion. Not for construction.
 
@@ -10,20 +10,20 @@ A lifelike 3D architectural rendering of a **144′ × 144′ × 89′** square 
 
 ## The idea in one paragraph
 
-A labyrinth is not a maze. It has one path and no wrong turns. Here visitors enter through the east opening of the southeast **open corner** (on the right as you face it) and leave through the south opening. The path climbs a diagonal "neck" toward the center, circles the four square rings from the inside out, and then follows a parallel diagonal "tail" to the central spire. Three near-equal parallel diagonals tie the open corner to the center. The north and west sides of every ring rise as post-and-lintel colonnades that step up toward the center like the faces of a pyramid. The south and east sides stay at parapet height, so the whole composition opens toward the entrance. 144 and 89 are consecutive Fibonacci numbers, so base ÷ height ≈ 1.618, the golden ratio (φ).
+A labyrinth is not a maze. It has one path and no wrong turns. Here visitors enter through the east opening of the southeast **open corner** (on the right as you face it) and leave through the south opening. The path climbs a diagonal "neck" toward the center, circles the four square rings from the inside out, and then follows a parallel diagonal "tail" to the central spire. Three near-equal parallel diagonals tie the open corner to the center. The north and west sides of every ring rise as post-and-lintel colonnades that step up toward the center like the faces of a pyramid. The south and east sides stay at parapet height, so the whole composition opens toward the entrance. 144 and 89 are consecutive Fibonacci numbers, so base ÷ height ≈ 1.618, the golden ratio (Φ).
 
 Background on the concept: [Bronze Square Labyrinth](https://bronzesquare.wixsite.com/labyrinth) · [Three Wise Men labyrinths: Basic, Bronze, Silver and Gold](https://bronzesquare.wixsite.com/labyrinth/post/three-wise-men-labyrinths-basic-bronze-silver-and-gold)
 
 ## From study model to monument
 
-The STL skeleton measures **89 × 89 × 55 mm**. Scaling it to 144′ × 144′ × 89′ is almost exactly a uniform enlargement by φ:
+The STL skeleton measures **89 × 89 × 55 mm**. Scaling it to 144′ × 144′ × 89′ is almost exactly a uniform enlargement by Φ:
 
 | Axis | Factor | Result |
 |---|---|---|
 | Plan (x, y) | 144 ÷ 89 = 1.61798 ft per mm | 89 mm → 144′-0″ |
 | Height (z) | 89 ÷ 55 = 1.61818 ft per mm | 55 mm → 89′-0″ |
 
-In other words, **1 mm of the model becomes φ feet**.
+In other words, **1 mm of the model becomes Φ feet**.
 
 | Element | Study model | Monument |
 |---|---|---|
@@ -68,8 +68,11 @@ The STL is one merged, axis-aligned mesh (2,594 triangles). It was decomposed by
 ```
 index.html        The whole rendering in one file: HTML, CSS and an ES-module script
 README.md         This file
+LICENSE           MIT for the code; the design is CC BY-NC 4.0 (see below)
+AGENTS.md         Notes for coding agents (CLAUDE.md points to it)
+docs/             BUILD-PLAN.md (the step list) and HANDOFF.md (current state)
+.claude/commands/ Session commands for Claude Code
 .github/workflows/unpack-zip.yml   Unpacks an uploaded zip into the repo
-models/           Source study model (suggested: models/89mm_Phi_Pyramidal_Labyrinth.stl)
 ```
 
 There is no build step. `index.html` loads three.js 0.170.0 from jsDelivr through an import map. All textures (travertine, pavers, grass, bark, leaves, bronze patina) are generated procedurally in the browser, so the repo has no image assets.
@@ -80,17 +83,17 @@ There is no build step. `index.html` loads three.js 0.170.0 from jsDelivr throug
 2. In the repo, open **Settings → Pages**. Under *Build and deployment* choose **Deploy from a branch**, then branch `main`, folder `/ (root)`, and save.
 3. After a minute the site is live at `https://sacred-geometry.github.io/square-labyrinth/`.
 
-## Open design questions
+## Design decisions
 
-These were assumed in v0.1 and should be confirmed before the next iteration:
+The v0.1 open questions are answered. The answers arrive with the rebuild on the [circular labyrinth's](https://github.com/Sacred-Geometry/circular-labyrinth) finished page, which brings its Design sheet and element libraries to the square.
 
-1. **Orientation.** Does the open corner face southeast on the actual site?
-2. **Wall concept.** Open colonnades, screens or solid walls? And should the south and east sides of each ring stay low (as in the STL) or also rise, making a full four-sided pyramid?
-3. **Plinth and access.** Keep the 3′-3″ raised plinth (needs ramps, as drawn) or set the walkway flush with grade? Where the plinth edge drops more than 30″, typical building codes call for a 42″ guard, so the 3′-3″ outer parapets may need to grow by about 3″.
-4. **Materials.** Which palette, or another?
-5. **Site.** Which park, city and latitude? The sun study, planting and approach paths should follow the real site.
-6. **Central spire.** Purely sculptural, or does it light up, hold water, carry a bell, or mark a solar alignment?
-7. **Credits and license.** Confirm the author credit and pick a license (for example CC BY 4.0 for the design and MIT for the code).
+1. **Orientation.** Southeast by default, with an *Entrance faces* setting to turn it toward a real site.
+2. **Rising sides.** North and west as modeled, or all four sides as a full stepped pyramid, chosen with a toggle.
+3. **Plinth and access.** A choice of the 3′-3″ raised plinth (with a 42″ guard), a walkway flush with grade, a low plinth of 1/Φ ft (7⅜″), or a sunken walkway with steps down 3′ or 6′. An optional canvas pyramid face can meet the ground so the proportions stay golden.
+4. **Materials.** The page opens on gold leaf and white marble; every other palette stays available.
+5. **Site.** Not chosen yet. The latitude setting follows the site once there is one.
+6. **Central spire.** Sculptural, a lit beacon at night, a water spire, and a solar marker, each with its own toggle.
+7. **License.** CC BY-NC 4.0 for the design, MIT for the code.
 
 ## Credits
 
@@ -100,4 +103,5 @@ These were assumed in v0.1 and should be confirmed before the next iteration:
 
 ## License
 
-To be decided.
+- **Code** (`index.html`, `tools/`): [MIT](LICENSE).
+- **Monument design and renderings** (layout, proportions, drawings and images): [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Share and adapt with credit, not for commercial use.

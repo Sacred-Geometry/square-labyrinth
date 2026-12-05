@@ -1,0 +1,31 @@
+# Build plan · square-labyrinth
+
+Mirrors the public steps in the owner's ledger. One step is one session and one PR. Status: `[ ]` to do, `[x]` done, `[~]` ongoing or dropped.
+
+The square is rebuilt on circular-labyrinth's finished page (ledger decision D6), so the feature-by-feature ports planned on 3 Dec became S5 to S10. Step numbers S11 to S14 are retired.
+
+## Phase 0 · Ledger and repo kit
+- [x] S1 Agent notes, session commands and this plan (pushed from chat, 5 Dec 2026)
+- [~] S2 Outside audit calls, at milestones and before releases (Sonnet · medium)
+
+## Phase 1 · Open questions
+- [x] S3 Answer the v0.1 open questions (owner, in chat)
+- [ ] S4 Purge the study-model STL from git history (Haiku · low)
+
+## Phase 2 · Shared design core
+- [ ] S5 Rebuild on the circular's v1.0 page with the square geometry (Opus · high)
+- [ ] S6 Square form: tier heights, rising sides and base level (Opus · high)
+- [ ] S7 Pyramid canopy (glass or canvas) and the spire program (Sonnet · high)
+
+## Phase 3 · Elements and decoration
+- [ ] S8 Fit water, drainage, torches and the night program to the square (Sonnet · high)
+- [ ] S9 Fit wind, plasma, planting and statues to the square (Sonnet · high)
+
+## Phase 4 · Interactive info
+- [ ] S10 Your own images, floor inlays and square presets (Sonnet · high)
+- [~] S15 Golden measures overlay · dropped, as on the circular
+- [~] S16 Info hotspots and guided tour · dropped, as on the circular
+
+## Phase 5 · Share and publish
+- [ ] S17 README, social preview and SEO pass (Haiku · low)
+- [ ] S18 Release v1.0 on GitHub Pages (owner)
