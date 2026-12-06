@@ -235,7 +235,8 @@ a{color:var(--bronze)}
         <option value="spiral">Golden spiral</option>
         <option value="obelisk">Obelisk</option>
       </select></label>
-    <p class="note" id="statueNote">One statue stands on the wall cap in every bay of the colonnades (5′ figures on a Φ plinth that fits the wall), and one tops the open-corner marker. The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modelled in the page. The bay statues show with open colonnades.</p>
+    <div class="checks"><label class="tog"><input type="checkbox" id="tCornerStatue">Statue on the open-corner mark, in place of its top step</label></div>
+    <p class="note" id="statueNote">One statue stands on the wall cap in every bay of the colonnades (5′ figures on a Φ plinth that fits the wall). By default none stands on the open-corner mark, because a figure on top would lift it past its Fibonacci height; tick the box and the figure replaces the top step instead (on 144′ a 13′ block and an 8′ figure make the mark’s 21′). The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modelled in the page. The bay statues show with open colonnades.</p>
     <h2>Floor, image and plaque</h2>
     <label class="field"><span>Center floor inlay</span>
       <select id="inlay">
@@ -295,8 +296,21 @@ a{color:var(--bronze)}
         <option value="sunk6">Sunken walkways 6′ below grade · steps down</option>
       </select></label>
     <p class="note" id="baseNote"></p>
+    <label class="field"><span>Corner fountain · the open-corner mark</span>
+      <select id="fountain">
+        <option value="cascade" selected>Stylized cascade · bronze lip, weirs, jets and lit pool</option>
+        <option value="modeled">As modeled · films down the steps, small pool</option>
+        <option value="dry">Dry · the styled mark with no water</option>
+      </select></label>
+    <label class="field"><span>Phi mark style</span>
+      <select id="phiMark">
+        <option value="refined" selected>Refined steps · bronze cap plates and nosings</option>
+        <option value="obelisk">Obelisk · a tapering shaft over the steps</option>
+        <option value="modeled">As modeled · plain steps</option>
+      </select></label>
+    <p class="note" id="marksNote"></p>
     <h2>Materials</h2>
-    <label class="field"><span>Stone</span>
+    <label class="field"><span>Stone · floors and low walls</span>
       <select id="stone">
         <option value="travertine" selected>Travertine · warm, pitted</option>
         <option value="limestone">Limestone · pale cream</option>
@@ -307,7 +321,7 @@ a{color:var(--bronze)}
         <option value="onyx">Onyx · banded honey</option>
         <option value="concrete">Concrete · board-formed</option>
       </select></label>
-    <label class="field"><span>Metal</span>
+    <label class="field"><span>Metal · ribs, rails and details</span>
       <select id="metal">
         <option value="bronze" selected>Bronze</option>
         <option value="brass">Brass</option>
@@ -316,6 +330,17 @@ a{color:var(--bronze)}
         <option value="copper">Copper</option>
         <option value="steel">Weathering steel</option>
       </select></label>
+    <label class="field"><span>Pillars and beams</span>
+      <select id="facing">
+        <option value="metal" selected>Metal · as now</option>
+        <option value="walls">Same as the walls · stone facing</option>
+        <option value="marble">White marble · veneer</option>
+        <option value="granite">Granite · veneer</option>
+        <option value="travertine">Travertine · veneer</option>
+        <option value="basalt">Basalt · veneer</option>
+        <option value="onyx">Onyx · veneer</option>
+      </select></label>
+    <p class="note" id="facingNote"></p>
     <label class="field"><span>Coursing pattern</span>
       <select id="pattern">
         <option value="ashlar" selected>Ashlar in Φ courses</option>
@@ -351,7 +376,7 @@ a{color:var(--bronze)}
       <label class="tog"><input type="checkbox" id="tReflect">Reflecting channel round the plaza</label>
       <label class="tog"><input type="checkbox" id="tSpouts">Wall spouts</label>
     </div>
-    <p class="note">Three rills, one beside each diagonal; a channel Φ² ft wide round the plaza, open across the two causeways; eight spouts from the parapets into the slot drains. The corner fountain always runs. Press <b>Rain</b> in the dock to follow the water.</p>
+    <p class="note">Three rills, one beside each diagonal; a channel Φ² ft wide round the plaza, open across the two causeways; eight spouts from the parapets into the slot drains. The corner fountain is set under Form. Press <b>Rain</b> in the dock to follow the water.</p>
     <h2>Wind</h2>
     <label class="field"><span>Wind from</span>
       <select id="windDir">
@@ -803,6 +828,8 @@ function makeStone(p, mode, tile, S = 1024, SY = S) {
       joint = (y % ch < jw || xx % bl < jw) ? 1 : 0; bid = hash(row, Math.floor(xx / bl));
     } else if (mode === 'grid') {
       const g = px * 3.236; joint = (y % g < jw || x % g < jw) ? 1 : 0; bid = hash(Math.floor(y / g), Math.floor(x / g));
+    } else if (mode === 'veneer') {   // pillar and beam facing: square slabs Φ ft across, a joint every Φ ft
+      const g = px * PHI; joint = (y % g < jw || x % g < jw) ? 1 : 0; bid = hash(Math.floor(y / g), Math.floor(x / g));
     } else if (mode === 'bond') {
       const h = px * 2, l = px * 4, row = Math.floor(y / h), xx = (x + (row % 2) * l / 2) % S;
       joint = (y % h < jw || xx % l < jw) ? 1 : 0; bid = hash(row, Math.floor(xx / l));
@@ -1215,6 +1242,7 @@ const M = {
   domeStone: new THREE.MeshStandardMaterial({ roughness: 0.86, bumpScale: 1.4, side: THREE.DoubleSide }),
   canvas: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, side: THREE.DoubleSide, emissive: '#ffe9c4', emissiveIntensity: 0.3 }),
   domeGlass: new THREE.MeshStandardMaterial({ color: '#cfe0e6', roughness: 0.04, metalness: 0.6, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }),
+  facing: new THREE.MeshStandardMaterial({ roughness: 0.6, bumpScale: 1.1 }),
   metal: new THREE.MeshStandardMaterial({}),
   accent: new THREE.MeshStandardMaterial({}),
   screen: new THREE.MeshStandardMaterial({ alphaTest: 0.5, side: THREE.DoubleSide }),
@@ -1224,6 +1252,8 @@ const M = {
   plaque: new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.25 }),
   glass: new THREE.MeshStandardMaterial({ color: '#1c2327', roughness: 0.08, metalness: 0.2, emissive: '#ffd59a', emissiveIntensity: 0 }),
   water: new THREE.MeshStandardMaterial({ color: '#16303b', roughness: 0.04, metalness: 0.1 }),
+  poolWater: new THREE.MeshStandardMaterial({ color: '#2f6f80', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.74, depthWrite: false, emissive: '#46b4cc', emissiveIntensity: 0 }),
+  jet: new THREE.MeshStandardMaterial({ color: '#eef8fc', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.6, depthWrite: false }),
   lampHead: new THREE.MeshStandardMaterial({ color: '#e9e2d4', roughness: 0.4, emissive: '#ffcf8a', emissiveIntensity: 0 }),
   people: new THREE.MeshStandardMaterial({ color: '#ecebe7', roughness: 0.9 }),
   bark: new THREE.MeshStandardMaterial({ roughness: 0.95 }),
@@ -1264,7 +1294,18 @@ function applyStone() {
   const cf = makeCoffer(S.stone); if (M.coffer.map) { M.coffer.map.dispose(); M.coffer.bumpMap.dispose(); }
   M.coffer.map = cf.map; M.coffer.bumpMap = cf.bump; M.coffer.roughness = Math.min(0.95, S.rough + 0.04); M.coffer.needsUpdate = true;
   $('#patNote').textContent = pat.note + (S.stone.board && pat.wall === 'ashlar' ? ' Concrete keeps its board-formed walls.' : '');
+  applyFacing();
   renderer.shadowMap.needsUpdate = true; invalidate();
+}
+// Pillars and beams (S22): a veneer of the chosen stone on the posts, the beams and the spire's piers; the tile is 8Φ ft, so the joints fall every Φ ft
+let FACING_KEY = null;
+function applyFacing() {
+  const f = $('#facing').value, key = f === 'metal' ? null : f === 'walls' ? $('#stone').value : f, m = M.facing;
+  $('#facingNote').textContent = key ? 'Square slabs Φ ft (1′-7⅜″) across, a joint every Φ ft, on the posts, the beams and the spire’s piers. The cross plates, apex and canopy ribs stay in the metal; the open-corner and Phi marks keep theirs.' : 'The posts, beams and spire piers are cast in the metal chosen above.';
+  if (!key || key === FACING_KEY) return;
+  const S = STONES[key], t = makeStone(S.stone, 'veneer', 12.944);
+  if (m.map) { m.map.dispose(); m.bumpMap.dispose(); }
+  m.map = t.map; m.bumpMap = t.bump; m.roughness = Math.min(0.9, S.rough); m.needsUpdate = true; FACING_KEY = key;
 }
 function applyMetal() {
   const P = METALS[$('#metal').value];
@@ -1615,12 +1656,12 @@ function buildNiches(grp) {
     }
   };
   kinds.forEach((k, ki) => { if (at[ki].length) place(bays, k, at[ki]); });
-  // the open corner: the figure stands on the 13 mm block that the corner fountain runs down, facing out along the diagonal
-  const [x0, x1, y0, y1, top] = MARKERS[0], ck = kinds[idx % kinds.length], Fc = NICHE_F * CAPK;
-  if (capOn() && Fc >= 2.5) {
-    const cg = new THREE.Group(); grp.add(cg);
-    place(cg, ck, [new THREE.Matrix4().compose(P3((x0 + x1) / 2, (y0 + y1) / 2, mTop(top) + 0.06), q.setFromAxisAngle(ax, Math.PI / 4), new V3(Fc, Fc, Fc))]);
-    out.corner = { g: cg, kind: ck, F: Fc };
+  // the open corner (S22): only when ticked, and then in place of the top step: the figure stands on a block of the cap ÷ Φ, facing out along the diagonal
+  const cf = cornerFigure();
+  if (cf) {
+    const [x0, x1, y0, y1] = MARKERS[0], cg = new THREE.Group(); grp.add(cg);
+    place(cg, cf.kind, [new THREE.Matrix4().compose(P3((x0 + x1) / 2, (y0 + y1) / 2, cf.block), q.setFromAxisAngle(ax, Math.PI / 4), new V3(cf.F, cf.F, cf.F))]);
+    out.corner = { g: cg, kind: cf.kind, F: cf.F, total: cf.total, block: cf.block, cap: cf.cap };
   }
   if (out.n) { out.fMin = fMin; out.fMax = fMax; }
   out.kinds = kinds; return out;
@@ -1631,7 +1672,7 @@ function statueSpec() {
   const N = REF.nNiches, k = $('#niche').value;
   if (N && N.kinds.length) {
     const names = [...new Set(N.kinds)].map(x => STATUE_NAME[x].toLowerCase()).join(', ');
-    li.push((N.n ? N.n + ' bay statues (' + names + '), ' + ftr(N.fMin) + (N.fMax - N.fMin > 0.05 ? ' to ' + ftr(N.fMax) : '') + ' tall on the wall caps, facing out; ' : '') + (N.corner ? 'one on the open-corner marker (' + STATUE_NAME[N.corner.kind].toLowerCase() + ', ' + ftr(N.corner.F) + '); ' + plinth(N.corner.F) : 'none here: the wall cap is ' + ftin(WALL_T) + ', and a statue needs a 2½′ figure whose plinth fits it'));
+    li.push((N.n ? N.n + ' bay statues (' + names + '), ' + ftr(N.fMin) + (N.fMax - N.fMin > 0.05 ? ' to ' + ftr(N.fMax) : '') + ' tall on the wall caps, facing out; ' : '') + (N.corner ? 'one on the open-corner mark in place of its top step (' + STATUE_NAME[N.corner.kind].toLowerCase() + ', ' + ftr(N.corner.total) + ' with its plinth on a ' + ftr(N.corner.block) + ' block: ' + ftr(N.corner.cap) + ', the mark’s Fibonacci height, cap ÷ Φ and cap ÷ Φ²); ' + plinth(N.corner.F) : 'none on the open-corner mark' + ($('#tCornerStatue').checked ? ' (too small here for a 2½′ figure on a block of its cap ÷ Φ, or the wall cap is under 1′)' : ' (a figure on top would lift it past its Fibonacci height; tick Statue on the open-corner mark to replace the top step with one)')) + (N.n ? '' : '; the wall cap is ' + ftin(WALL_T) + ', and a bay statue needs a 2½′ figure whose plinth fits it'));
   } else if (k !== 'none') li.push('bay statues: the figure files did not load');
   return li.length ? li.join('; ') : 'none';
 }
@@ -2151,10 +2192,11 @@ function buildWater() {
   const g = new THREE.Group(); monument.add(g); REF.water = g;
   const part = (k, f) => { if (wetOn(k)) { const s = new THREE.Group(); f(s); g.add(s); } };
   part('reflect', waterReflect); part('rills', waterRills); part('spouts', waterSpouts);
+  { const c = new THREE.Group(); waterCorner(c); g.add(c); }   // the corner fountain's jets (S22)
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
 function waterSpec() {
-  const on = Object.keys(WATER).filter(wetOn), base = 'the corner fountain into its pool' + ($('#tSpWater').checked ? ' and the water spire' : '');
+  const on = Object.keys(WATER).filter(wetOn), base = (fMode() === 'dry' ? 'the corner pool dry' : fMode() === 'cascade' ? 'the stylized corner cascade into its pool' : 'the corner fountain into its pool') + ($('#tSpWater').checked ? ' and the water spire' : '');
   if (!on.length) return base + ' only';
   return base + '; ' + on.map(k => ({ rills: '3 rills, ' + ftin(RW) + ' (1/Φ ft) wide between 1/Φ² ft curbs, one beside each diagonal, basin to grate', reflect: 'a reflecting channel Φ² ft (' + ftin(PHI2) + ') wide round the plaza, its inner edge ' + ftr(chnE0()) + ' from the center line (the apex), open across the two causeways', spouts: (REF.nSpouts || 8) + ' wall spouts, two a tier on the north and west parapets, into the slot drains' })[k]).join('; ');
 }
@@ -2573,13 +2615,119 @@ function carried(x, y) {   // a post here stands on a wall, a marker or a diagon
   if (onWall(x, y)) return true;
   return DIAGS.some(([a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) <= WALL_T / 2; });
 }
+// ---------- the marks (S22): the open-corner mark with its fountain, and the Phi mark ----------
+// Each mark keeps its Fibonacci cap from S20 (open corner apex ÷ Φ³, 21′ on the 144′ side; Phi mark apex ÷ Φ², 34′) and nothing stands past it:
+// the lip, the water, the jets, the finial and the figure all stay at or under the cap. Styles: the open-corner mark follows Corner fountain
+// (Stylized cascade, As modeled, Dry), the Phi mark has Refined steps, Obelisk and As modeled.
+const fMode = () => $('#fountain').value, phiStyle = () => $('#phiMark').value;
+const POOL_W = 0.2, POOL_C = 1 / PHI2, POOL_CH = 0.3;   // water level above the floor, coping width (1/Φ² ft), coping height
+const poolSide = () => FIBSIDE ? fibNear(SIDE / PHI ** 6) : SIDE / PHI ** 6;   // a golden square: the side ÷ Φ⁶ (8′ on 144′)
+// the pool: as modeled the small corner basin; otherwise a golden square in the inner corner of the open-corner steps
+function poolRect() {
+  if (fMode() === 'modeled') return BASIN.slice();
+  const s = poolSide(), x1 = BASIN[1], y0 = BASIN[2]; return [x1 - s, x1, y0, y0 + s];
+}
+const distSeg = (px, py, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
+// how far the pool stands from the walking route (the nearest of the route's points to its rectangle)
+function poolClear() {
+  const [x0, x1, y0, y1] = poolRect(); let best = 1e9;
+  for (const r of [ROUTE_IN, ROUTE_OUT]) for (let i = 1; i < r.length; i++) {
+    const a = r[i - 1], b = r[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5));
+    for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n, dx = Math.max(x0 - x, 0, x - x1), dy = Math.max(y0 - y, 0, y - y1); best = Math.min(best, Math.hypot(dx, dy)); }
+  }
+  return best;
+}
+// a figure on the open-corner mark replaces its top step: the block is the cap ÷ Φ (13′ on 144′) and the figure the rest (8′), so the mark stays at its cap
+function cornerFigure() {
+  if (!$('#tCornerStatue').checked || !capOn()) return null;
+  const kinds = nicheKinds(); if (!kinds.length) return null;
+  const st = statueUnit(kinds[0]), cap = mTop(MARKERS[0][4]), block = cap / PHI, F = Math.min((cap - block) / st.top, (WALL_T + 0.4) * PHI);
+  return F < 2.5 || block < WY + 1 ? null : { kind: kinds[0], cap, block, F, total: F * st.top };
+}
+const openTops = () => { const t = MARKERS.slice(0, 7).map(m => mTop(m[4])), c = cornerFigure(); if (c) t[0] = c.block; return t; };
+// which edge of each open-corner block spills, and where to: [west, north] targets ('p' the pool, 'x' a closed end, a number the block it falls onto);
+// the east and south edges are the outside of the mark (a closed lip), and an edge against a taller block has no lip
+const SPILL = [[1, 4], [2, 'p'], [3, 'p'], ['x', 'p'], ['p', 5], ['p', 6], ['p', 'x']];
+function buildOpenMark(G, wet) {
+  const mk = MARKERS.slice(0, 7), top = openTops(), lw = 0.1, wr = 0.06, rb = 0.1, fl = POOL_W + 0.02, pl = poolRect();
+  const lip = (x0, x1, y0, y1, yt, yb) => { if (x1 - x0 > 0.001 && y1 - y0 > 0.001) boxP(G.accent, x0, x1, y0, y1, yb, yt); };
+  mk.forEach(([x0, x1, y0, y1], i) => {
+    const t = top[i], [sw, sn] = SPILL[i];
+    const wW = sw === 'x' ? lw : wr, wN = sn === 'x' ? lw : wr, wE = i >= 1 && i <= 3 ? 0 : lw, wS = i >= 4 ? 0 : lw;   // the east edge of blocks 1 to 3 and the south edge of 4 to 6 stand against a taller block
+    const tW = sw === 'x' ? t : t - 0.05, tN = sn === 'x' ? t : t - 0.05;   // a weir sits just under the water; a closed lip stands at the top
+    boxP(G.metal, x0, x1, y0, y1, WY - 0.02, t - rb);
+    lip(x0, x0 + wW, y0, y1, tW, t - rb); lip(x1 - wE, x1, y0, y1, t, t - rb); lip(x0 + wW, x1 - wE, y0, y0 + wS, t, t - rb); lip(x0 + wW, x1 - wE, y1 - wN, y1, tN, t - rb);
+    if (!wet) return;
+    boxP(G.film, x0 + wW, x1 - wE, y0 + wS, y1 - wN, t - rb, t - 0.045);
+    // the curtains: a clear sheet over each weir, down to the film of the step below or to the pool
+    const sheet = (tgt, edge) => {
+      if (tgt === 'x') return;
+      const lo = tgt === 'p' ? WY + fl : top[tgt] - 0.045; if (t - 0.05 - lo < 0.05) return;
+      if (edge === 'w') { const ya = Math.max(y0 + wS, tgt === 'p' ? pl[2] : -1e9), yb = Math.min(y1 - wN, tgt === 'p' ? pl[3] : 1e9); if (yb > ya) boxP(G.fall, x0 - 0.1, x0 - 0.02, ya, yb, lo, t - 0.05); }
+      else { const xa = Math.max(x0 + wW, tgt === 'p' ? pl[0] : -1e9), xb = Math.min(x1 - wE, tgt === 'p' ? pl[1] : 1e9); if (xb > xa) boxP(G.fall, xa, xb, y1 + 0.02, y1 + 0.1, lo, t - 0.05); }
+    };
+    sheet(sw, 'w'); sheet(sn, 'n');
+  });
+  // water wells up from the lip at the top: a low lens inside the bronze lip, under the cap (a figure on the mark covers it)
+  if (wet && !cornerFigure()) {
+    const [x0, x1, y0, y1] = mk[0], r = (x1 - x0 - 2 * lw) / 2, g = new THREE.SphereGeometry(1, 28, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+    g.scale(r, 0.04, r); g.translate((x0 + x1) / 2, top[0] - 0.045, -(y0 + y1) / 2); G.film.push(g);
+  }
+}
+function buildPhiMark(G) {
+  const style = phiStyle(), mk = MARKERS.slice(7, 11), t = mk.map(m => mTop(m[4])), np = 0.12;
+  if (style === 'modeled') { mk.forEach((m, i) => boxP(G.metal, m[0], m[1], m[2], m[3], WY - 0.02, t[i])); return; }
+  const [x0, x1, y0, y1] = mk[0], w = x1 - x0, cap = t[0], f = w / PHI2, sb = 0.8 * w, st = sb / PHI, hp = st * PHI;   // obelisk: footing, shaft sb square tapering by 1/Φ, a pyramid as tall as the shaft's top is wide × Φ
+  const obe = style === 'obelisk' && cap - hp - f > 2;
+  mk.forEach((m, i) => { if (obe && !i) return; boxP(G.metal, m[0], m[1], m[2], m[3], WY - 0.02, t[i] - np); boxP(G.accent, m[0], m[1], m[2], m[3], t[i] - np, t[i]); });
+  if (!obe) return;
+  const cx = (x0 + x1) / 2, cz = -(mk[0][2] + mk[0][3]) / 2, q = Math.SQRT1_2;
+  boxP(G.metal, x0, x1, mk[0][2], mk[0][3], WY - 0.02, WY + f); boxP(G.accent, x0, x1, mk[0][2], mk[0][3], WY + f, WY + f + np);
+  const hs = cap - hp - (WY + f + np), sh = new THREE.CylinderGeometry(st * q, sb * q, hs, 4, 1).rotateY(Math.PI / 4).translate(cx, WY + f + np + hs / 2, cz);
+  G.metal.push(sh); G.accent.push(new THREE.ConeGeometry(st * q, hp, 4).rotateY(Math.PI / 4).translate(cx, cap - hp / 2, cz));
+}
+// the pool: coping, a dark floor, translucent water and the lights under it; the jets are built with the water (waterCorner)
+function buildPool(G, wet) {
+  const [x0, x1, y0, y1] = poolRect(), c = POOL_C, ax = MARKERS[3][0], ay = MARKERS[6][3];   // the south side is the arms' foot where they stand, the east side too
+  const cop = (a, b, c0, d) => { if (b - a > 0.01 && d - c0 > 0.01) boxP(G.stone, a, b, c0, d, WY, WY + POOL_CH); };
+  boxP(G.dark, x0, x1, y0, y1, WY, WY + 0.02);
+  cop(x0, x0 + c, y0, y1); cop(x0 + c, x1, y1 - c, y1); cop(x0 + c, Math.min(ax, x1), y0, y0 + c); cop(x1 - c, x1, Math.max(ay, y0), y1 - c);
+  if (!wet) return;
+  boxP(G.pwater, x0 + c, x1, y0, y1 - c, WY + 0.02, WY + POOL_W);
+  const w = x1 - x0 - c, h = y1 - y0 - c, cx = x0 + c + w / 2, cy = y0 + h / 2, r = 0.5 * Math.min(1.1, w / 5);   // five lights: the middle and four near the corners
+  for (const [u, v] of [[0, 0], [-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) {
+    const px = cx + u * w, py = cy + v * h; boxP(G.glass, px - 0.12, px + 0.12, py - 0.12, py + 0.12, WY + 0.02, WY + 0.05);
+    const d = new THREE.CircleGeometry(r, 20).rotateX(-Math.PI / 2).translate(px, WY + POOL_W + 0.012, -py); G.halo.push(d);
+  }
+}
+// eight low laminar jets arc in from the coping, four from the north side and four from the west side; they land short of each other's paths
+function waterCorner(grp) {
+  if (fMode() !== 'cascade') return;
+  const [x0, x1, y0, y1] = poolRect(), c = POOL_C, wx0 = x0 + c, wy1 = y1 - c, ws = Math.min(x1 - wx0, wy1 - y0), R = 0.28 * ws, ha = R / PHI2, hn = WY + POOL_CH + 0.05, hl = WY + POOL_W;
+  const jets = [], tubes = [], noz = [], land = [];
+  for (const f of [0.45, 0.58, 0.71, 0.84]) jets.push([wx0 + f * ws, y1 - c / 2, 0, -1]);   // north side, spraying south
+  for (const f of [0.12, 0.25, 0.38, 0.51]) jets.push([x0 + c / 2, y0 + f * ws, 1, 0]);   // west side, spraying east
+  for (const [x, y, dx, dy] of jets) {
+    const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24, d = R * t, h = hn + (hl - hn) * t + 4 * ha * t * (1 - t); pts.push(new V3(x + dx * d, h, -(y + dy * d))); }
+    tubes.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.04, 6)); land.push([x + dx * R, hl, -(y + dy * R)]);
+    noz.push(new THREE.CylinderGeometry(0.07, 0.09, 0.1, 10).translate(x, WY + POOL_CH + 0.02, -y));
+  }
+  const m = new THREE.Mesh(mergeGeometries(tubes, false), M.jet); m.renderOrder = 3; m.userData.noAO = true; grp.add(m); tubes.forEach(g => g.dispose());
+  addMesh(grp, noz, M.accent, false);
+  const per = 7, N = land.length * per, pos = new Float32Array(N * 3), ph = new Float32Array(N), r = rng(22); for (let i = 0; i < N; i++) ph[i] = r();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const upd = t => { land.forEach(([x, y, z], s) => { for (let k = 0; k < per; k++) { const i = s * per + k, u = (t * 1.3 + ph[i]) % 1, a = ph[i] * 40; pos[i * 3] = x + Math.cos(a) * 0.25 * u; pos[i * 3 + 1] = y + 0.35 * u * (1 - u) * 2; pos[i * 3 + 2] = z + Math.sin(a) * 0.25 * u; } }); g.attributes.position.needsUpdate = true; };
+  upd(0); const pts = new THREE.Points(g, M.spray); pts.frustumCulled = false; grp.add(pts);
+  addAnim((dt, t) => { upd(t); M.jet.opacity = 0.58 + 0.08 * Math.sin(t * 6); }, 'wet');
+}
 function buildMonument() {
   const d = D();
   if (monument) { world.remove(monument); disposeTree(monument); }
   labelObjs.splice(0).forEach(o => o.parent && o.parent.remove(o));
   anims.length = 0; setArcLook();
   monument = new THREE.Group(); world.add(monument);
-  const G = { stone: [], metal: [], accent: [], dark: [], glass: [], water: [], film: [], fall: [], solid: [], screen: [], hedge: [] };
+  const G = { stone: [], metal: [], accent: [], dark: [], glass: [], water: [], film: [], fall: [], solid: [], screen: [], hedge: [], facing: [], pwater: [], halo: [] };
+  const GP = $('#facing').value === 'metal' ? G.metal : G.facing;   // pillars and beams: the metal, or a stone veneer (S22)
   // parapet walls with coping (the first four are the perimeter, a curb in a sunken court); the three diagonals
   WALLS.forEach(([x0, x1, y0, y1], i) => { const t = i < 4 ? PT : PY; boxP(G.stone, x0 + INS, x1 - INS, y0 + INS, y1 - INS, WY - 0.02, t - CAP); boxP(G.stone, x0, x1, y0, y1, t - CAP, t); });
   for (const [a, b] of DIAGS) {
@@ -2605,32 +2753,38 @@ function buildMonument() {
       const cuts = [];
       if (!full && yb - WY < BEAM_CLEAR) for (let i = 0; i < on.length - 1; i++) { const p = on[i], q = on[i + 1]; if (![0.25, 0.5, 0.75].every(f => onWall(...at(p + (q - p) * f)))) cuts.push([p + POST, q - POST]); }
       let u0 = span[0];
-      for (const [a0, b0] of cuts) { sideBox(G.metal, si, c, u0, a0, POST, yb, top); u0 = b0; }
-      sideBox(G.metal, si, c, u0, span[1], POST, yb, top);
+      for (const [a0, b0] of cuts) { sideBox(GP, si, c, u0, a0, POST, yb, top); u0 = b0; }
+      sideBox(GP, si, c, u0, span[1], POST, yb, top);
       for (let i = 0; i < pts.length - 1; i++) {
         const p = pts[i], q = pts[i + 1];
         if (!full && !(on.includes(p) && on.includes(q) && [0.25, 0.5, 0.75].every(f => onWall(...at(p + (q - p) * f))))) continue;
         sideBox(G.solid, si, c, p + POST, q - POST, PS, wt, yb); sideBox(G.hedge, si, c, p + POST, q - POST, PS, wt, yb); sideBox(G.screen, si, c, p + POST, q - POST, 0.1 * PS, wt, yb);
       }
     });
-    for (const key of posts) { const [x, y] = key.split(',').map(Number); boxP(G.metal, x - POST, x + POST, y - POST, y + POST, WY - 0.02, yb); }
+    for (const key of posts) { const [x, y] = key.split(',').map(Number); boxP(GP, x - POST, x + POST, y - POST, y + POST, WY - 0.02, yb); }
   });
   // Fibonacci markers and the central spire (piers in the metal, cross plates and apex in the accent)
-  for (const [x0, x1, y0, y1, t] of MARKERS) boxP(G.metal, x0, x1, y0, y1, WY - 0.02, mTop(t));
+  const fm = fMode(), tp = openTops();
+  if (fm === 'modeled') MARKERS.slice(0, 7).forEach(([x0, x1, y0, y1], i) => boxP(G.metal, x0, x1, y0, y1, WY - 0.02, tp[i])); else buildOpenMark(G, fm === 'cascade');
+  buildPhiMark(G);
   const sOn = spireOn();
-  if (sOn) for (const [x0, x1, y0, y1, b, t] of SPIRE) boxP(b === 0 ? G.metal : G.accent, x0, x1, y0, y1, b === 0 ? WY - 0.02 : b, t);
+  if (sOn) for (const [x0, x1, y0, y1, b, t] of SPIRE) boxP(b === 0 ? GP : G.accent, x0, x1, y0, y1, b === 0 ? WY - 0.02 : b, t);
   // in-ground uplights, the light well and the corner pool
   for (const [x, y] of LIGHTS) { boxP(G.dark, x - PS, x + PS, y - PS, y + PS, WY, WY + 0.06); boxP(G.glass, x - 0.8 * PS, x + 0.8 * PS, y - 0.8 * PS, y + 0.8 * PS, WY + 0.06, WY + 0.075); }
   if (sOn) for (const [x0, x1, y0, y1] of WELL) boxP(G.glass, x0, x1, y0, y1, WY, WY + 0.04);   // the light well at the spire's foot
+  if (fm !== 'modeled') buildPool(G, fm === 'cascade'); else {
   const [p0, p1, p2, p3] = BASIN, pe = 0.15 * PS;
   boxP(G.water, p0 + pe, p1 - pe, p2 + pe, p3 - pe, WY, WY + 0.1); boxP(G.dark, p0, p1, p2, p3, WY, WY + 0.02);
   // corner fountain: water films over the open-corner steps, sheets down each riser (both arms) and into the pool
-  const ef = 0.04 * PS, tf = 0.1, mk = MARKERS.map(m => m.slice(0, 4).concat(mTop(m[4]))), yS = mk[0][3];
+  const ef = 0.04 * PS, tf = 0.1, mk = MARKERS.map((m, i) => m.slice(0, 4).concat(i < 7 ? tp[i] : mTop(m[4]))), yS = mk[0][3];
   for (const [x0, x1, y0, y1, t] of mk.slice(0, 7)) boxP(G.film, x0, x1, y0, y1, t, t + 0.06);
   for (const [x, lo, hi] of [[mk[0][0], mk[1][4], mk[0][4]], [mk[1][0], mk[2][4], mk[1][4]], [mk[2][0], mk[3][4], mk[2][4]], [mk[3][0], WY, mk[3][4]]]) {
     boxP(G.fall, x - ef - tf, x - ef, -HALF, yS, lo, hi + 0.06); boxP(G.fall, mk[0][0], HALF, -x + ef, -x + ef + tf, lo, hi + 0.06);
   }
   boxP(G.fall, p0, p1, p2 + ef, p2 + ef + tf, WY, mk[1][4] + 0.06); boxP(G.fall, p1 - ef - tf, p1 - ef, p2, p3, WY, mk[1][4] + 0.06);
+  }
+  addMesh(monument, G.facing, M.facing); addMesh(monument, G.pwater, M.poolWater, false);
+  if (G.halo.length) { const hm = new THREE.Mesh(mergeGeometries(G.halo, false), M.pool); hm.renderOrder = 4; hm.userData.noAO = true; monument.add(hm); G.halo.forEach(g => g.dispose()); }
   addMesh(monument, G.stone, M.stone); addMesh(monument, G.metal, M.metal); addMesh(monument, G.accent, M.accent); addMesh(monument, G.dark, M.dark);
   addMesh(monument, G.glass, M.glass, false); addMesh(monument, G.water, M.rill, false); addMesh(monument, G.film, M.rill, false);
   const fall = new THREE.Group(); addMesh(fall, G.fall, M.fall, false); fall.traverse(o => { o.renderOrder = 3; o.userData.noAO = true; }); monument.add(fall);
@@ -2880,7 +3034,7 @@ function buildLabels() {
   const k = Math.max(KP, 0.25), kh = Math.max(KH, 0.25), yl = Math.max(WY, 0) + 10 * kh; tag('Exit', OPEN_C, yl, HALF + 12 * k); tag('Entrance', HALF + 12 * k, yl, OPEN_C);
   if (spireOn()) tag('Spire <b>' + ftS(APEX) + '</b>', 0, APEX + 5 * kh, 0); else tag('Open court <b>' + ftin(2 * COURT) + '</b>', 0, WY + 9 * kh, 0);
   { const [x, z] = ctr(MARKERS[0]), t = MARKERS[0][4]; tag('Open corner <b>' + ftin(t) + '</b>', x, mTop(t) + 4 * kh, z); }
-  { const [x, z] = ctr(MARKERS[7]), t = MARKERS[7][4]; tag('Point B <b>' + ftin(t) + '</b>', x, mTop(t) + 4 * kh, z); }
+  { const [x, z] = ctr(MARKERS[7]), t = MARKERS[7][4]; tag('Phi mark <b>' + ftin(t) + '</b>', x, mTop(t) + 4 * kh, z); }
   TIERS.forEach(([c, t], i) => tag('Tier ' + (i + 1) + ' <b>' + ftin(t) + '</b>', c, t + 3 * kh, -c));
   const pts = [], zd = HALF + 24 * k, xh = -(HALF + 24 * k), tk = 4 * k, z3 = -3 * k, add = (a, b) => pts.push(a, b);
   add(new V3(-HALF, 0.5, zd), new V3(HALF, 0.5, zd)); add(new V3(-HALF, 0.5, zd - tk), new V3(-HALF, 0.5, zd + tk)); add(new V3(HALF, 0.5, zd - tk), new V3(HALF, 0.5, zd + tk));
@@ -2944,7 +3098,7 @@ function updateSun() {
   (REF.torchLights || []).forEach(l => { l.visible = tOn && (seq ? night > 0.1 : lit); l.color.set(blue ? '#6aa6ff' : '#ffa257'); l.userData.on = seq ? smooth(l.userData.thr, l.userData.thr + 0.1, night) : 1; l.intensity = 260 * night * l.userData.on; });
   if (REF.centerLight && $('#centerPiece').value === 'flame') REF.centerLight.color.set(blue ? '#6aa6ff' : '#ff9a4a');
   metalEnv = 1.3 * Math.max(day, 0.12);
-  M.glass.emissiveIntensity = 3 * night; M.lampHead.emissiveIntensity = 3.2 * night;
+  M.glass.emissiveIntensity = 3 * night; M.poolWater.emissiveIntensity = 0.55 * smooth(0.25, 0.9, night);   // the lights under the corner pool come on after dusk M.lampHead.emissiveIntensity = 3.2 * night;
   M.flame.uniforms.uBright.value = 0.8 + 0.7 * night; M.flameBig.uniforms.uBright.value = 1.0 + 0.6 * night;
   const tes = ARC_PIECES.includes($('#centerPiece').value); bloom.strength = Math.max(0.22 * night, tes ? 0.2 : 0) * glow; bloom.enabled = glow > 0 && (night > 0.05 || tes); bloom.radius = 0.4; bloom.threshold = 0.9;
   const h = Math.floor(hour), mm = Math.round((hour - h) * 60), ap = h >= 12 ? 'pm' : 'am', h12 = ((h + 11) % 12) + 1;
@@ -2955,7 +3109,7 @@ function updateSun() {
 function refreshEnv() {
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(envScene, 0, 1, 2000); scene.environment = envRT.texture; envDirty = false; lastEnv = performance.now();
-  for (const m of [M.metal, M.accent, M.screen, M.water, M.rill, M.domeGlass, M.copper]) { const first = !m.envMap; m.envMap = envRT.texture; m.envMapIntensity = metalEnv; if (first) m.needsUpdate = true; }
+  for (const m of [M.metal, M.accent, M.screen, M.water, M.poolWater, M.jet, M.rill, M.domeGlass, M.copper]) { const first = !m.envMap; m.envMap = envRT.texture; m.envMapIntensity = metalEnv; if (first) m.needsUpdate = true; }
   renderer.shadowMap.needsUpdate = true;
 }
 
@@ -3095,7 +3249,7 @@ function drawPlan() {
   });
   MARKERS.forEach(([a, b, c, d]) => s.push(R(a, b, c, d, '#c9a24a')));
   if (spireOn()) SPIRE.filter(c => c[4] === 0 || c[5] === APEX).forEach(([a, b, c, d]) => s.push(R(a, b, c, d, '#c9a24a')));
-  s.push(R(BASIN[0], BASIN[1], BASIN[2], BASIN[3], '#6fa8c0'));
+  { const pr = poolRect(); s.push(R(pr[0], pr[1], pr[2], pr[3], fMode() === 'dry' ? '#b9b2a2' : '#6fa8c0')); }
   if ($('#tReflect').checked) channelRects()[1].forEach(w => s.push(R(...w, '#6fa8c0')));
   if ($('#tRills').checked) rillRuns().forEach(({ a, b }) => s.push(`<line x1="${f(a[0])}" y1="${f(-a[1])}" x2="${f(b[0])}" y2="${f(-b[1])}" stroke="#6fa8c0" stroke-width="${f(RW + 2 * RCW)}"/>`));
   if ($('#tDrains').checked) holeSpots().forEach(([x, y]) => s.push(`<circle cx="${f(x)}" cy="${f(-y)}" r="${f(0.35 * Math.max(KP, 0.3))}" fill="#4a4a46"/>`));
@@ -3145,8 +3299,23 @@ function ratioNote() {
   if (WY > 0) return sa + ' holds from grade. The floor is ' + ftin(WY) + ' up, so from it the spire stands ' + ftin(h) + ' (' + sd + ' : ' + h.toFixed(2) + ' = ' + r + (Math.abs(r / PHI - 1) < 0.01 ? ', within 1% of Φ' : '') + ').';
   return sa + ' holds above grade: the pyramid seen from the plaza stays golden. From the sunken floor the spire stands ' + ftr(h) + ' (' + sd + ' : ' + h.toFixed(0) + ' = ' + r + ').';
 }
+// S22 specs: the marks, the corner fountain and the pillar facing
+const facingText = () => { const f = $('#facing').value; return f === 'metal' ? 'metal, as the posts and beams stand' : f === 'walls' ? 'the walls’ stone (' + $('#stone').selectedOptions[0].textContent.split(' · ')[0].toLowerCase() + ') as a veneer' : $('#facing').selectedOptions[0].textContent.split(' · ')[0].toLowerCase() + ' veneer'; };
+function openMarkSpec() {
+  const cap = MARKERS[0][4], st = [0, 1, 2, 3].map(i => MARKERS[i][4]), cf = cornerFigure(), m = fMode(), P = poolRect(), ps = P[1] - P[0];
+  const steps = st.map(v => ftin(mTop(v))).join(' · '), fig = cf ? ' With the figure the top step is a ' + ftin(cf.block) + ' block (cap ÷ Φ) and the figure and its plinth ' + ftin(cf.total) + ' (cap ÷ Φ²), so the mark still ends at ' + ftin(cf.cap) + '.' : '';
+  if (m === 'modeled') return 'as modeled: steps ' + steps + ' (apex ÷ Φ³ to Φ⁶' + (FIBSIDE ? ', Fibonacci' : '') + '), water films down the steps into a ' + ftin(ps) + ' square pool' + fig;
+  const base = 'steps ' + steps + ' (apex ÷ Φ³ to Φ⁶' + (FIBSIDE ? ', Fibonacci' : '') + '; the cap is ' + ftin(mTop(cap)) + ', and nothing on it rises past that), each block with a bronze lip, in a pool ' + ftin(ps) + ' square (a golden square, side ÷ Φ⁶, ' + ftin(poolClear()) + ' from the walking route)';
+  if (m === 'dry') return 'dry: ' + base + ', no water' + fig;
+  return 'stylized cascade: water wells up from a bronze lip at the top (at the ' + ftin(mTop(cap)) + ' cap, not above it) and spills over a thin bronze weir at each step as a clear curtain into the pool; ' + base + '; eight low laminar jets (' + ftin(0.28 * (ps - POOL_C)) + ' reach, a rise of Φ⁻² of it) arc in from the pool coping, and five lights under the water come on after dusk (glowing glass, no point light added to the six the torches use)' + fig;
+}
+function phiMarkSpec() {
+  const st = [7, 8, 9, 10].map(i => ftin(mTop(MARKERS[i][4]))).join(' · '), s = phiStyle();
+  return 'steps ' + st + ' (apex ÷ Φ² to Φ⁵), the cap ' + ftin(mTop(MARKERS[7][4])) + '; ' + (s === 'modeled' ? 'as modeled, plain steps' : s === 'obelisk' ? 'an obelisk: a footing, a square shaft tapering by 1/Φ and a bronze pyramid that ends at the cap, over the steps with bronze nosings' : 'refined steps: a bronze cap plate and nosing on every step');
+}
 function updateSpecs() {
-  const o = openings(), steps = [3, 2, 1, 0].map(i => ftin(MARKERS[i][4])).join(' · '), stepsB = [10, 9, 8, 7].map(i => ftin(MARKERS[i][4])).join(' · ');
+  const o = openings();
+  $('#marksNote').textContent = 'The marks keep their Fibonacci heights: the open corner ' + ftr(mTop(MARKERS[0][4])) + ' (apex ÷ Φ³), the Phi mark ' + ftr(mTop(MARKERS[7][4])) + ' (apex ÷ Φ²); nothing stands on either past its cap.' + (fMode() === 'modeled' ? '' : ' The pool is a golden square of ' + ftr(poolRect()[1] - poolRect()[0]) + ' (side ÷ Φ⁶), ' + ftr(poolClear()) + ' from the walking route.');
   const fibOf = v => FIBS.includes(v) ? ' (Fibonacci ' + v + ')' : '', dl = diagLanes(), narrow = LANE < 3, dead = TIERS.map((t, k) => tierLive(k) ? 0 : k + 1).filter(Boolean);
   const specs = [
     ['Base side', ftS(SIDE) + ' × ' + ftS(SIDE) + (FIBSIDE ? fibOf(SIDE) : ' (100 ÷ Φ)') + '; one of ' + SIDE_STOPS.map(q => ftS(q[0])).join(' · ')],
@@ -3160,18 +3329,18 @@ function updateSpecs() {
     ['Diagonal lanes', ftin(dl[0]) + ' to ' + ftin(dl[1]) + (dl[0] < 3 ? ', under 36″' : '')],
     ['Parapets', ftin(PY - WY) + ' high (2Φ at every size), ' + ftin(WALL_T) + ' thick' + (WY < 0 ? '; the outer wall rises to the curb, ' + ftin(PT - WY) + ' above the floor' : '')],
     ['Open corner', 'facing ' + o.corner + '; ' + ftin(OPEN1 - OPEN0) + ' openings, in on the ' + o.in + ' side, out on the ' + o.out + '; first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
-    ['Markers', 'open corner ' + steps + ' (apex ÷ Φ³ to Φ⁶' + (FIBSIDE ? ', Fibonacci' : '') + '); Point B ' + stepsB + ' (apex ÷ Φ² to Φ⁵)' + (MARKERS.some(m => m[4] < WY + 0.25) ? '; a step that would fall below the raised floor stands 3″ above it' : '')],
+    ['Open-corner mark', openMarkSpec() + (MARKERS.some(m => m[4] < WY + 0.25) ? '; a step that would fall below the raised floor stands 3″ above it' : '')], ['Phi mark', phiMarkSpec()],
     ['Human scale', 'people, the 5′-5″ eye, steps, ramps, 42″ guards, the plaque, torches, the 36″ of floor round the spire and the 8′ clear in the canvas portals keep their size at every base side'],
     ['Wall-cap pieces', 'globes, bay statues, chimes and planters scale with the wall cap (' + ftin(WALL_T) + '; 3′-2⅞″ on the 144′ model) and are left out where it is under 1′' + (capOn() ? '' : ', as here') + '; statues also need a 2½′ figure'],
     ['Spire', spireOn() ? 'three stepped piers (SW, NW, NE), each ' + ftin(SP_W) + ' square (' + SP_NAME[SPT] + (SPT === 1 ? ', one wall thick as modeled' : ', walls ' + ftin(WALL_T)) + '), and cross plates to ' + ftS(APEX) + '; ' + ftin(2 * SP_HALF) + ' across, leaving ' + ftin(Math.max(0, COURT - SP_HALF)) + ' of floor round them in the court; thickness stops ' + SP_NAME[0] + ' to ' + SP_NAME[spMax()] + ' here (each leaves at least ' + (spNeed() < SP_FLOOR ? 'a lane' : '36″') + ' of floor, or matches the walls)' : 'none: the center court is open, ' + ftin(2 * COURT) + ' square, the floor inlay shows whole and the center piece stands in the middle'], ['Canopy', canopySpec()], ['Spire program', spireSpec()], ['Center piece', centerSpec()],
-    ['Corner fountain', 'down the open-corner steps into a ' + ftin(BASIN[1] - BASIN[0]) + ' square pool'], ['Water', waterSpec()], ['Drainage', drainSpec()],
+    ['Corner fountain', { cascade: 'Stylized cascade', modeled: 'As modeled', dry: 'Dry' }[fMode()] + ' (set under Form; the details are with the open-corner mark above)'], ['Water', waterSpec()], ['Drainage', drainSpec()],
     ['Torches', $('#tTorches').checked ? torchSpec() : 'none'], ['Floor lights', floorSpec()],
     ['Wind', windSpec(D())], ['Plasma', plasmaSpec()], ['Planting', plantSpec()], ['Statues', statueSpec()],
     ['Floor inlay', INLAY_SPEC[$('#inlay').value] + ', a disc ' + ftr(2 * INLAY_R) + ' across the center court' + fibOf(2 * INLAY_R)], ['Image and plaque', artSpec()],
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the opening'], ['Round trip', '≈ ' + (Math.round(TOTAL / 10) * 10).toLocaleString() + ' ft'],
     ['Colonnade infill', $('#infill').selectedOptions[0].textContent],
     ['Plaza', ftS(PLAZA) + ' square' + (FIBSIDE ? fibOf(PLAZA) + ', the next one up from the side' : ' (100 ÷ Φ × Φ)') + ', hedged, with axial walks and a walk on the open-corner diagonal'],
-    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]]
+    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ' for floors and low walls, ' + $('#metal').selectedOptions[0].textContent.toLowerCase() + ' for ribs, rails and details'], ['Pillars and beams', facingText() + (FACING_KEY && $('#facing').value !== 'metal' ? ', joints every Φ ft (1′-7⅜″) on the posts, beams and spire piers; the cross plates and apex stay in the accent metal and the canopy ribs in the metal' : '')], ['Coursing', COURSING[$('#pattern').value]]
   ];
   $('#specs').innerHTML = specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('#sizeLine').textContent = ftS(SIDE) + ' × ' + ftS(SIDE) + ' × ' + ftS(APEX);
@@ -3179,7 +3348,7 @@ function updateSpecs() {
 }
 
 // ---------- UI ----------
-const KEYS = ['side', 'ratio', 'tierSet', 'sides', 'base', 'time', 'season', 'stone', 'metal', 'pattern', 'infill', 'roof', 'skirt', 'spire', 'spireT', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg'];
+const KEYS = ['side', 'ratio', 'tierSet', 'sides', 'base', 'time', 'season', 'stone', 'metal', 'facing', 'pattern', 'infill', 'roof', 'skirt', 'spire', 'spireT', 'fountain', 'phiMark', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg', 'tCornerStatue'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { const o = { heights: TIERS.map(t => t[1]) }; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); localStorage.setItem('phiSquare1', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -3306,7 +3475,8 @@ function designNotes() {
     'Measures: ring lanes ' + ftin(LANE) + ' · diagonal lanes ' + ftin(diagLanes()[0]) + ' to ' + ftin(diagLanes()[1]) + ' · parapets ' + ftin(PY - WY) + ' high, ' + ftin(WALL_T) + ' thick · bays ' + ftin(BAY),
     'Open corner faces: ' + name('bearing') + ' (in on the ' + o.in + ', out on the ' + o.out + ') · First turn: ' + name('mirror').split(' · ')[0].toLowerCase() + ' · Latitude: ' + name('lat'),
     'Walk: ≈ ' + Math.round(INSIDE / 10) * 10 + ' ft to the center, ≈ ' + (Math.round(TOTAL / 10) * 10).toLocaleString() + ' ft round trip',
-    'Materials: ' + name('stone').split(' · ')[0] + ' · ' + name('metal') + ' · ' + name('pattern').split(' · ')[0],
+    'Materials: ' + name('stone').split(' · ')[0] + ' · ' + name('metal') + ' · ' + name('pattern').split(' · ')[0] + ' · Pillars and beams: ' + facingText(),
+    'Marks: open corner ' + openMarkSpec() + ' · Phi mark ' + phiMarkSpec(),
     'View: ' + current + ' · Sun ' + $('#timeLbl').textContent + ', ' + name('season'),
     'Canopy: ' + canopySpec() + ' · Spire: ' + (spireOn() ? 'stepped, piers ' + ftin(SP_W) + ' (' + SP_NAME[SPT] + ')' : 'none, open court') + ' · Spire program: ' + spireSpec() + ' · Center piece: ' + centerSpec(),
     'Water: ' + waterSpec() + ' · Drainage: ' + drainSpec(),
@@ -3320,26 +3490,36 @@ function designNotes() {
 // A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-square-labyrinth', MYKEY = 'phiSquare1.presets', MY_MAX = 30;
-const CFG_SEL = ['tierSet', 'sides', 'base', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'skirt', 'spire', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'rainRate'];
-const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', spSculpt: 'tSpSculpt', spBeacon: 'tSpBeacon', spWater: 'tSpWater', spSolar: 'tSpSolar', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg' };
-const CFG_DEFAULT = { side: 144, ratio: RATIO0, tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', oculus: true, skirt: 'off', spire: 'stepped', spireT: 1, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', pattern: 'ashlar', bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', rainRate: '1', glow: 50, plaqueText: '', time: 14, season: '80' };
+const CFG_SEL = ['tierSet', 'sides', 'base', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'skirt', 'spire', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'facing', 'pattern', 'fountain', 'phiMark', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'rainRate'];
+const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', spSculpt: 'tSpSculpt', spBeacon: 'tSpBeacon', spWater: 'tSpWater', spSolar: 'tSpSolar', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg', cornerStatue: 'tCornerStatue' };
+const CFG_DEFAULT = { side: 144, ratio: RATIO0, tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', oculus: true, skirt: 'off', spire: 'stepped', spireT: 1, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', facing: 'metal', pattern: 'ashlar', fountain: 'cascade', phiMark: 'refined', cornerStatue: false, bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', rainRate: '1', glow: 50, plaqueText: '', time: 14, season: '80' };
 // Named designs that show the range of the square. Each is a full design: whatever it leaves out comes from CFG_DEFAULT.
 const PRESETS = {
-  default: { label: 'Default', note: 'Gold leaf and white marble, open colonnades, the open corner to the southeast, at 38° N on an equinox afternoon.', cfg: {} },
-  classic: { label: 'Classic · as modeled', note: 'The monument as the 89 mm study model drew it: travertine and bronze, tiers rising on the north and west, open sky, open colonnades, a raised plinth, the sunflower floor 34 · 55.',
-    cfg: { stone: 'travertine', metal: 'bronze' } },
+  default: { label: 'Default', note: 'Gold leaf and white marble, open colonnades, the open corner to the southeast with its stylized cascade and a refined Phi mark, at 38° N on an equinox afternoon.',
+    cfg: { side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false } },
+  classic: { label: 'Classic · as modeled', note: 'The monument as the 89 mm study model drew it: travertine and bronze, tiers rising on the north and west, open sky, open colonnades, a raised plinth, the sunflower floor 34 · 55, the marks and the corner fountain as modeled.',
+    cfg: { stone: 'travertine', metal: 'bronze', side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'modeled', phiMark: 'modeled', facing: 'metal', cornerStatue: false } },
   pyramid: { label: 'Four-sided pyramid', note: 'Tier tops 13 · 21 · 34 · 55 on all four sides, so the colonnades step up like the faces of a pyramid; limestone and brass, orange banners and chimes, the sunflower floor 55 · 89.',
-    cfg: { sides: 'four', tierSet: 'fibRise', stone: 'limestone', metal: 'brass', inlay: 'sun55', banners: true, bannerColor: 'orange', chimes: true } },
+    cfg: { sides: 'four', tierSet: 'fibRise', stone: 'limestone', metal: 'brass', inlay: 'sun55', banners: true, bannerColor: 'orange', chimes: true, side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false } },
   glass: { label: 'Glass pyramid', note: 'A glass roof on silver ribs over four stepped sides, the gilded sculptural spire and its beacon, a golden sphere and the Flower of Life on the floor; white marble, late afternoon.',
-    cfg: { roof: 'glass', sides: 'four', tierSet: 'fibRise', stone: 'marble', metal: 'silver', inlay: 'flower', spSculpt: true, spBeacon: true, centerPiece: 'sphere', time: 16 } },
+    cfg: { roof: 'glass', sides: 'four', tierSet: 'fibRise', stone: 'marble', metal: 'silver', inlay: 'flower', spSculpt: true, spBeacon: true, centerPiece: 'sphere', time: 16, side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false } },
   canvas: { label: 'Canvas pavilion', note: 'Tensioned canvas over lattice screens, sandstone and copper on herringbone floors; green banners, chimes and vines in a fresh breeze, a kinetic sculpture under the spire.',
-    cfg: { roof: 'canvas', infill: 'screen', stone: 'sandstone', metal: 'copper', pattern: 'herring', inlay: 'rings', centerPiece: 'kinetic', banners: true, bannerColor: 'green', chimes: true, vines: true, planters: true, windStr: 'fresh', season: '172' } },
+    cfg: { roof: 'canvas', infill: 'screen', stone: 'sandstone', metal: 'copper', pattern: 'herring', inlay: 'rings', centerPiece: 'kinetic', banners: true, bannerColor: 'green', chimes: true, vines: true, planters: true, windStr: 'fresh', season: '172', side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false } },
   sunken: { label: 'Sunken garden', note: 'The walkways 6′ below grade behind clipped hedge walls, with rills, the reflecting channel, spouts and the water spire; limestone and bronze, vines and planters, the Water-bearer at the center.',
-    cfg: { base: 'sunk6', infill: 'hedge', stone: 'limestone', metal: 'bronze', pattern: 'incertum', inlay: 'nest', rills: true, reflect: true, spouts: true, spWater: true, vines: true, planters: true, ivy: true, centerPiece: 'bearer', season: '172', time: 11 } },
-  night: { label: 'Night fire', note: 'After dark: basalt and copper, a standing brazier for every torch (34 · 21 · 13 · 8), the lit beacon, a Tesla coil under the spire and violet banners, at full glow on a winter night.',
-    cfg: { stone: 'basalt', metal: 'copper', torchStyle: 'brazier', torchCount: 'full', spSculpt: true, spBeacon: true, centerPiece: 'tesla', globes: true, banners: true, bannerColor: 'violet', arcColor: 'rose', inlay: 'rings', glow: 80, season: '355', time: 20 } }
+    cfg: { base: 'sunk6', infill: 'hedge', stone: 'limestone', metal: 'bronze', pattern: 'incertum', inlay: 'nest', rills: true, reflect: true, spouts: true, spWater: true, vines: true, planters: true, ivy: true, centerPiece: 'bearer', season: '172', time: 11, side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false } },
+  night: { label: 'Night fire', note: 'After dark: basalt and copper, basalt-faced pillars, a standing brazier for every torch (34 · 21 · 13 · 8), the lit beacon, a Tesla coil under the spire, violet banners and the corner pool lit from below, at full glow on a winter night.',
+    cfg: { stone: 'basalt', metal: 'copper', facing: 'walls', torchStyle: 'brazier', torchCount: 'full', spSculpt: true, spBeacon: true, centerPiece: 'tesla', globes: true, banners: true, bannerColor: 'violet', arcColor: 'rose', inlay: 'rings', glow: 80, season: '355', time: 20, side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', cornerStatue: false } },
+  courtyard: { label: 'Courtyard 55′', note: 'A 55′ side with no spire: the tiers inverted, falling to the center, a golden sphere at full size in the open court on the Flower of Life, walkways flush with grade; limestone and brass, a refined Phi mark and the corner cascade.',
+    cfg: { side: 55, ratio: RATIO0, tierSet: 'inv', base: 'flush', spire: 'none', spireT: 1, skirt: 'off', inlay: 'flower', centerPiece: 'sphere', stone: 'limestone', metal: 'brass', fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false } },
+  garden: { label: 'Garden 21′', note: 'The smallest side, 21′, with paths a Φ⁴ the width of the walls, flush with grade and edged in clipped hedge; travertine and bronze with vines and ivy, the corner cascade in miniature and an obelisk for the Phi mark.',
+    cfg: { side: 21, ratio: 6, base: 'flush', infill: 'hedge', vines: true, ivy: true, stone: 'travertine', metal: 'bronze', spire: 'stepped', spireT: 1, skirt: 'off', season: '172', time: 11, fountain: 'cascade', phiMark: 'obelisk', facing: 'metal', cornerStatue: false } },
+  marble: { label: 'Marble colonnade', note: 'The full 144′ square with white-marble pillars and beams (joints every Φ ft) and gold for the ribs, plates and apex; travertine floors, four stepped sides, the three figures in the bays and one on the open-corner mark in place of its top step, late afternoon.',
+    cfg: { side: 144, ratio: RATIO0, sides: 'four', tierSet: 'fibRise', stone: 'travertine', metal: 'gold', facing: 'marble', niche: 'cycle', cornerStatue: true, inlay: 'sun55', spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', time: 16 } },
+  goldcanvas: { label: 'Golden canvas pyramid', note: 'Tensioned canvas running down to the ground over four stepped sides, the walkways 6′ below grade, gold on limestone, and the gilded spire; the corner cascade stands outside the canvas, which leaves a gap round the open corner.',
+    cfg: { side: 144, ratio: RATIO0, base: 'sunk6', roof: 'canvas', skirt: 'pitch', sides: 'four', tierSet: 'fibRise', stone: 'limestone', metal: 'gold', spire: 'stepped', spireT: 1, spSculpt: true, fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false, time: 15 } }
 };
-for (const p of Object.values(PRESETS)) p.cfg = { ...CFG_DEFAULT, ...p.cfg };
+// the model's own tier heights are for the 144′ side; any other side or tier set takes its heights from the tier set
+for (const p of Object.values(PRESETS)) { p.cfg = { ...CFG_DEFAULT, ...p.cfg }; if (p.cfg.tierSet !== 'rise' || p.cfg.side !== 144) delete p.cfg.heights; }
 
 function getConfig() {
   const c = { app: CFG_APP, v: 1 };
@@ -3381,6 +3561,11 @@ function applyConfig(c) {
   if (c.plaqueText !== undefined) $('#plaqueText').value = c.plaqueText;
   // a design without a side or a ratio is the 144′ model at 1 : 5; without a spire, the stepped spire matching the walls (as before S21)
   if (c.spire === undefined) $('#spire').value = 'stepped';
+  // a design from before S22 has the marks as modeled, metal pillars and no figure on the open-corner mark unless it had bay statues
+  if (c.fountain === undefined) $('#fountain').value = 'modeled';
+  if (c.phiMark === undefined) $('#phiMark').value = 'modeled';
+  if (c.facing === undefined) $('#facing').value = 'metal';
+  if (c.cornerStatue === undefined) $('#tCornerStatue').checked = $('#niche').value !== 'none';
   if ($('#spire').value === 'none') SP_PARTS.forEach(id => { $('#' + id).checked = false; });
   SPT = c.spireT ?? 1;
   const six0 = SIX; $('#side').value = sideIx(c.side ?? 144); $('#ratio').value = c.ratio ?? RATIO0; setLayout(+$('#side').value, +$('#ratio').value);
@@ -3392,7 +3577,7 @@ function applyConfig(c) {
   save();
   return '';
 }
-const cfgSame = (a, b) => Object.keys(a).every(k => k === 'app' || k === 'v' || (k === 'heights' ? b.heights && a.heights.every((h, i) => Math.abs(h - b.heights[i]) < 1e-3) : String(a[k]) === String(b[k])));
+const cfgSame = (a, b) => Object.keys(a).every(k => k === 'app' || k === 'v' || (k === 'heights' ? !a.heights || (b.heights && a.heights.every((h, i) => Math.abs(h - b.heights[i]) < 1e-3)) : String(a[k]) === String(b[k])));
 let MYC = null;   // parsed copy of My presets: save() runs on every slider input, so don't re-read storage each time
 function myPresets() {
   if (!MYC) { try { const a = JSON.parse(localStorage.getItem(MYKEY) || '[]'); MYC = (Array.isArray(a) ? a : []).slice(0, MY_MAX).map(e => ({ name: String(e && e.name || '').slice(0, 40), cfg: cleanConfig(e && e.cfg).cfg })).filter(e => e.name && e.cfg); } catch (e) { MYC = []; } }
@@ -3485,9 +3670,9 @@ function bindUI() {
   $('#time').addEventListener('input', () => { updateSun(); save(); });
   $('#season').addEventListener('change', () => { updateSun(); setSeasonal(); updateSpecs(D(), REF.dome); save(); });
   $('#lat').addEventListener('change', () => { updateSun(); if ($('#tSpSolar').checked) { buildSpireProgram(); drawPlan(D(), REF.dome); updateSpecs(); } save(); });
-  $('#stone').addEventListener('change', () => { applyStone(); save(); });
+  $('#stone').addEventListener('change', () => { applyStone(); updateSpecs(); save(); });
   $('#pattern').addEventListener('change', () => { applyStone(); updateSpecs(D(), REF.dome); save(); });
-  $('#metal').addEventListener('change', () => { applyMetal(); if ($('#pattern').value === 'spiral') applyStone(); setInlay(); save(); });
+  $('#metal').addEventListener('change', () => { applyMetal(); if ($('#pattern').value === 'spiral') applyStone(); setInlay(); updateSpecs(); save(); });
   $('#imgBtn').addEventListener('click', () => $('#imgFile').click());
   $('#imgFile').addEventListener('change', e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -3514,7 +3699,7 @@ function bindUI() {
   $('#side').addEventListener('change', relayout);
   $('#base').addEventListener('change', () => { if (walk) stopWalk(true); setForm(); if (current !== 'plan') goView(current === 'walk' ? 'aerial' : current); updateSun(); save(); });
   const rebuild = () => { buildMonument(); markView(current); updateSun(); save(); };
-  for (const id of ['roof', 'centerPiece', 'niche', 'tOculus', 'skirt']) $('#' + id).addEventListener('change', rebuild);
+  for (const id of ['roof', 'centerPiece', 'niche', 'tOculus', 'skirt', 'facing', 'fountain', 'phiMark', 'tCornerStatue']) $('#' + id).addEventListener('change', () => { if (id === 'facing') applyFacing(); rebuild(); });
   // Spire (S21): None turns the spire program off; the thickness slider moves the piers, the plates, the well and the free cell
   $('#spire').addEventListener('change', () => { if (!spireOn()) SP_PARTS.forEach(id => { $('#' + id).checked = false; }); rebuild(); });
   $('#spireT').addEventListener('input', () => { SPT = +$('#spireT').value; layoutSpire(); syncSpireUi(); });
@@ -3635,7 +3820,7 @@ async function boot() {
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
-  window.__lab = { M, renderer, scene, camera, controls, goView, sunLight, world, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get TOTAL() { return TOTAL; }, designNotes, getConfig, applyConfig, presetCfg: k => ({ ...PRESETS[k].cfg }) };
+  window.__lab = { M, renderer, scene, camera, controls, goView, sunLight, world, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get TOTAL() { return TOTAL; }, designNotes, getConfig, applyConfig, presetCfg: k => ({ ...PRESETS[k].cfg }), marks: { poolClear, poolRect, openTops, cornerFigure, MARKERS, get SIDE() { return SIDE; }, get APEX() { return APEX; } } };
   updateSun(); refreshEnv();
   const h = location.hash.slice(1); goView(VIEWS[h] || h === 'walk' ? h : 'aerial', true);
   renderer.shadowMap.needsUpdate = true;
