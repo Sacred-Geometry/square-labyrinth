@@ -1,23 +1,21 @@
 # Handoff · square-labyrinth
 
-Updated 5 Dec 2026, end of S10.
+Updated 6 Dec 2026, end of S20.
 
 ## State
-`index.html` is the circular's v1.0 shell with the 144′ × 144′ × 89′ square: parapets, three diagonals, colonnade tiers (tops, sides and base level are settings), markers, spire, pyramid canopy and spire program, water and fire, wind, plasma, planting, statues, floor inlays, your own image, plaque and banner pictures. Seven views (Center is back) and Walk the path, both sheet tabs, seven named presets plus My presets, Copy/Paste JSON, Export PNG. No console errors in headless Chromium through every view, every preset and random settings.
+`index.html` is the circular's v1.0 shell with the square: parapets, three diagonals, colonnade tiers (tops, sides and base level are settings), markers, spire, pyramid canopy and spire program, water and fire, wind, plasma, planting, statues, floor inlays, your own image, plaque and banner pictures. Seven views and Walk the path, both sheet tabs, seven named presets plus My presets, Copy/Paste JSON, Export PNG. Since S20 the monument comes in six sizes and nine wall : path ratios.
 
-## This session (S10)
-- Center floor inlay: a 21′ disc in the inner court (`buildInlay()`), all seven inlays (sunflowers 34 · 55 and 55 · 89, Flower of Life, pentagram, nested pentagrams, rings, your own image). Center view looks down on it.
-- Your own image: one upload (kept in the browser, not in the JSON) feeds the inlay, the entrance plaque and the banners. The plaque stands on the plaza north of the east opening, facing the walk in. Banner color and the Φ glyph were already in from S9.
-- Presets: Default, Classic · as modeled, Four-sided pyramid, Glass pyramid, Canvas pavilion, Sunken garden, Night fire.
-- Copy JSON: now also carries Night glow, the plaque inscription and the rain rate. A scripted check (51 keys, eight random designs with real change events, every preset) round-trips with no differences and no console errors. Not in the JSON on purpose: People, Labels, Plaza trees, Soft shadows, Walk speed and the uploaded picture.
+## This session (S20)
+- Form gains **Base side** (21 · 34 · 55 · 61.8 · 89 · 144 ft, default 144) and **Wall : path** (the circular's stops, default 1 : 5). Apex and plaza are the next Fibonacci numbers down and up. `side` and `ratio` are in the design JSON; older designs load as 144′ · 1 : 5.
+- `setLayout()` derives every plan list from the 144′ originals (see AGENTS.md, Sizes). Heights scale with the apex; human scale stays fixed; wall-cap pieces scale with the cap and drop out under 1′; beams under 8′ stop at the posts over openings.
+- Plan & specs and design notes give side, apex, ratio, wall and lane widths and flag lanes under 36″. Build plan gained S20 to S22 and the S17 re-run.
+- Checked headless: every side at 1 : 3, 1 : 5 and 1 : 8, and all presets at 21′ and 61.8′, with no console errors and a working walk. 144′ · 1 : 5 matches the old page (walk 929.36 ft in).
 
 ## Known problems
-- Approach sits above eye level (shared `maxPolarAngle` 1.54 lifts any view that looks up); the Eye level view is the level-gaze one; gold leaf posts read dark brown in low aerial light. Sunken courts have steps only.
-- Canopy casts no sun shadow; opaque canvas hides the inside from the aerial views. Solar marks are hidden where a wall stands on the spot.
-- The kinetic piece and the Tesla coil are scaled to the 3′ cell under the spire's cross plates, so the rotors are small. Chimes are thin and read only up close.
-- Vines on the northeast faces of the diagonals sit 0.34′ off the stone, inside the rill's curb where rills are on.
-- The spire hides the middle of the inlay; the Center view shows the ring round it. The plan view does not draw the plaque.
-- README still says water, wind and the rest come in later steps (S17 pass).
+- Small sides: the 1:12 ramp runs straight out about 39′, past the plaza; the reflecting channel can meet the landings; torches, guards and steps look large (human scale, by design); on the raised plinth the lowest tiers lose their colonnade.
+- At 144′ the Four-sided and Glass pyramid presets now cut their beams over the south and east openings (13′ tier, 8′ rule).
+- Away from 1 : 5 the diagonals are no longer exactly 45°.
+- Carried over: Approach sits above eye level; canopy casts no sun shadow; kinetic piece small under the cross plates; plan view does not draw the plaque.
 
 ## Next
-S17 README, social preview and SEO pass (Haiku · low), then S18 release.
+S21 Spire that follows the walls, a no-spire option and canvas to the ground on the slope (Opus · high), then S22, the S17 re-run and S18.
