@@ -64,11 +64,11 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--on);color:
 .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .grp>span{font-size:13px;color:var(--muted);margin-right:2px}
 .sep{width:1px;align-self:stretch;background:var(--line)}
-#time{width:170px;accent-color:#8a5a2b;height:44px}
+#time{width:130px;accent-color:#8a5a2b;height:44px}
 #timeLbl{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;min-width:64px;white-space:nowrap}
 .tog{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px;padding:0 4px;cursor:pointer;white-space:nowrap}
 .tog input{width:18px;height:18px;accent-color:#8a5a2b}
-#sheet{position:fixed;top:16px;right:16px;bottom:96px;width:380px;overflow-y:auto;padding:18px 20px 22px;transform:translateX(0);transition:transform .35s ease,opacity .35s}
+#sheet{position:fixed;top:16px;right:16px;bottom:96px;width:380px;overflow-y:auto;overflow-x:hidden;padding:18px 20px 22px;transform:translateX(0);transition:transform .35s ease,opacity .35s}
 #sheet.off{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
 #sheet h2{font:600 18px/1.2 Cinzel,Georgia,serif;margin:22px 0 10px}
 .shHead{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-18px;z-index:2;margin:-18px -20px 0;padding:18px 20px 10px;background:light-dark(#faf8f4,#1a1815);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
@@ -100,6 +100,31 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 #cfgBox{display:block;min-height:96px;padding:10px 12px;margin:0 0 10px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .row button:disabled{opacity:.45;cursor:default}
 .note{font-size:13px;color:var(--muted);margin:-6px 0 12px}
+/* S24 collapsible sections: details.sec > summary(.secName + .secState) + .secBody; the info button .info shows the full text in p.more (the circular copies these names) */
+.secTools{display:flex;justify-content:flex-end;gap:6px;margin:8px 0 6px}
+.secTools button{min-height:32px;padding:0 10px;font-size:13px}
+.sec{border-top:1px solid var(--line)}
+.sec:last-of-type{border-bottom:1px solid var(--line)}
+.sec>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;cursor:pointer;user-select:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::before{content:'';flex:none;width:7px;height:7px;margin:0 3px 3px 2px;border-right:2px solid var(--bronze);border-bottom:2px solid var(--bronze);transform:rotate(-45deg);transition:transform .2s}
+.sec[open]>summary::before{transform:rotate(45deg);margin-bottom:5px}
+.sec>summary:focus-visible{outline:2px solid var(--bronze);outline-offset:-2px;border-radius:8px}
+.secName{font:600 15px/1.2 Cinzel,Georgia,serif;flex:none}
+.secState{flex:1;min-width:0;font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec[open]>summary .secState{display:none}
+.secBody{padding:6px 2px 12px}
+.sgrp{margin:0 0 6px}
+.gT{font-size:13px;font-weight:600;color:var(--bronze);margin:4px 0 0}
+#sheet .sec .tog{white-space:normal;min-height:40px}
+.hint{display:flex;align-items:center;gap:8px;margin:-4px 0 10px}
+.hs{flex:1;font-size:13px;color:var(--muted);line-height:1.35}
+.info{flex:none;width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;font-size:17px;line-height:1;display:grid;place-items:center}
+.info[aria-expanded=true]{background:var(--on);color:var(--onInk);border-color:var(--on)}
+.info[data-warn]{border-color:#b8432a;color:#b8432a}
+.info[data-warn][aria-expanded=true]{color:var(--onInk)}
+#sheet p.more{font-size:13px;line-height:1.45;color:var(--muted);margin:-4px 0 12px;padding:8px 10px;background:var(--chip);border-left:3px solid var(--bronze);border-radius:0 8px 8px 0}
+#sheet h3{font:600 15px/1.2 Cinzel,Georgia,serif;margin:14px 0 8px}
 a{color:var(--bronze)}
 #walkHud{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:10px 14px;display:none;gap:10px;align-items:center;width:min(560px,calc(100% - 32px))}
 #walkHud.on{display:flex}
@@ -127,7 +152,9 @@ a{color:var(--bronze)}
  #sheetBtn{top:10px;right:10px}
  #dock{left:8px;right:8px;bottom:8px;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity}
  .grp{flex-wrap:nowrap;flex:none}.sep{flex:none}
- #sheet{left:8px;right:8px;bottom:8px;max-height:70vh}
+ #sheet{left:8px;right:8px;bottom:8px;max-height:78vh;padding:14px 14px 18px}
+ .shHead{margin:-14px -14px 0;padding:14px 14px 8px;top:-14px}
+ .sec>summary{min-height:40px}.secTools{margin:6px 0 4px}
  #walkHud{top:auto;bottom:88px}#rainHud{top:auto;bottom:88px;left:8px;right:8px;width:auto;max-height:38vh}
 }
 @media(prefers-reduced-motion:reduce){#sheet,#loader{transition:none}}
@@ -161,10 +188,14 @@ a{color:var(--bronze)}
   </div>
 
   <section id="paneDesign" role="tabpanel" aria-labelledby="tabDesign">
-    <h2>Presets</h2>
-    <label class="field"><span>Start from a preset, or one of yours</span>
+    <div class="secTools"><button type="button" id="secExpand">Expand all</button><button type="button" id="secCollapse">Collapse all</button></div>
+  <details class="sec" id="secPresets" open>
+    <summary><span class="secName">Presets and saving</span><span class="secState" id="stPresets"></span></summary>
+    <div class="secBody">
+    <label class="field"><span>Start from a preset</span>
       <select id="preset"></select></label>
-    <p class="note" id="presetNote"></p>
+    <div class="hint"><span class="hs">Named designs, or ones you saved here.</span><button type="button" class="info" aria-expanded="false" aria-controls="presetNote" aria-label="More about presets" title="More">ⓘ</button></div>
+    <p class="more" id="presetNote" hidden></p>
     <div class="row">
       <input type="text" id="presetName" maxlength="40" placeholder="Name this design" aria-label="Name for a saved design" autocomplete="off">
       <button id="presetSave">Save to my presets</button>
@@ -177,100 +208,17 @@ a{color:var(--bronze)}
     </div>
     <textarea id="cfgBox" spellcheck="false" aria-label="Design as JSON" placeholder="Paste a design here and press Apply." hidden></textarea>
     <div class="row" id="cfgApplyRow" hidden><button id="cfgApply">Apply</button><button id="cfgClose">Close</button></div>
-    <h2>Canopy</h2>
-    <label class="field"><span>Pyramid canopy</span>
-      <select id="roof">
-        <option value="open" selected>Open sky · as modeled</option>
-        <option value="glass">Glass on bronze ribs</option>
-        <option value="canvas">Tensioned canvas</option>
-      </select></label>
-    <label class="field"><span>Canopy covers</span>
-      <select id="roofCover">
-        <option value="all" selected>The whole labyrinth · four faces, as modeled</option>
-        <option value="follow">Follow the colonnades · only the rising sides when they are north and west</option>
-      </select></label>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tOculus" checked>Oculus at the apex (side = base ÷ Φ⁴)</label>
+    <button id="notesBtn">Copy design notes</button>
     </div>
-    <label class="field"><span>Canvas to the ground</span>
-      <select id="skirt">
-        <option value="off" selected>Off · the canopy ends at its eave</option>
-        <option value="pitch">On the canopy’s pitch · lands farther out</option>
-        <option value="golden">Golden pyramid’s pitch (side to apex) · steeper, lands nearer</option>
-      </select></label>
-    <p class="note" id="roofNote"></p>
-    <h2>Spire program</h2>
-    <label class="field"><span>Spire</span>
-      <select id="spire">
-        <option value="stepped" selected>Stepped spire · three piers and cross plates</option>
-        <option value="none">None · open court</option>
-      </select></label>
-    <div class="field"><label for="spireT">Spire thickness</label>
-      <div class="rng"><input id="spireT" type="range" min="0" max="3" step="1" value="1" aria-describedby="spireNote"><output id="spireTV" for="spireT"></output></div></div>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tSpSculpt">Sculptural: gilded piers and a golden helix</label>
-      <label class="tog"><input type="checkbox" id="tSpBeacon">Lit beacon at night</label>
-      <label class="tog"><input type="checkbox" id="tSpWater">Water spire into the center well</label>
-      <label class="tog"><input type="checkbox" id="tSpSolar">Solar marker: noon and solstice shadows</label>
-    </div>
-    <p class="note" id="spireNote"></p>
-    <label class="field"><span>Center piece</span>
-      <select id="centerPiece">
-        <option value="none" selected>Open floor</option>
-        <option value="sphere">Golden sphere and armillary</option>
-        <option value="plasma">Plasma globe, large</option>
-        <option value="tesla">Tesla coil · copper, with arcs</option>
-        <option value="kinetic">Kinetic sculpture · three rotors and a vane</option>
-        <optgroup label="Statues on a Φ plinth">
-          <option value="wayfarer">Wayfarer · figure</option>
-          <option value="bearer">Water-bearer · figure</option>
-          <option value="sky-watcher">Sky-watcher · figure</option>
-          <option value="obelisk">Obelisk</option>
-        </optgroup>
-      </select></label>
-    <p class="note" id="centerNote"></p>
-    <label class="field"><span>Statues in the colonnade bays</span>
-      <select id="niche">
-        <option value="none" selected>None</option>
-        <option value="cycle">The three figures in turn</option>
-        <option value="wayfarer">Wayfarer · figure</option>
-        <option value="bearer">Water-bearer · figure</option>
-        <option value="sky-watcher">Sky-watcher · figure</option>
-        <option value="sphere">Golden sphere</option>
-        <option value="spiral">Golden spiral</option>
-        <option value="obelisk">Obelisk</option>
-      </select></label>
-    <div class="checks"><label class="tog"><input type="checkbox" id="tCornerStatue">Statue on the open-corner mark, in place of its top step</label></div>
-    <p class="note" id="statueNote">One statue stands on the wall cap in every bay of the colonnades (5′ figures on a Φ plinth that fits the wall). By default none stands on the open-corner mark, because a figure on top would lift it past its Fibonacci height; tick the box and the figure replaces the top step instead (on 144′ a 13′ block and an 8′ figure make the mark’s 21′). The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modelled in the page. The bay statues show with open colonnades.</p>
-    <h2>Floor, image and plaque</h2>
-    <label class="field"><span>Center floor inlay</span>
-      <select id="inlay">
-        <option value="sun34">Sunflower spirals · 34 one way, 55 the other</option>
-        <option value="sun55">Sunflower spirals · 55 one way, 89 the other</option>
-        <option value="penta">Pentagram and golden spiral</option>
-        <option value="flower">Flower of Life · 19 circles in a Zona Paluzita</option>
-        <option value="nest">Nested pentagrams, each 1/Φ² inside the last</option>
-        <option value="rings">Golden rings and rays</option>
-        <option value="image" disabled>Your own image · upload one below</option>
-      </select></label>
-    <div class="row">
-      <button id="imgBtn">Upload an image</button>
-      <button id="imgClear" disabled>Remove image</button>
-    </div>
-    <input type="file" id="imgFile" accept="image/*" hidden>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tPlaque">Entrance plaque</label>
-      <label class="tog"><input type="checkbox" id="tBannerImg">Image on the banners</label>
-    </div>
-    <label class="field"><span>Plaque inscription</span><input type="text" id="plaqueText" maxlength="60" placeholder="Optional, up to 60 characters" autocomplete="off"></label>
-    <p class="note" id="imgNote">The inlay is a disc of 21′ (a Fibonacci number) across the floor of the center court, round the foot of the spire. One upload, three places: that floor (choose Your own image above), a plaque on a raked stone on the plaza beside the east opening, and the banners on the beams (they need Banners, under Wind). The image is cropped to fit each place. It stays in this browser and is not part of Copy JSON.</p>
-    <h2>Form</h2>
+  </details>
+  <details class="sec" id="secForm">
+    <summary><span class="secName">Form</span><span class="secState" id="stForm"></span></summary>
+    <div class="secBody">
     <div class="field"><label for="side">Base side</label>
       <div class="rng"><input id="side" type="range" min="0" max="5" step="1" value="5" aria-describedby="layoutNote"><output id="sideV" for="side"></output></div></div>
     <div class="field"><label for="ratio">Wall : path</label>
       <div class="rng"><input id="ratio" type="range" min="0" max="8" step="1" value="3" aria-describedby="layoutNote"><output id="ratioV" for="ratio"></output></div></div>
-    <p class="note" id="layoutNote"></p>
-    <label class="field"><span>Tier heights, outer to inner ring</span>
+    <label class="field"><span>Tier heights</span>
       <select id="tierSet">
         <option value="rise" selected>Rising to the center · as modeled · 17′-10″ · 37′-3″ · 56′-8″ · 76′-1″</option>
         <option value="fibRise">Rising, Fibonacci · 13′ · 21′ · 34′ · 55′</option>
@@ -285,13 +233,17 @@ a{color:var(--bronze)}
       <div class="rng"><label for="tier2">Tier 3</label><input id="tier2" type="range" min="0" max="3" step="1"><output id="tier2v" for="tier2"></output></div>
       <div class="rng"><label for="tier3">Tier 4</label><input id="tier3" type="range" min="0" max="3" step="1"><output id="tier3v" for="tier3"></output></div>
     </div>
-    <p class="note" id="tierNote"></p>
+    <div class="hint"><span class="hs">Apex, plaza and lane widths follow the base side.</span><button type="button" class="info" aria-expanded="false" aria-controls="layoutNote" aria-label="More about base side and wall : path" title="More">ⓘ</button></div>
+    <p class="more" id="layoutNote" hidden></p>
+    <div class="hint"><span class="hs">Tier tops above grade, in Fibonacci steps.</span><button type="button" class="info" aria-expanded="false" aria-controls="tierNote" aria-label="More about tier heights" title="More">ⓘ</button></div>
+    <p class="more" id="tierNote" hidden></p>
     <label class="field"><span>Rising sides</span>
       <select id="sides">
         <option value="nw" selected>North and west · as modeled</option>
         <option value="four">All four sides · a full stepped pyramid</option>
       </select></label>
-    <p class="note" id="sidesNote"></p>
+    <div class="hint"><span class="hs">Which faces step up like a pyramid.</span><button type="button" class="info" aria-expanded="false" aria-controls="sidesNote" aria-label="More about rising sides" title="More">ⓘ</button></div>
+    <p class="more" id="sidesNote" hidden></p>
     <label class="field"><span>Base level</span>
       <select id="base">
         <option value="plinth" selected>Raised plinth 3′-2⅞″ (2Φ) · steps, ramps, 42″ guards · as modeled</option>
@@ -300,8 +252,72 @@ a{color:var(--bronze)}
         <option value="sunk3">Sunken walkways 3′ below grade · steps down</option>
         <option value="sunk6">Sunken walkways 6′ below grade · steps down</option>
       </select></label>
-    <p class="note" id="baseNote"></p>
-    <label class="field"><span>Corner fountain · the open-corner mark</span>
+    <div class="hint"><span class="hs">Where the walkway floor sits against grade.</span><button type="button" class="info" aria-expanded="false" aria-controls="baseNote" aria-label="More about base level" title="More">ⓘ</button></div>
+    <p class="more" id="baseNote" hidden></p>
+    </div>
+  </details>
+  <details class="sec" id="secCanopy">
+    <summary><span class="secName">Canopy and spire</span><span class="secState" id="stCanopy"></span></summary>
+    <div class="secBody">
+    <label class="field"><span>Pyramid canopy</span>
+      <select id="roof">
+        <option value="open" selected>Open sky · as modeled</option>
+        <option value="glass">Glass on bronze ribs</option>
+        <option value="canvas">Tensioned canvas</option>
+      </select></label>
+    <label class="field"><span>Covers</span>
+      <select id="roofCover">
+        <option value="all" selected>The whole labyrinth · four faces, as modeled</option>
+        <option value="follow">Follow the colonnades · only the rising sides when they are north and west</option>
+      </select></label>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tOculus" checked>Oculus at the apex</label>
+    </div>
+    <label class="field"><span>Canvas to the ground</span>
+      <select id="skirt">
+        <option value="off" selected>Off · the canopy ends at its eave</option>
+        <option value="pitch">On the canopy’s pitch · lands farther out</option>
+        <option value="golden">Golden pyramid’s pitch (side to apex) · steeper, lands nearer</option>
+      </select></label>
+    <div class="hint"><span class="hs">Glass or canvas pyramid over the whole labyrinth.</span><button type="button" class="info" aria-expanded="false" aria-controls="roofNote" aria-label="More about the canopy" title="More">ⓘ</button></div>
+    <p class="more" id="roofNote" hidden></p>
+    <label class="field"><span>Spire</span>
+      <select id="spire">
+        <option value="stepped" selected>Stepped spire · three piers and cross plates</option>
+        <option value="none">None · open court</option>
+      </select></label>
+    <div class="field"><label for="spireT">Spire thickness</label>
+      <div class="rng"><input id="spireT" type="range" min="0" max="3" step="1" value="1" aria-describedby="spireNote"><output id="spireTV" for="spireT"></output></div></div>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tSpSculpt">Gilded piers and helix</label>
+      <label class="tog"><input type="checkbox" id="tSpBeacon">Lit beacon at night</label>
+      <label class="tog"><input type="checkbox" id="tSpWater">Water down the piers</label>
+      <label class="tog"><input type="checkbox" id="tSpSolar">Solar noon marks</label>
+    </div>
+    <div class="hint"><span class="hs">Three stepped piers, thickness in steps of Φ.</span><button type="button" class="info" aria-expanded="false" aria-controls="spireNote" aria-label="More about the spire" title="More">ⓘ</button></div>
+    <p class="more" id="spireNote" hidden></p>
+    <label class="field"><span>Center piece</span>
+      <select id="centerPiece">
+        <option value="none" selected>Open floor</option>
+        <option value="sphere">Golden sphere and armillary</option>
+        <option value="plasma">Plasma globe, large</option>
+        <option value="tesla">Tesla coil · copper, with arcs</option>
+        <option value="kinetic">Kinetic sculpture · three rotors and a vane</option>
+        <optgroup label="Statues on a Φ plinth">
+          <option value="wayfarer">Wayfarer · figure</option>
+          <option value="bearer">Water-bearer · figure</option>
+          <option value="sky-watcher">Sky-watcher · figure</option>
+          <option value="obelisk">Obelisk</option>
+        </optgroup>
+      </select></label>
+    <div class="hint"><span class="hs">Each piece is scaled to the free cell under the spire.</span><button type="button" class="info" aria-expanded="false" aria-controls="centerNote" aria-label="More about the center piece" title="More">ⓘ</button></div>
+    <p class="more" id="centerNote" hidden></p>
+    </div>
+  </details>
+  <details class="sec" id="secMarks">
+    <summary><span class="secName">Marks and fountain</span><span class="secState" id="stMarks"></span></summary>
+    <div class="secBody">
+    <label class="field"><span>Corner fountain</span>
       <select id="fountain">
         <option value="cascade" selected>Stylized cascade · bronze lip, weirs, jets and lit pool</option>
         <option value="modeled">As modeled · films down the steps, small pool</option>
@@ -313,9 +329,17 @@ a{color:var(--bronze)}
         <option value="obelisk">Obelisk · a tapering shaft over the steps</option>
         <option value="modeled">As modeled · plain steps</option>
       </select></label>
-    <p class="note" id="marksNote"></p>
-    <h2>Materials</h2>
-    <label class="field"><span>Stone · floors and low walls</span>
+    <div class="hint"><span class="hs">Both marks end at their Fibonacci heights.</span><button type="button" class="info" aria-expanded="false" aria-controls="marksNote" aria-label="More about the marks" title="More">ⓘ</button></div>
+    <p class="more" id="marksNote" hidden></p>
+    <div class="checks"><label class="tog"><input type="checkbox" id="tCornerStatue">Statue on corner mark</label></div>
+    <div class="hint"><span class="hs">Off by default; the figure replaces the top step.</span><button type="button" class="info" aria-expanded="false" aria-controls="nCorner" aria-label="More about the corner statue" title="More">ⓘ</button></div>
+    <p class="more" id="nCorner" hidden>By default no figure stands on the open-corner mark, because it would lift the mark past its Fibonacci height. Tick the box and the figure replaces the top step instead: on 144′ a 13′ block and an 8′ figure make the mark’s 21′.</p>
+    </div>
+  </details>
+  <details class="sec" id="secStyle">
+    <summary><span class="secName">Style</span><span class="secState" id="stStyle"></span></summary>
+    <div class="secBody">
+    <label class="field"><span>Stone · floors and walls</span>
       <select id="stone">
         <option value="travertine" selected>Travertine · warm, pitted</option>
         <option value="limestone">Limestone · pale cream</option>
@@ -326,7 +350,7 @@ a{color:var(--bronze)}
         <option value="onyx">Onyx · banded honey</option>
         <option value="concrete">Concrete · board-formed</option>
       </select></label>
-    <label class="field"><span>Metal · ribs, rails and details</span>
+    <label class="field"><span>Metal · ribs and details</span>
       <select id="metal">
         <option value="bronze" selected>Bronze</option>
         <option value="brass">Brass</option>
@@ -345,7 +369,8 @@ a{color:var(--bronze)}
         <option value="basalt">Basalt · veneer</option>
         <option value="onyx">Onyx · veneer</option>
       </select></label>
-    <p class="note" id="facingNote"></p>
+    <div class="hint"><span class="hs">A stone veneer can cover posts, beams and spire piers.</span><button type="button" class="info" aria-expanded="false" aria-controls="facingNote" aria-label="More about pillars and beams" title="More">ⓘ</button></div>
+    <p class="more" id="facingNote" hidden></p>
     <label class="field"><span>Coursing pattern</span>
       <select id="pattern">
         <option value="ashlar" selected>Ashlar in Φ courses</option>
@@ -353,48 +378,16 @@ a{color:var(--bronze)}
         <option value="herring">Herringbone floors</option>
         <option value="spiral">Fibonacci spiral paving</option>
       </select></label>
-    <p class="note" id="patNote"></p>
-    <h2>Site</h2>
-    <label class="field"><span>Open corner (entrance) faces</span>
-      <select id="bearing">
-        <option value="180">South</option><option value="225">Southwest</option><option value="270">West</option><option value="315">Northwest</option>
-        <option value="0">North</option><option value="45">Northeast</option><option value="90">East</option><option value="135" selected>Southeast</option>
-      </select></label>
-    <label class="field"><span>First turn inside</span>
-      <select id="mirror">
-        <option value="0">Right · as drawn</option>
-        <option value="1">Left · mirrored plan</option>
-      </select></label>
-    <label class="field"><span>Latitude for the sun study</span>
-      <select id="lat">
-        <option value="0">0° · Equator</option>
-        <option value="21.3">21° N · Honolulu</option>
-        <option value="33.6">34° N · Southern California</option>
-        <option value="38" selected>38° N · default</option>
-        <option value="41.9">42° N · Rome (the Pantheon)</option>
-        <option value="51.5">52° N · London</option>
-        <option value="-33.9">34° S · Sydney</option>
-      </select></label>
-    <h2>Water</h2>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tRills">Rills beside the diagonals</label>
-      <label class="tog"><input type="checkbox" id="tReflect">Reflecting channel round the plaza</label>
-      <label class="tog"><input type="checkbox" id="tSpouts">Wall spouts</label>
-    </div>
-    <p class="note">Three rills, one beside each diagonal; a channel Φ² ft wide round the plaza, open across the two causeways; eight spouts from the parapets into the slot drains. The corner fountain is set under Form. Press <b>Rain</b> in the dock to follow the water.</p>
-    <h2>Wind</h2>
-    <label class="field"><span>Wind from</span>
-      <select id="windDir">
-        <option value="n">North</option><option value="ne">Northeast</option><option value="e">East</option><option value="se">Southeast</option>
-        <option value="s">South</option><option value="sw" selected>Southwest</option><option value="w">West</option><option value="nw">Northwest</option>
-      </select></label>
-    <label class="field"><span>Strength</span>
-      <select id="windStr">
-        <option value="calm">Calm</option>
-        <option value="light" selected>Light breeze</option>
-        <option value="fresh">Fresh breeze</option>
-        <option value="strong">Strong wind</option>
-        <option value="gale">Gale</option>
+    <div class="hint"><span class="hs">Courses and bricks follow Φ measures.</span><button type="button" class="info" aria-expanded="false" aria-controls="patNote" aria-label="More about the coursing pattern" title="More">ⓘ</button></div>
+    <p class="more" id="patNote" hidden></p>
+    <label class="field"><span>Colonnade infill</span>
+      <select id="infill">
+        <option value="open">Open colonnades</option>
+        <option value="screen">Lattice screens</option>
+        <option value="solid">Solid walls</option>
+        <option value="colonnade" hidden disabled>Greek colonnade, walk-through</option>
+        <option value="hedge">Hedge walls</option>
+        <option value="shrub">Shrub walls, low</option>
       </select></label>
     <label class="field"><span>Banner color</span>
       <select id="bannerColor">
@@ -406,20 +399,70 @@ a{color:var(--bronze)}
         <option value="indigo">Indigo</option>
         <option value="violet">Violet</option>
       </select></label>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tBanners" checked>Banners on the beams and the spire</label>
-      <label class="tog"><input type="checkbox" id="tChimes" checked>Wind chimes in the bays</label>
     </div>
-    <p class="note">A banner hangs from the outer face of every beam over a bay, Φ² ft wide and Φ⁴ long, and four small ones hang from the spire’s cross plates, in any color of the rainbow. A chime hangs in every open bay, and the kinetic center piece turns its three rotors and points its vane into the wind. The compass is fixed, so turning the entrance changes how the wind meets the walls. Calm hangs them still.</p>
-    <h2>Plasma</h2>
-    <label class="field"><span>Arc rate</span>
+  </details>
+  <details class="sec" id="secArt">
+    <summary><span class="secName">Art and images</span><span class="secState" id="stArt"></span></summary>
+    <div class="secBody">
+    <label class="field"><span>Floor inlay</span>
+      <select id="inlay">
+        <option value="sun34">Sunflower spirals · 34 one way, 55 the other</option>
+        <option value="sun55">Sunflower spirals · 55 one way, 89 the other</option>
+        <option value="penta">Pentagram and golden spiral</option>
+        <option value="flower">Flower of Life · 19 circles in a Zona Paluzita</option>
+        <option value="nest">Nested pentagrams, each 1/Φ² inside the last</option>
+        <option value="rings">Golden rings and rays</option>
+        <option value="image" disabled>Your own image · upload one below</option>
+      </select></label>
+    <div class="row">
+      <button id="imgBtn">Upload an image</button>
+      <button id="imgClear" disabled>Remove image</button>
+    </div>
+    <input type="file" id="imgFile" accept="image/*" hidden>
+    <div class="hint"><span class="hs">One upload feeds the floor, the plaque and the banners.</span><button type="button" class="info" aria-expanded="false" aria-controls="imgNote" aria-label="More about the image" title="More">ⓘ</button></div>
+    <p class="more" id="imgNote" hidden>The inlay is a disc of 21′ (a Fibonacci number) across the center court, round the foot of the spire. One upload serves three places: that floor (choose Your own image above), a plaque on a raked stone beside the east opening, and the banners on the beams (tick Banners and Image on banners under Show). The image is cropped to fit each place. It stays in this browser and is not part of Copy JSON.</p>
+    <label class="field"><span>Plaque inscription</span><input type="text" id="plaqueText" maxlength="60" placeholder="Optional, up to 60 characters" autocomplete="off"></label>
+    <label class="field"><span>Statues in the bays</span>
+      <select id="niche">
+        <option value="none" selected>None</option>
+        <option value="cycle">The three figures in turn</option>
+        <option value="wayfarer">Wayfarer · figure</option>
+        <option value="bearer">Water-bearer · figure</option>
+        <option value="sky-watcher">Sky-watcher · figure</option>
+        <option value="sphere">Golden sphere</option>
+        <option value="spiral">Golden spiral</option>
+        <option value="obelisk">Obelisk</option>
+      </select></label>
+    <div class="hint"><span class="hs">Five-foot figures stand on the wall cap in each bay.</span><button type="button" class="info" aria-expanded="false" aria-controls="statueNote" aria-label="More about the bay statues" title="More">ⓘ</button></div>
+    <p class="more" id="statueNote" hidden>One statue stands on the wall cap in every bay of the colonnades: 5′ figures on a Φ plinth that fits the wall. The figures are original CC0 glTF files; the sphere, spiral and obelisk are modeled in the page. Bay statues show with open colonnades.</p>
+    </div>
+  </details>
+  <details class="sec" id="secElements">
+    <summary><span class="secName">Elements</span><span class="secState" id="stElements"></span></summary>
+    <div class="secBody">
+    <label class="field"><span>Wind from</span>
+      <select id="windDir">
+        <option value="n">North</option><option value="ne">Northeast</option><option value="e">East</option><option value="se">Southeast</option>
+        <option value="s">South</option><option value="sw" selected>Southwest</option><option value="w">West</option><option value="nw">Northwest</option>
+      </select></label>
+    <label class="field"><span>Wind strength</span>
+      <select id="windStr">
+        <option value="calm">Calm</option>
+        <option value="light" selected>Light breeze</option>
+        <option value="fresh">Fresh breeze</option>
+        <option value="strong">Strong wind</option>
+        <option value="gale">Gale</option>
+      </select></label>
+    <div class="hint"><span class="hs">Banners, chimes and the kinetic piece answer the wind.</span><button type="button" class="info" aria-expanded="false" aria-controls="nWind" aria-label="More about wind" title="More">ⓘ</button></div>
+    <p class="more" id="nWind" hidden>Banners hang from every beam over a bay (Φ² ft wide, Φ⁴ long) and four small ones from the spire’s cross plates. A chime hangs in every open bay, and the kinetic center piece turns its rotors and points its vane into the wind. The compass is fixed, so turning the entrance changes how the wind meets the walls. Calm hangs them still.</p>
+    <label class="field"><span>Plasma rate</span>
       <select id="arcRate">
         <option value="still">Still (glow only)</option>
         <option value="slow">Slow</option>
         <option value="lively" selected>Lively</option>
         <option value="storm">Storm</option>
       </select></label>
-    <label class="field"><span>Arc color</span>
+    <label class="field"><span>Plasma color</span>
       <select id="arcColor">
         <option value="violet" selected>Violet</option>
         <option value="blue">Blue</option>
@@ -427,25 +470,8 @@ a{color:var(--bronze)}
         <option value="rose">Rose</option>
         <option value="green">Green</option>
       </select></label>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tGlobes" checked>Plasma globes in the bays</label>
-    </div>
-    <p class="note">A glass plasma globe on the wall cap of every open bay (in the right half of the bay when a statue stands in the left). Rate and color also drive the Tesla coil and the large plasma globe (pick them under Center piece, where they are scaled to the free cell under the spire’s cross plates). With globes on, the wind chimes hang shorter to clear them.</p>
-    <h2>Planting</h2>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tVines" checked>Climbing vines</label>
-      <label class="tog"><input type="checkbox" id="tPlanters" checked>Planters on the beams</label>
-      <label class="tog"><input type="checkbox" id="tIvy">Ivy and flowers</label>
-    </div>
-    <p class="note">Vines climb both lane faces of every colonnade post and both faces of the three diagonals, with the season set below the dock: bare stems to 1/Φ² of the height in winter, new leaves to 1/Φ in spring, the full height in summer and in autumn colour (posts to 34′ at most). Planters (Φ³ ft long) sit on the beams over each bay with trailing ivy; Ivy and flowers hangs along the beam tops and the parapet caps. For hedge or shrub walls choose Hedge walls or Shrub walls, low, in the infill menu under the dock.</p>
-    <h2>Features</h2>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tTorches" checked>Torches</label>
-      <label class="tog"><input type="checkbox" id="tDrains" checked>Drainage</label>
-      <label class="tog"><input type="checkbox" id="tFloor" checked>Floor lights</label>
-    </div>
-    <p class="note">Torches stand on the parapet caps. Slot drains run along every wall foot, with 34 drains on the golden angle in the center chamber. Floor lights wash the parapets after dusk.</p>
-    <h2>Night</h2>
+    <div class="hint"><span class="hs">Globes in the bays; rate and color drive the Tesla coil too.</span><button type="button" class="info" aria-expanded="false" aria-controls="nPlasma" aria-label="More about plasma" title="More">ⓘ</button></div>
+    <p class="more" id="nPlasma" hidden>A glass plasma globe sits on the wall cap of every open bay, in the right half when a statue stands in the left. Rate and color also drive the Tesla coil and the large plasma globe, both center pieces scaled to the free cell under the spire (see Canopy and spire). With globes on, the chimes hang shorter to clear them.</p>
     <label class="field"><span>Torch style</span>
       <select id="torchStyle">
         <option value="sconce">Iron sconce on the parapet</option>
@@ -457,18 +483,75 @@ a{color:var(--bronze)}
         <option value="warm">Warm, wood fire</option>
         <option value="blue">Gas blue</option>
       </select></label>
-    <label class="field"><span>Torches per tier, outer to inner</span>
+    <label class="field"><span>Torches per tier</span>
       <select id="torchCount">
         <option value="lite">13 · 8 · 5 · 3</option>
         <option value="std" selected>21 · 13 · 8 · 5</option>
         <option value="full">34 · 21 · 13 · 8</option>
       </select></label>
-    <div class="checks"><label class="tog"><input type="checkbox" id="tSeq" checked>Light them in turn at dusk</label></div>
     <label class="field"><span>Night glow</span><input type="range" id="glow" min="0" max="100" step="5" value="50" aria-label="Night glow"></label>
     <button id="duskPlay">Play the dusk program</button>
-    <p class="note">After dusk the in-ground uplights wash the colonnades and the spire, the light well glows at the spire's foot, and the torches light in turn from the open corner, the outer tier first. Night glow sets the bloom on the lights; 0 turns it off. The sun time and season below the dock set the dusk.</p>
-    <button id="notesBtn">Copy design notes</button>
-    <p class="fine">Copies the current settings as text, ready to paste into chat with your notes.</p>
+    <div class="hint"><span class="hs">Uplights and torches come on after dusk.</span><button type="button" class="info" aria-expanded="false" aria-controls="nNight" aria-label="More about night" title="More">ⓘ</button></div>
+    <p class="more" id="nNight" hidden>After dusk the in-ground uplights wash the colonnades and the spire, the light well glows at the spire’s foot, and the torches light in turn from the open corner, the outer tier first. Night glow sets the bloom on the lights; 0 turns it off. The sun time and season in the dock set the dusk.</p>
+    </div>
+  </details>
+  <details class="sec" id="secSite">
+    <summary><span class="secName">Site and sun</span><span class="secState" id="stSite"></span></summary>
+    <div class="secBody">
+    <label class="field"><span>Entrance faces</span>
+      <select id="bearing">
+        <option value="180">South</option><option value="225">Southwest</option><option value="270">West</option><option value="315">Northwest</option>
+        <option value="0">North</option><option value="45">Northeast</option><option value="90">East</option><option value="135" selected>Southeast</option>
+      </select></label>
+    <label class="field"><span>First turn</span>
+      <select id="mirror">
+        <option value="0">Right · as drawn</option>
+        <option value="1">Left · mirrored plan</option>
+      </select></label>
+    <label class="field"><span>Latitude</span>
+      <select id="lat">
+        <option value="0">0° · Equator</option>
+        <option value="21.3">21° N · Honolulu</option>
+        <option value="33.6">34° N · Southern California</option>
+        <option value="38" selected>38° N · default</option>
+        <option value="41.9">42° N · Rome (the Pantheon)</option>
+        <option value="51.5">52° N · London</option>
+        <option value="-33.9">34° S · Sydney</option>
+      </select></label>
+    </div>
+  </details>
+  <details class="sec" id="secShow">
+    <summary><span class="secName">Show</span><span class="secState" id="stShow"></span></summary>
+    <div class="secBody">
+      <div class="sgrp" role="group" aria-labelledby="gScene"><div class="gT" id="gScene">Scene</div>
+      <div class="checks"><label class="tog"><input type="checkbox" id="tPeople" checked>People</label><label class="tog"><input type="checkbox" id="tLabels">Labels</label><label class="tog"><input type="checkbox" id="tTrees" checked>Plaza trees</label><label class="tog"><input type="checkbox" id="tAO">Soft shadows</label></div>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gWater"><div class="gT" id="gWater">Water</div>
+      <div class="checks"><label class="tog"><input type="checkbox" id="tRills">Diagonal rills</label><label class="tog"><input type="checkbox" id="tReflect">Reflecting channel</label><label class="tog"><input type="checkbox" id="tSpouts">Wall spouts</label></div>
+    <div class="hint"><span class="hs">Rills, a plaza channel and parapet spouts.</span><button type="button" class="info" aria-expanded="false" aria-controls="nWater" aria-label="More about the water" title="More">ⓘ</button></div>
+    <p class="more" id="nWater" hidden>Three rills, one beside each diagonal; a channel Φ² ft wide round the plaza, open across the two causeways; eight spouts from the parapets into the slot drains. The corner fountain is set under Marks and fountain. Press Rain in the dock to follow the water.</p>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gWind"><div class="gT" id="gWind">Wind</div>
+      <div class="checks"><label class="tog"><input type="checkbox" id="tBanners" checked>Banners</label><label class="tog"><input type="checkbox" id="tChimes" checked>Wind chimes</label></div>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gPlasma"><div class="gT" id="gPlasma">Plasma</div>
+      <div class="checks"><label class="tog"><input type="checkbox" id="tGlobes" checked>Plasma globes</label></div>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gPlant"><div class="gT" id="gPlant">Planting</div>
+      <div class="checks"><label class="tog"><input type="checkbox" id="tVines" checked>Climbing vines</label><label class="tog"><input type="checkbox" id="tPlanters" checked>Beam planters</label><label class="tog"><input type="checkbox" id="tIvy">Ivy and flowers</label></div>
+    <div class="hint"><span class="hs">Vines, planters and ivy follow the season.</span><button type="button" class="info" aria-expanded="false" aria-controls="nPlant" aria-label="More about planting" title="More">ⓘ</button></div>
+    <p class="more" id="nPlant" hidden>Vines climb both lane faces of every colonnade post and of the three diagonals; the season in the dock sets how far: bare stems to 1/Φ² of the height in winter, new leaves to 1/Φ in spring, the full height in summer and in autumn color (posts to 34′ at most). Planters (Φ³ ft long) sit on the beams over each bay with trailing ivy; Ivy and flowers hangs along the beam tops and parapet caps. For hedge or shrub walls, use Colonnade infill under Style.</p>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gLight"><div class="gT" id="gLight">Lighting</div>
+      <div class="checks"><label class="tog"><input type="checkbox" id="tTorches" checked>Torches</label><label class="tog"><input type="checkbox" id="tFloor" checked>Floor lights</label><label class="tog"><input type="checkbox" id="tSeq" checked>Light in turn</label><label class="tog"><input type="checkbox" id="tDrains" checked>Drainage</label></div>
+    <div class="hint"><span class="hs">Parapet torches, slot drains and floor lights.</span><button type="button" class="info" aria-expanded="false" aria-controls="nLight" aria-label="More about lighting" title="More">ⓘ</button></div>
+    <p class="more" id="nLight" hidden>Torches stand on the parapet caps. Slot drains run along every wall foot, with 34 drains on the golden angle in the center chamber. Floor lights wash the parapets after dusk. Light in turn lights the torches one by one from the open corner.</p>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gImages"><div class="gT" id="gImages">Images</div>
+      <div class="checks"><label class="tog"><input type="checkbox" id="tPlaque">Entrance plaque</label><label class="tog"><input type="checkbox" id="tBannerImg">Image on banners</label></div>
+      </div>
+    </div>
+  </details>
   </section>
 
   <section id="panePlan" role="tabpanel" aria-labelledby="tabPlan" hidden>
@@ -485,16 +568,21 @@ a{color:var(--bronze)}
     </ul>
     <h2>Key dimensions</h2>
     <dl id="specs"></dl>
-    <h2>The golden ratio in the plan</h2>
+  <details class="sec" id="secMore">
+    <summary><span class="secName">More</span><span class="secState">About, the golden ratio, credits</span></summary>
+    <div class="secBody">
+    <h3>The golden ratio in the plan</h3>
     <p>The footprint is 144′ and the spire 89′, consecutive Fibonacci numbers, so 144 ÷ 89 = 1.618 ≈ Φ. The plan comes from an 89 mm study model, scaled by 144 ÷ 89 ft per mm across and 89 ÷ 55 ft per mm up; both are within 0.01 % of Φ, so every model millimetre is very nearly Φ feet. The open-corner marker steps 3 · 5 · 8 · 13 mm and the Point B marker 5 · 8 · 13 · 21 mm, so each step rises about Φ times the one before. The plaza is 233′ square, the Fibonacci number after 144.</p>
     <p>Base side sets the size: 21′, 34′, 55′, 61.8′ (100 ÷ Φ), 89′ or 144′. The apex is always the next Fibonacci number down and the plaza the next one up, so side : apex stays Φ. Wall : path sets how the square is shared: the center court keeps 13/89 of the side, and the four walls and three lanes share the rest, so 1 : 5 is the study model's 2 mm walls and 10 mm lanes. Heights come down with the apex; people, steps, ramps, guards, torches and the plaque keep their size.</p>
     <p>The stone is laid to the same measures. Ashlar courses are Φ ft high with blocks 2Φ long, so each course is a 1 : 2Φ block and four blocks make the 8Φ ft texture repeat. Herringbone bricks are Φ × 2Φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging Φ ft across.</p>
-    <h2>About the design</h2>
+    <h3>About the design</h3>
     <p>A labyrinth is not a maze: there is one path and no wrong turns. Visitors step up to the open corner and enter through its east opening, climb a diagonal neck toward the center, then circle the four rings from the inside out before a parallel diagonal tail delivers them to the central spire. They leave the same way and out through the south opening.</p>
     <p>The north and west sides of every ring rise as post-and-lintel colonnades that step up like the faces of a pyramid, while the south and east sides stay at parapet height so the whole composition opens toward the entrance. Two Fibonacci-stepped marks announce the open corner, where a cascade runs down the steps into a golden-square pool, and the Phi mark on the main diagonal; neither stands past its Fibonacci height. Entrance faces turns the whole plan so the open corner faces any of eight directions.</p>
     <p>Added for the park setting: a fountain at the open corner, entrance and exit stairs, 1 : 12 ramps, a 233′ square plaza, planting and night lighting.</p>
-    <h2>Credits</h2>
+    <h3>Credits</h3>
     <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth">Bronze Square Labyrinth</a> by Giacomo Aureo, after the <a href="https://bronzesquare.wixsite.com/labyrinth/post/three-wise-men-labyrinths-basic-bronze-silver-and-gold">Three Wise Men labyrinths</a>. Sister project: <a href="https://sacred-geometry.github.io/circular-labyrinth/">Circular Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/square-labyrinth">Sacred-Geometry/square-labyrinth</a>. Rendered with three.js.</p>
+    </div>
+  </details>
     <p class="fine" id="fineSun">Concept visualization for discussion. Not for construction.</p>
   </section>
 </aside>
@@ -518,12 +606,12 @@ a{color:var(--bronze)}
 <nav id="dock" class="glass" aria-label="Rendering controls">
   <div class="grp" id="views" role="group" aria-label="Camera views">
     <button data-v="aerial">Aerial</button>
-    <button data-v="approach">Approach</button>
+    <button data-v="elevation">Elevation</button>
     <button data-v="eye">Eye level</button>
+    <button data-v="approach">Approach</button>
     <button data-v="entrance">Entrance</button>
     <button data-v="center">Center</button>
     <button data-v="plan">Plan</button>
-    <button data-v="elevation">Elevation</button>
     <button data-v="rain">Rain</button>
     <button data-v="walk">Walk the path</button>
   </div>
@@ -533,24 +621,6 @@ a{color:var(--bronze)}
     <input id="time" type="range" min="5" max="21.5" step="0.25" value="14" aria-label="Time of day">
     <output id="timeLbl" for="time">2:00 pm</output>
     <select id="season" aria-label="Season"><option value="355">Winter</option><option value="80" selected>Spring</option><option value="172">Summer</option><option value="266">Autumn</option></select>
-  </div>
-  <div class="sep"></div>
-  <div class="grp">
-    <select id="infill" aria-label="Colonnade infill">
-      <option value="open">Open colonnades</option>
-      <option value="screen">Lattice screens</option>
-      <option value="solid">Solid walls</option>
-      <option value="colonnade" hidden disabled>Greek colonnade, walk-through</option>
-      <option value="hedge">Hedge walls</option>
-      <option value="shrub">Shrub walls, low</option>
-    </select>
-  </div>
-  <div class="sep"></div>
-  <div class="grp">
-    <label class="tog"><input type="checkbox" id="tPeople" checked>People</label>
-    <label class="tog"><input type="checkbox" id="tLabels">Labels</label>
-    <label class="tog"><input type="checkbox" id="tTrees" checked>Plaza trees</label>
-    <label class="tog"><input type="checkbox" id="tAO">Soft shadows</label>
   </div>
   <button id="dockMin" class="x" aria-label="Minimize settings">×</button>
 </nav>
@@ -3382,7 +3452,7 @@ function updateSpecs() {
     ['Human scale', 'people, the 5′-5″ eye, steps, ramps, 42″ guards, the plaque, torches, the 36″ of floor round the spire and the 8′ clear in the canvas portals keep their size at every base side'],
     ['Wall-cap pieces', 'globes, bay statues, chimes and planters scale with the wall cap (' + ftin(WALL_T) + '; 3′-2⅞″ on the 144′ model) and are left out where it is under 1′' + (capOn() ? '' : ', as here') + '; statues also need a 2½′ figure'],
     ['Spire', spireOn() ? 'three stepped piers (SW, NW, NE), each ' + ftin(SP_W) + ' square (' + SP_NAME[SPT] + (SPT === 1 ? ', one wall thick as modeled' : ', walls ' + ftin(WALL_T)) + '), and cross plates to ' + ftS(APEX) + '; ' + ftin(2 * SP_HALF) + ' across, leaving ' + ftin(Math.max(0, COURT - SP_HALF)) + ' of floor round them in the court; thickness stops ' + SP_NAME[0] + ' to ' + SP_NAME[spMax()] + ' here (each leaves at least ' + (spNeed() < SP_FLOOR ? 'a lane' : '36″') + ' of floor, or matches the walls)' : 'none: the center court is open, ' + ftin(2 * COURT) + ' square, the floor inlay shows whole and the center piece stands in the middle'], ['Canopy', canopySpec()], ['Spire program', spireSpec()], ['Center piece', centerSpec()],
-    ['Corner fountain', { cascade: 'Stylized cascade', modeled: 'As modeled', dry: 'Dry' }[fMode()] + ' (set under Form; the details are with the open-corner mark above)'], ['Water', waterSpec()], ['Drainage', drainSpec()],
+    ['Corner fountain', { cascade: 'Stylized cascade', modeled: 'As modeled', dry: 'Dry' }[fMode()] + ' (set under Marks and fountain; the details are with the open-corner mark above)'], ['Water', waterSpec()], ['Drainage', drainSpec()],
     ['Torches', $('#tTorches').checked ? torchSpec() : 'none'], ['Floor lights', floorSpec()],
     ['Wind', windSpec(D())], ['Plasma', plasmaSpec()], ['Planting', plantSpec()], ['Statues', statueSpec()],
     ['Floor inlay', INLAY_SPEC[$('#inlay').value] + ', a disc ' + ftr(2 * INLAY_R) + ' across the center court' + fibOf(2 * INLAY_R)], ['Image and plaque', artSpec()],
@@ -3400,7 +3470,7 @@ function updateSpecs() {
 const KEYS = ['side', 'ratio', 'tierSet', 'sides', 'base', 'time', 'season', 'stone', 'metal', 'facing', 'pattern', 'infill', 'roof', 'roofCover', 'skirt', 'spire', 'spireT', 'fountain', 'phiMark', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg', 'tCornerStatue'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
-function save() { try { const o = { heights: TIERS.map(t => t[1]) }; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); localStorage.setItem('phiSquare1', JSON.stringify(o)); } catch (e) {} syncPreset(); }
+function save() { try { secStates(); } catch (e) {} try { const o = { heights: TIERS.map(t => t[1]) }; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); localStorage.setItem('phiSquare1', JSON.stringify(o)); } catch (e) {} syncPreset(); }
 function firstLoad() {   // nothing saved yet: set the controls to the default design (the boot code builds from them)
   const c = PRESETS.default.cfg;
   CFG_SEL.forEach(k => { $('#' + k).value = c[k]; });
@@ -3486,6 +3556,54 @@ function setBearing() { setMirror(); world.rotation.y = turnY(); world.updateMat
 function setSheet(open) { $('#sheet').classList.toggle('off', !open); $('#sheetBtn').setAttribute('aria-expanded', String(open)); sheetOffset(); }
 function setTab(t) { const dz = t === 'design'; $('#tabDesign').setAttribute('aria-selected', String(dz)); $('#tabPlan').setAttribute('aria-selected', String(!dz)); $('#paneDesign').hidden = !dz; $('#panePlan').hidden = dz; }
 let toastT = 0;
+// ---------- sections, info buttons and the one-line states (S24) ----------
+// details.sec open or closed is kept per visitor (localStorage, try/catch); button.info toggles its p.more (aria-controls) and Esc closes it.
+const SECKEY = 'phiSquare1.sections';
+function secLoad() { try { const o = JSON.parse(localStorage.getItem(SECKEY) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function secSave() { try { const o = {}; document.querySelectorAll('#paneDesign details.sec, #panePlan details.sec').forEach(d => { o[d.id] = d.open; }); localStorage.setItem(SECKEY, JSON.stringify(o)); } catch (e) {} }
+function initSections() {
+  const st = secLoad(), all = [...document.querySelectorAll('details.sec')];
+  all.forEach(d => { if (typeof st[d.id] === 'boolean') d.open = st[d.id]; });
+  all.forEach(d => d.addEventListener('toggle', secSave));
+  const setAll = o => { document.querySelectorAll('#paneDesign details.sec').forEach(d => { d.open = o; }); secSave(); };
+  $('#secExpand').addEventListener('click', () => setAll(true));
+  $('#secCollapse').addEventListener('click', () => setAll(false));
+  // info buttons: one delegated click; a second click or Esc closes the text
+  const closeInfo = b => { b.setAttribute('aria-expanded', 'false'); const t = document.getElementById(b.getAttribute('aria-controls')); if (t) t.hidden = true; };
+  document.querySelectorAll('button.info').forEach(b => { const t = document.getElementById(b.getAttribute('aria-controls')); if (t) t.hidden = true; });
+  $('#sheet').addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button.info'); if (!b) return;
+    const t = document.getElementById(b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open)); if (t) t.hidden = !open;
+  });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const open = [...document.querySelectorAll('button.info[aria-expanded=true]')]; if (!open.length) return;
+    const f = open.find(b => b === document.activeElement || document.getElementById(b.getAttribute('aria-controls')).contains(document.activeElement));
+    open.forEach(closeInfo); if (f) f.focus(); e.stopPropagation();
+  }, true);
+  // a full text that carries a warning flags its button
+  const WARN = /Even matching|under 36|too low|are left out|could not be read|warning|less here/i, flag = t => { const b = document.querySelector('button.info[aria-controls="' + t.id + '"]'); if (b) { if (WARN.test(t.textContent)) b.setAttribute('data-warn', ''); else b.removeAttribute('data-warn'); } };
+  document.querySelectorAll('p.more').forEach(t => { flag(t); new MutationObserver(() => flag(t)).observe(t, { childList: true, characterData: true, subtree: true }); });
+  $('#paneDesign').addEventListener('input', secStates); $('#paneDesign').addEventListener('change', secStates);
+  secStates();
+}
+const SHOW_IDS = ['tPeople', 'tLabels', 'tTrees', 'tAO', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tIvy', 'tTorches', 'tFloor', 'tSeq', 'tDrains', 'tPlaque', 'tBannerImg'];
+function secStates() {
+  const el = id => $('#' + id), ot = id => { const x = el(id); return x.selectedIndex >= 0 ? x.options[x.selectedIndex].text : ''; };
+  const hd = t => t.split(' · ')[0].split(' (')[0].replace(/\s+$/, '');
+  const set = (k, t) => { const x = $('#st' + k); if (x && x.textContent !== t) { x.textContent = t; x.title = t; } };
+  const pv = el('preset').value;
+  set('Presets', pv.startsWith('n:') || pv.startsWith('u:') ? hd(ot('preset')) : 'Your own settings');
+  set('Form', ftS(SIDE) + ' · ' + ratioText() + ' · ' + (el('sides').value === 'four' ? 'rising on all sides' : 'rising N and W'));
+  set('Canopy', hd(ot('roof')).toLowerCase() + ' · ' + (spireOn() ? 'spire' : 'no spire'));
+  set('Marks', { cascade: 'cascade', modeled: 'as modeled', dry: 'dry' }[el('fountain').value] + ' · ' + { refined: 'refined steps', obelisk: 'obelisk', modeled: 'as modeled' }[el('phiMark').value]);
+  set('Style', hd(ot('stone')) + ' · ' + hd(ot('metal')) + (el('infill').value === 'open' ? '' : ' · ' + hd(ot('infill')).toLowerCase()));
+  set('Art', hd(ot('inlay')) + (el('niche').value === 'none' ? '' : ' · statues'));
+  set('Elements', hd(ot('windStr')).toLowerCase() + ' · plasma ' + hd(ot('arcRate')).toLowerCase()); 
+  set('Site', hd(ot('bearing')) + ' · ' + (el('mirror').value === '1' ? 'left' : 'right') + ' turn · ' + hd(ot('lat')));
+  set('Show', SHOW_IDS.filter(id => el(id).checked).length + ' of ' + SHOW_IDS.length + ' on');
+}
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
 // Form (S6): tier sliders snap to FIB_T; a preset that is off those steps (as modeled) shows its own heights beside the nearest step
 function syncForm() {
@@ -3499,7 +3617,7 @@ function syncForm() {
   $('#tierNote').textContent = 'Tier tops above grade; the sliders step through the ' + (FIBSIDE ? 'Fibonacci heights ' : 'powers of Φ under the apex, ') + fibs + ', and the spire apex stays ' + ftS(APEX) + '.' +
     (dead.length ? ' Tier ' + dead.join(' and ') + (dead.length > 1 ? ' are' : ' is') + ' too low to clear the wall cap here, so ' + (dead.length > 1 ? 'they stay' : 'it stays') + ' at the wall.' : '') +
     (set === 'rise' || set === 'inv' ? ' As modeled, each tier steps one bay (' + ftin(BAY) + ') in plan and ' + ftin(d[1] - d[0] > 0 ? d[1] - d[0] : d[0] - d[1]) + ' in height: the faces ' + (set === 'rise' ? 'rise' : 'fall') + ' at 45°.' : '') +
-    (set === 'inv' || set === 'fibInv' ? ' Inverted, the court sinks to the middle: Spire None (under Spire program) leaves it open, for the floor inlay or a center piece at full size.' : '');
+    (set === 'inv' || set === 'fibInv' ? ' Inverted, the court sinks to the middle: Spire None (under Canopy and spire) leaves it open, for the floor inlay or a center piece at full size.' : '');
   $('#sidesNote').textContent = $('#sides').value === 'four' ? 'Posts stand only where a wall, a marker or a diagonal carries them, so no lane is blocked; the beams bridge the two openings and leave the open corner open.' : 'As modeled: the north and west faces step up like a pyramid; the south and east, toward the open corner, stay at parapet height.';
   $('#baseNote').textContent = ratioNote();
   $('#sideV').textContent = ftS(SIDE) + (FIBSIDE ? ' · Fibonacci' : ' · 100 ÷ Φ');
@@ -3866,7 +3984,7 @@ async function boot() {
   setLoad(60, 'Planting the plaza…'); await frame();
   buildTrees(); buildPeople();
   setLoad(85, 'Lighting the sky…'); await frame();
-  bindUI(); initPresets(); setMirror(); world.rotation.y = turnY(); world.updateMatrixWorld(); if ($('#tSpSolar').checked) buildSpireProgram(); setWind(); drawPlan(D(), REF.dome); updateSpecs();
+  bindUI(); initPresets(); initSections(); setMirror(); world.rotation.y = turnY(); world.updateMatrixWorld(); if ($('#tSpSolar').checked) buildSpireProgram(); setWind(); drawPlan(D(), REF.dome); updateSpecs();
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
