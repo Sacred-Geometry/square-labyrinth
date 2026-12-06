@@ -1438,9 +1438,8 @@ function hangBanner(G, R, x, z, ox, oz, yTop, w, L, ph) {
 function buildBanners(grp) {
   const G = [], R = [], out = { beams: 0, spire: 0 }; let n = 0;
   for (const b of colBays()) {
-    const yTop = b.yt - 0.4, L = Math.min(PHI4, yTop - WY - 1);
+    const p = bayAt(b, 0, b.yt - 0.4, POST + 0.3), yTop = Math.min(b.yt - 0.4, capAt(p.x, p.z) - 0.3), L = Math.min(PHI4, yTop - WY - 1);   // hung under the canopy where the face is lower (S23)
     if (L < 3.2) continue;
-    const p = bayAt(b, 0, yTop, POST + 0.3);
     hangBanner(G, R, p.x, p.z, b.nx, -b.ny, yTop, PHI2, L, n++ * 2.39996); out.beams++;
   }
   if (spireOn()) for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
@@ -1476,6 +1475,7 @@ function plaqueTexture(ink, text) {
 // An entrance plaque Φ³ × Φ² ft on a raked stone 3′ high, on the plaza north of the east opening (13′ out from the wall, 8′ up the wall from the
 // opening's edge), turned to face the approach and framed in the metal. Built round its own origin in a group that is placed and turned.
 function buildPlaque(grp) {
+  if (underCap(HALF + 13, OPEN0 - 8, 3.4, 2.5)) return;   // the canvas comes down over its spot (S23)
   const w = PHI3, h = PHI2, mg = 1 / PHI3, Ls = h + 2 * mg, Hs = 3, dt = Math.sqrt(Ls * Ls - Hs * Hs), Wd = w + 2 * mg, bk = 0.5, yb = 0.2, S = [], F = [];
   boxW(S, -Wd / 2 - 0.2, Wd / 2 + 0.2, -0.05, yb, -dt / 2 - bk - 0.2, dt / 2 + 0.2);   // footing
   const sh = new THREE.Shape([new V2(-dt / 2 - bk, 0), new V2(dt / 2, 0), new V2(-dt / 2, Hs), new V2(-dt / 2 - bk, Hs)]);
@@ -1796,6 +1796,30 @@ function skirtFit(f = canopyFit()) {
   const lane = f.eave + f.s * WALL_T - WY, steps = plinth ? LAND_S + LAND_STEPS * STEP_T : outRun();
   return { m, half: roofHalf(), t, pitch: Math.atan(t) / DEG, D, pa, pb, e, R, dA: (f.eave - e) / t, dB: (f.eave - R) / t, clear: e - base, lane, steps, beyond: D > steps };
 }
+// Trim to the canopy (S23). capAt(x, z) is the height of the canvas or glass over a plan point (x east, z south in the monument's frame), or Infinity where there is none:
+// open sky, the oculus, the half that Follow the colonnades leaves open, beyond where the canvas lands, and the portals and the gap at the open corner.
+// The pillars and beams already clear the faces by 1/Φ ft (canopyFit); the planting, the people, the plaza trees and the lamps are held under it with this.
+let CAPC;
+const capReset = () => { CAPC = undefined; };
+function capCtx() {
+  if (CAPC !== undefined) return CAPC;
+  if ($('#roof').value === 'open') return (CAPC = null);
+  const f = canopyFit(), sk = $('#roof').value === 'canvas' ? skirtFit(f) : null;
+  return (CAPC = { f, sk, half: roofHalf(), co: $('#tOculus').checked ? OCU_SIDE / 2 : 0 });
+}
+function capAt(x, z) {
+  const C = capCtx(); if (!C) return Infinity;
+  const y = -z, ax = Math.abs(x), ay = Math.abs(y), c = Math.max(ax, ay), k = ay > ax ? (y > 0 ? 1 : 3) : (x > 0 ? 0 : 2);   // faces: east, north, west, south
+  if (C.half && k !== 1 && k !== 2) return Infinity;
+  if (c <= HALF) return C.co && c < C.co ? Infinity : APEX - C.f.s * c;
+  const sk = C.sk; if (!sk || c > HALF + sk.D) return Infinity;
+  if (k === 0 && (y < -OPEN1 || (-y >= sk.pa && -y <= sk.pb))) return Infinity;   // the open corner's gap, the entrance portal
+  if (k === 3 && (x > OPEN1 || (x >= sk.pa && x <= sk.pb))) return Infinity;      // the exit portal
+  return C.f.eave - sk.t * (c - HALF);
+}
+const capSig = () => { capReset(); const C = capCtx(); return C ? JSON.stringify([C.f.s, C.f.eave, C.half, C.co, C.sk && [C.sk.t, C.sk.D, C.sk.pa, C.sk.pb], SIDE, WY]) : 'open'; };
+let CAPSIG = '';
+const underCap = (x, z, top, r = 0) => capAt(x, z) < top || (r > 0 && capAt(x - Math.sign(x) * r, z - Math.sign(z) * r) < top);   // would a piece reaching up to top (above grade) poke through the canopy here
 const faceAcc = () => ({ p: [], u: [] });
 const triF = (a, p, q, r, u, v, w) => { a.p.push(...p, ...q, ...r); a.u.push(...u, ...v, ...w); };
 const quadF = (a, p, q, r, t, u, v, w, x) => { triF(a, p, q, r, u, v, w); triF(a, p, r, t, u, w, x); };
@@ -1803,7 +1827,7 @@ function faceGeo(a) { const g = new THREE.BufferGeometry(); g.setAttribute('posi
 function buildCanopy(d) {
   if (d.roof === 'open') return null;
   const f = canopyFit(), glass = d.roof === 'glass', co = d.oculus ? OCU_SIDE / 2 : 0, yE = f.eave, yO = APEX - f.s * co, hAt = c => APEX - f.s * c;
-  const grp = new THREE.Group(); monument.add(grp);
+  const grp = new THREE.Group(); grp.name = 'canopy'; monument.add(grp);
   const rot = (x, y, k) => { for (let i = 0; i < k; i++) { const t = x; x = -y; y = t; } return [x, y]; };   // plan point turned k quarter turns
   const q = (k, a, b, h) => { const [x, y] = rot(a, b, k); return new V3(x, h, -y); };
   const sl = Math.sqrt(1 + f.s * f.s) / 6, F = faceAcc(), half = roofHalf(), FK = half ? [1, 2] : [0, 1, 2, 3], HK = half ? [1, 2, 3] : [0, 1, 2, 3];   // faces east, north, west, south; hips at their start corners
@@ -1884,6 +1908,7 @@ function syncCanopyUi() {
   $('#tOculus').disabled = r === 'open'; $('#skirt').disabled = r !== 'canvas'; $('#roofCover').disabled = r === 'open';
   $('#roofNote').textContent = r === 'open' ? 'Open sky, as modeled. The canopy is a pyramid over the whole square: ' + ftS(SIDE) + ' across, ' + ftS(APEX) + ' to its virtual apex.' :
     'A ' + f.pitch.toFixed(1) + '° pyramid, eave ' + ftin(f.eave) + ', apex ' + ftS(APEX) + '. It is shallower than the golden ' + (Math.atan(APEX / HALF) / DEG).toFixed(1) + '° because that plane would cut through the colonnades; it stays 1/Φ ft clear of them. Plan view hides it.' + (roofHalf() ? ' Follow the colonnades: only the north and west faces are covered, over the sides that rise; the south and east half is open to the sky, and the open-corner mark no longer limits the pitch.' : $('#roofCover').value === 'follow' ? ' Follow the colonnades: all four sides rise here, so the canopy covers all four faces.' : '') +
+    (r !== 'canvas' ? '' : ' Nothing stands through it: planting and banners are trimmed to the face, and the plaque, lamps, hedges, benches, trees and people are dropped where the canvas comes down over them.') +
     (r !== 'canvas' ? '' : k ? ' Canvas to the ground: ' + skirtText(k, f) + '.' : ' Canvas can carry on to the ground, on the canopy’s pitch or the golden pyramid’s, with a gabled portal over each opening and a gap at the open corner.');
   $('#centerNote').textContent = spireOn() ? 'Each piece is scaled to the free cell under the spire’s cross plates, one pier (' + ftin(CELL_W) + ') square and ' + ftin(SPIRE[17][4]) + ' clear. The large plasma globe becomes Ø ' + ftin(2 * PLASMA_R * centerScale('plasma')) + ' there.' :
     'With no spire each piece stands at full size in the middle of the open court' + (centerScale('fountain') < 1 ? ', scaled down where the court is too small for it' : '') + '.';
@@ -2472,6 +2497,8 @@ function setSeasonal() {
 const plantItem = (r, p, q, s, yF = 0) => ({ p, q, s, yF, u: r(), a: r(), b: r() });
 const leafQ = (ry, tilt, roll) => new THREE.Quaternion().setFromEuler(_e.set(tilt, ry, roll, 'YXZ'));
 function instKind(grp, S, kind, geom, mat, items, cast) {
+  geom.computeBoundingSphere(); const br = geom.boundingSphere.radius;
+  items = items.filter(it => { const sc = it.s && it.s.x !== undefined ? Math.max(it.s.x, it.s.y, it.s.z) : +it.s || 1; return !underCap(it.p.x, it.p.z, it.p.y + 1.3 * br * sc + 0.2, 1.3 * br * sc); });   // held under the canopy (S23)
   if (!items.length) return;
   const im = new THREE.InstancedMesh(geom, mat, items.length);
   im.userData = { kind, items, noAO: true }; im.castShadow = cast; im.receiveShadow = kind === 'blob'; im.frustumCulled = false; grp.add(im); S.push(im);
@@ -2579,6 +2606,7 @@ function buildIvy(grp) {
   WALLS.forEach(([x0, x1, y0, y1], i) => { const t = i < 4 ? PT : PY, a = x1 - x0 > y1 - y0; run(a ? x0 : (x0 + x1) / 2, a ? (y0 + y1) / 2 : y0, a ? x1 : (x0 + x1) / 2, a ? (y0 + y1) / 2 : y1, WALL_T / 2 + 0.08, t, Math.min(2.5, t - WY - 0.3)); });
   for (const [a, b] of DIAGS) run(a[0], a[1], b[0], b[1], WALL_T / 2 + 0.08, PY, 2.5);
   const mk = (arr, mat, cols) => {
+    arr = arr.filter(([x, y, z, , s]) => !underCap(x, z, y + 0.8 * s + 0.4, 1.0 * s));   // under the canopy (S23)
     if (!arr.length) return;
     const g = new THREE.PlaneGeometry(1, 1), im = new THREE.InstancedMesh(g, mat, arr.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
     arr.forEach(([x, y, z, ry, s, tilt], i) => { e.set(tilt || 0, ry, (r() - 0.5) * 0.6, 'YXZ'); q.setFromEuler(e); m4.compose(new V3(x, y, z), q, new V3(s, s, s)); im.setMatrixAt(i, m4); im.setColorAt(i, cols(col)); });
@@ -2734,6 +2762,7 @@ function waterCorner(grp) {
   addAnim((dt, t) => { upd(t); M.jet.opacity = 0.58 + 0.08 * Math.sin(t * 6); }, 'wet');
 }
 function buildMonument() {
+  capReset();
   const d = D();
   if (monument) { world.remove(monument); disposeTree(monument); }
   labelObjs.splice(0).forEach(o => o.parent && o.parent.remove(o));
@@ -2819,6 +2848,7 @@ function buildMonument() {
   buildDecor();
   buildLabels(d);
   setSeasonal(); setInfill(); updateSpecs(d, REF.dome); drawPlan(d, REF.dome);
+  { const sg = capSig(); if (sg !== CAPSIG) { CAPSIG = sg; if (siteGroup) buildSite(); if (plazaTrees) buildTrees(); if (peopleGroup) buildPeople(); } }   // the lamps, trees and people stay under the canopy (S23)
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
 
@@ -2916,6 +2946,7 @@ function buildBase() {
 // diagonal, clipped hedges, benches and lamps; a tree line far off. Positions scale with the plaza; benches, lamps and hedges keep their size.
 let siteGroup = null;
 function buildSite() {
+  capReset();
   if (siteGroup) { world.remove(siteGroup); disposeTree(siteGroup); }
   // the lawn sits a paving depth below grade (the plaza top, y 0) and is cut away under the plaza, so a sunken court shows no lawn across it
   const site = new THREE.Group(); site.position.y = -0.14; world.add(site); siteGroup = site;
@@ -2928,10 +2959,11 @@ function buildSite() {
   const PL = [], Hd = [], Dk = [], L = [], heads = [], w = walkW(), hf = E + 2.5, sq = v => v * kq;
   boxW(PL, -w, w, -0.4, 0.12, -1600, -E); boxW(PL, -w, w, -0.4, 0.12, E, 1600); boxW(PL, -1600, -E, -0.4, 0.12, -w, w); boxW(PL, E, 1600, -0.4, 0.12, -w, w);
   boxSeg(PL, E - sq(8), E - sq(8), 1200, 1200, 2 * w, -0.41, 0.115);
-  const hedge = (a, b, f, axis) => { if (b - a < 2) return; if (axis === 'x') boxW(Hd, a, b, 0, 2.6, f - 1.6, f + 1.6); else boxW(Hd, f - 1.6, f + 1.6, 0, 2.6, a, b); };
+  const hedge = (a, b, f, axis) => { if (b - a < 2) return; const n = Math.max(1, Math.ceil((b - a) / 6)), dl = (b - a) / n;   // in pieces, so the canopy's landing can cut it (S23)
+    for (let i = 0; i < n; i++) { const a0 = a + i * dl, a1 = a0 + dl, m = (a0 + a1) / 2; if (axis === 'x' ? [a0, m, a1].some(u => underCap(u, f, 2.6, 1.6)) : [a0, m, a1].some(u => underCap(f, u, 2.6, 1.6))) continue; if (axis === 'x') boxW(Hd, a0, a1, 0, 2.6, f - 1.6, f + 1.6); else boxW(Hd, f - 1.6, f + 1.6, 0, 2.6, a0, a1); } };
   for (const s of [-1, 1]) { const f = s * hf, g = Math.max(sq(15), w + 2), e2 = s > 0 ? hf - sq(24) : hf; hedge(-hf, -g, f, 'x'); hedge(g, e2, f, 'x'); hedge(-hf, -g, f, 'z'); hedge(g, e2, f, 'z'); }
-  for (const [x, z, r] of [[-45, 104, 0], [45, 104, 0], [-45, -104, 0], [45, -104, 0], [104, -45, 1], [104, 45, 1], [-104, -45, 1], [-104, 45, 1]].map(([x, z, r]) => [sq(x), sq(z), r]).filter(([x, z]) => Math.min(Math.abs(x), Math.abs(z)) - 4 > w && Math.max(Math.abs(x), Math.abs(z)) > HALF + 9)) { if (r) boxW(Dk, x - 0.8, x + 0.8, 0.1, 1.55, z - 4, z + 4); else boxW(Dk, x - 4, x + 4, 0.1, 1.55, z - 0.8, z + 0.8); }
-  for (const [x, z] of [[-18, 112], [18, 112], [-18, -112], [18, -112], [112, -18], [112, 18], [-112, -18], [-112, 18], [-104, -104], [104, -104], [-104, 104], [96, 112], [112, 96]].map(([x, z]) => [sq(x), sq(z)]).filter(([x, z]) => Math.min(Math.abs(x), Math.abs(z)) > w + 0.6 && Math.max(Math.abs(x), Math.abs(z)) > HALF + 9)) { boxW(L, x - 0.22, x + 0.22, 0.1, 13.5, z - 0.22, z + 0.22); boxW(heads, x - 0.55, x + 0.55, 13.5, 15.2, z - 0.55, z + 0.55); }
+  for (const [x, z, r] of [[-45, 104, 0], [45, 104, 0], [-45, -104, 0], [45, -104, 0], [104, -45, 1], [104, 45, 1], [-104, -45, 1], [-104, 45, 1]].map(([x, z, r]) => [sq(x), sq(z), r]).filter(([x, z]) => Math.min(Math.abs(x), Math.abs(z)) - 4 > w && Math.max(Math.abs(x), Math.abs(z)) > HALF + 9 && ![[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5], [5, 5], [-5, -5], [5, -5], [-5, 5]].some(([a, b]) => underCap(x + a, z + b, 1.7, 2)))) { if (r) boxW(Dk, x - 0.8, x + 0.8, 0.1, 1.55, z - 4, z + 4); else boxW(Dk, x - 4, x + 4, 0.1, 1.55, z - 0.8, z + 0.8); }
+  for (const [x, z] of [[-18, 112], [18, 112], [-18, -112], [18, -112], [112, -18], [112, 18], [-112, -18], [-112, 18], [-104, -104], [104, -104], [-104, 104], [96, 112], [112, 96]].map(([x, z]) => [sq(x), sq(z)]).filter(([x, z]) => Math.min(Math.abs(x), Math.abs(z)) > w + 0.6 && Math.max(Math.abs(x), Math.abs(z)) > HALF + 9 && !underCap(x, z, 15.2, 0.8))) { boxW(L, x - 0.22, x + 0.22, 0.1, 13.5, z - 0.22, z + 0.22); boxW(heads, x - 0.55, x + 0.55, 13.5, 15.2, z - 0.55, z + 0.55); }
   for (const [list, mat] of [[PL, M.plaza], [Hd, M.hedge], [Dk, M.plaza], [L, M.dark], [heads, M.lampHead]]) addMesh(site, list, mat);
   const r = rng(202), n = 360, far = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), M.far, n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
   for (let i = 0; i < n; i++) {
@@ -2973,7 +3005,9 @@ function treeVariant(seed) {
   return { trunkGeo, leafGeo };
 }
 let farTrees = null;
+const treeUnderCap = (x, z) => [[0, 0], [22, 0], [-22, 0], [0, 22], [0, -22], [16, 16], [16, -16], [-16, 16], [-16, -16]].some(([a, b]) => underCap(x + a, z + b, 46));   // crown top up to about 46′, radius up to about 21′
 function buildTrees() {
+  capReset();
   const vis = plazaTrees ? plazaTrees.visible : true;
   for (const g of [plazaTrees, farTrees]) if (g) { world.remove(g); disposeTree(g); }
   // two rows of trees just beyond the plaza (19½′ and 40½′ out, 21′ apart) and a scatter far off; the trees keep their size at every side
@@ -2983,13 +3017,14 @@ function buildTrees() {
     for (const [x, z] of [[t, -off], [t, off], [-off, t], [off, t]]) {
       if (Math.abs(x) > lim || Math.abs(z) > lim || onPath(x, z)) continue;
       if (Math.abs(Math.abs(x) - off) < 1 && Math.abs(Math.abs(z) - off) < 1 && x !== t) continue;
-      near.push([x + (r() - 0.5) * 1.5, z + (r() - 0.5) * 1.5]);
+      const tx = x + (r() - 0.5) * 1.5, tz = z + (r() - 0.5) * 1.5;
+      if (!treeUnderCap(tx, tz)) near.push([tx, tz]);
     }
   }
   for (let i = 0; i < 90; i++) {
     const a = r() * Math.PI * 2, dd = far0 + Math.pow(r(), 0.8) * 700, x = Math.cos(a) * dd, z = Math.sin(a) * dd;
     if (onPath(x, z) || (Math.abs(x) < far0 && Math.abs(z) < far0)) continue;
-    farT.push([x, z]);
+    if (!treeUnderCap(x, z)) farT.push([x, z]);
   }
   plazaTrees = new THREE.Group(); plazaTrees.visible = vis; farTrees = new THREE.Group(); world.add(plazaTrees, farTrees);
   const vars = [treeVariant(1), treeVariant(2), treeVariant(3)], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
@@ -3016,6 +3051,7 @@ function personGeo(walking) {
   return mergeGeometries(parts);
 }
 function buildPeople() {
+  capReset();
   const vis = peopleGroup ? peopleGroup.visible : true;
   if (peopleGroup) { world.remove(peopleGroup); disposeTree(peopleGroup); }
   peopleGroup = new THREE.Group(); peopleGroup.visible = vis; world.add(peopleGroup);
@@ -3035,7 +3071,7 @@ function buildPeople() {
   if (COURT > 5) add(4.6 * PS0 * KP, WY, 4.4 * PS0 * KP, -2.36, 0);   // at the foot of the spire, where the court has room
   const geos = [personGeo(false), personGeo(true)], m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
   [0, 1].forEach(w => {
-    const mine = spots.filter(s => s.walk === w), im = new THREE.InstancedMesh(geos[w], M.people, mine.length);
+    const mine = spots.filter(s => s.walk === w && !underCap(s.x, s.z, s.y + 6.5 * s.s, 0.7 * s.s)), im = new THREE.InstancedMesh(geos[w], M.people, mine.length);
     mine.forEach((s, i) => { q.setFromAxisAngle(new V3(0, 1, 0), s.face); m4.compose(new V3(s.x, s.y, s.z), q, new V3(s.s, s.s, s.s)); im.setMatrixAt(i, m4); });
     im.castShadow = true; im.receiveShadow = true; peopleGroup.add(im);
   });
@@ -3834,7 +3870,7 @@ async function boot() {
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
-  window.__lab = { M, renderer, scene, camera, controls, goView, sunLight, world, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get TOTAL() { return TOTAL; }, designNotes, getConfig, applyConfig, presetCfg: k => ({ ...PRESETS[k].cfg }), marks: { poolClear, poolRect, openTops, cornerFigure, MARKERS, get SIDE() { return SIDE; }, get APEX() { return APEX; } } };
+  window.__lab = { canopyFit, skirtFit, capAt, capSig, treeUnderCap, monumentGroup: () => monument, M, renderer, scene, camera, controls, goView, sunLight, world, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get TOTAL() { return TOTAL; }, designNotes, getConfig, applyConfig, presetCfg: k => ({ ...PRESETS[k].cfg }), marks: { poolClear, poolRect, openTops, cornerFigure, MARKERS, get SIDE() { return SIDE; }, get APEX() { return APEX; } } };
   updateSun(); refreshEnv();
   const h = location.hash.slice(1); goView(VIEWS[h] || h === 'walk' ? h : 'aerial', true);
   renderer.shadowMap.needsUpdate = true;
