@@ -1,21 +1,20 @@
 # Handoff · square-labyrinth
 
-Updated 6 Dec 2026, end of S20.
+Updated 6 Dec 2026, end of S21.
 
 ## State
-`index.html` is the circular's v1.0 shell with the square: parapets, three diagonals, colonnade tiers (tops, sides and base level are settings), markers, spire, pyramid canopy and spire program, water and fire, wind, plasma, planting, statues, floor inlays, your own image, plaque and banner pictures. Seven views and Walk the path, both sheet tabs, seven named presets plus My presets, Copy/Paste JSON, Export PNG. Since S20 the monument comes in six sizes and nine wall : path ratios.
+`index.html` is the circular's v1.0 shell with the square: parapets, three diagonals, colonnade tiers (tops, sides, base level, side and wall : path are settings), markers, spire, pyramid canopy and spire program, water and fire, wind, plasma, planting, statues, floor inlays, your own image, plaque and banner pictures. Seven views and Walk the path, both sheet tabs, seven named presets plus My presets, Copy/Paste JSON, Export PNG.
 
-## This session (S20)
-- Form gains **Base side** (21 · 34 · 55 · 61.8 · 89 · 144 ft, default 144) and **Wall : path** (the circular's stops, default 1 : 5). Apex and plaza are the next Fibonacci numbers down and up. `side` and `ratio` are in the design JSON; older designs load as 144′ · 1 : 5.
-- `setLayout()` derives every plan list from the 144′ originals (see AGENTS.md, Sizes). Heights scale with the apex; human scale stays fixed; wall-cap pieces scale with the cap and drop out under 1′; beams under 8′ stop at the posts over openings.
-- Plan & specs and design notes give side, apex, ratio, wall and lane widths and flag lanes under 36″. Build plan gained S20 to S22 and the S17 re-run.
-- Checked headless: every side at 1 : 3, 1 : 5 and 1 : 8, and all presets at 21′ and 61.8′, with no console errors and a working walk. 144′ · 1 : 5 matches the old page (walk 929.36 ft in).
+## This session (S21, PR #14)
+- **Spire:** piers one wall thick by default; Spire thickness slider in Φ steps (wall ÷ Φ to × Φ²), capped where under 36″ of floor (or a lane, if narrower) would be left round the spire; match is always allowed. The court is narrower than a lane at every ratio, so a lane-wide cap was impossible (question in the ledger).
+- **Spire: None · open court:** no piers or light well, the inlay whole, the center piece at full size in the middle; spire program, spire banners and solar marker off and greyed.
+- **Canvas to the ground** is a select: off · canopy's pitch · golden pyramid's pitch. Faces run from the eave down to grade, gabled portals 8′ clear over the openings, the faces cut back at the open corner. Notes and specs give pitch, landing, portal and outer-lane clear heights, with an 8′ warning.
+- JSON: `spire`, `spireT`, three-way `skirt`; old designs load stepped at match, old `skirt: true` as the canopy's pitch.
+- Phase-2 audits: NVIDIA and OpenRouter Nemotron readings checked; nothing held up. Kimi and Gemma were overloaded or rate-limited.
 
 ## Known problems
-- Small sides: the 1:12 ramp runs straight out about 39′, past the plaza; the reflecting channel can meet the landings; torches, guards and steps look large (human scale, by design); on the raised plinth the lowest tiers lose their colonnade.
-- At 144′ the Four-sided and Glass pyramid presets now cut their beams over the south and east openings (13′ tier, 8′ rule).
-- Away from 1 : 5 the diagonals are no longer exactly 45°.
-- Carried over: Approach sits above eye level; canopy casts no sun shadow; kinetic piece small under the cross plates; plan view does not draw the plaque.
+- With the oculus off, a spire thicker than the walls pokes through the closed apex. At 21′ and 34′ the eave is under 8′, so the portals can't give 8′. The Entrance view stands inside the portal with canvas to the ground.
+- Carried over: small sides (ramp past the plaza, the channel meets landings, human-scale pieces look large, the plinth drops the low tiers); at 144′ the Four-sided and Glass presets cut their beams over the openings; diagonals off 45° away from 1 : 5; Approach above eye level; no canopy sun shadow; plan view lacks the plaque.
 
 ## Next
-S21 Spire that follows the walls, a no-spire option and canvas to the ground on the slope (Opus · high), then S22, the S17 re-run and S18.
+S22 Styled open-corner mark, corner fountain and Phi mark, stone-faced pillars and beams, new presets (Sonnet · high), then the S17 re-run and S18.
