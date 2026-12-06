@@ -28,7 +28,7 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 
 ## 6 Dec round · Sizes and styled marks
 - [x] S20 Base side and wall : path (sizes 21′ to 144′) (Opus · high)
-- [ ] S21 Spire that follows the walls, a no-spire option and canvas to the ground on the slope (Opus · high)
+- [x] S21 Spire that follows the walls, a no-spire option and canvas to the ground on the slope (Opus · high)
 - [ ] S22 Styled open-corner mark, corner fountain and Phi mark at Fibonacci heights, stone-faced pillars and beams, new presets (Sonnet · high)
 
 ## Phase 5 · Share and publish
