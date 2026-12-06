@@ -31,6 +31,16 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 - [x] S21 Spire that follows the walls, a no-spire option and canvas to the ground on the slope (Opus · high)
 - [x] S22 Styled open-corner mark, corner fountain and Phi mark at Fibonacci heights, stone-faced pillars and beams, new presets (Sonnet · high)
 
+## 7 Dec round · Trim, clarity, speed, walkways, people, marks
+- [x] S23 Trim pillars and beams to the canvas canopy (Sonnet · medium)
+- [ ] S24 Settings in collapsible sections, new view order and a clarity edit (Sonnet · high)
+- [ ] S25 Faster first load and faster settings (Opus · high)
+- [ ] S26 Stairs, upper walkways and Walk up (Opus · high)
+- [ ] S27 Lifelike people and rendering (Sonnet · high)
+- [ ] S28 Obelisk Phi mark, golden spiral fountain and a Marks view (Sonnet · high; milestone: run the outside audits after)
+
+Note: circular-labyrinth gets matching steps (its S23 to S26 copy S24 to S27 here; its S25 is the upper walkways).
+
 ## Phase 5 · Share and publish
 - [x] S17 README, social preview and SEO pass (Haiku · low)
 - [ ] S17 again: README and SEO after the 6 Dec round, before S18 (Haiku · low)
