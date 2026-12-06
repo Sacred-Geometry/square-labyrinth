@@ -184,6 +184,11 @@ a{color:var(--bronze)}
         <option value="glass">Glass on bronze ribs</option>
         <option value="canvas">Tensioned canvas</option>
       </select></label>
+    <label class="field"><span>Canopy covers</span>
+      <select id="roofCover">
+        <option value="all" selected>The whole labyrinth · four faces, as modeled</option>
+        <option value="follow">Follow the colonnades · only the rising sides when they are north and west</option>
+      </select></label>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tOculus" checked>Oculus at the apex (side = base ÷ Φ⁴)</label>
     </div>
@@ -486,7 +491,7 @@ a{color:var(--bronze)}
     <p>The stone is laid to the same measures. Ashlar courses are Φ ft high with blocks 2Φ long, so each course is a 1 : 2Φ block and four blocks make the 8Φ ft texture repeat. Herringbone bricks are Φ × 2Φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging Φ ft across.</p>
     <h2>About the design</h2>
     <p>A labyrinth is not a maze: there is one path and no wrong turns. Visitors step up to the open corner and enter through its east opening, climb a diagonal neck toward the center, then circle the four rings from the inside out before a parallel diagonal tail delivers them to the central spire. They leave the same way and out through the south opening.</p>
-    <p>The north and west sides of every ring rise as post-and-lintel colonnades that step up like the faces of a pyramid, while the south and east sides stay at parapet height so the whole composition opens toward the entrance. Fibonacci-stepped markers announce the open corner and Point B on the main diagonal. Entrance faces turns the whole plan so the open corner faces any of eight directions.</p>
+    <p>The north and west sides of every ring rise as post-and-lintel colonnades that step up like the faces of a pyramid, while the south and east sides stay at parapet height so the whole composition opens toward the entrance. Two Fibonacci-stepped marks announce the open corner, where a cascade runs down the steps into a golden-square pool, and the Phi mark on the main diagonal; neither stands past its Fibonacci height. Entrance faces turns the whole plan so the open corner faces any of eight directions.</p>
     <p>Added for the park setting: a fountain at the open corner, entrance and exit stairs, 1 : 12 ramps, a 233′ square plaza, planting and night lighting.</p>
     <h2>Credits</h2>
     <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth">Bronze Square Labyrinth</a> by Giacomo Aureo, after the <a href="https://bronzesquare.wixsite.com/labyrinth/post/three-wise-men-labyrinths-basic-bronze-silver-and-gold">Three Wise Men labyrinths</a>. Sister project: <a href="https://sacred-geometry.github.io/circular-labyrinth/">Circular Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/square-labyrinth">Sacred-Geometry/square-labyrinth</a>. Rendered with three.js.</p>
@@ -607,7 +612,7 @@ const SILL = 2 * PHI, CORN = 1 / PHI, GOLDEN = 137.50776, PARA = 2 * HS0;   // s
 const WALLS0 = [[-72,72,68.764,72],[-72,-68.764,-72,68.764],[68.764,72,-46.112,68.764],[-68.764,46.112,-72,-68.764],[42.876,46.112,-68.764,-61.483],[50.966,68.764,-46.112,-42.876],[-52.584,52.584,49.348,52.584],[-52.584,-49.348,-52.584,49.348],[49.348,52.584,-23.461,49.348],[-49.348,13.753,-52.584,-49.348],[42.876,52.584,-26.697,-23.461],[-33.169,33.169,29.933,33.169],[-33.169,-29.933,-33.169,29.933],[29.933,33.169,5.663,29.933],[-29.933,14.562,-33.169,-29.933],[-13.753,13.753,10.517,13.753],[-13.753,-10.517,-13.753,10.517],[10.517,13.753,4.045,10.517],[-10.517,14.562,-13.753,-10.517]];
 const DIAGS0 = [[[44.494,-63.101],[12.944,-31.551]],[[44.899,-44.09],[12.944,-12.135]],[[44.09,-25.483],[12.135,6.472]]];
 const TIERS0 = [[70.382,17.8],[50.966,37.218],[31.551,56.636],[12.135,76.055]];
-// Fibonacci markers [x0, x1, y0, y1, step]: the open corner steps 3 · 5 · 8 · 13 mm, Point B (the Phi mark) 5 · 8 · 13 · 21 mm on the main diagonal.
+// Fibonacci markers [x0, x1, y0, y1, step]: the open corner steps 3 · 5 · 8 · 13 mm, Point B (the Phi mark in the UI) 5 · 8 · 13 · 21 mm on the main diagonal.
 // The step is the power of Φ under the apex: the open corner tops at apex ÷ Φ³, the Phi mark at apex ÷ Φ², each step the next power down.
 const MARKERS0 = [[68.764,72,-72,-68.764,3],[65.528,68.764,-72,-68.764,4],[63.91,65.528,-72,-68.764,5],[62.292,63.91,-72,-68.764,6],[68.764,72,-68.764,-65.528,4],[68.764,72,-65.528,-63.91,5],[68.764,72,-63.91,-62.292,6],[42.876,46.112,-46.112,-42.876,2],[46.112,47.73,-46.112,-42.876,3],[47.73,49.348,-46.112,-42.876,4],[49.348,50.966,-46.112,-42.876,5]];
 // Central spire [x0, x1, y0, y1, bottom, top]: three stepped piers (SW, NW, NE) from the floor, then cross plates and the apex block to 89′.
@@ -1768,11 +1773,14 @@ function spokeWalls(Gs, Gh) {
 // Canvas to the ground (S21, D9): below the eave the faces carry on outward and down to grade, on the canopy's own pitch or on the golden pyramid's
 // (side to apex, 51.0°). A gabled portal (a dormer) over the walk out of each opening keeps 8′ clear above the walking surface, and both faces are cut
 // back from the open corner, square to the footprint at the corner marker's inner edge, so the mark and its fountain stand in the gap.
+// Canopy covers (S22): Follow the colonnades puts the glass or canvas only over the faces whose sides rise (north and west, the half-type colonnades); the south and east half is open to the sky.
+// With all four sides rising there is no half, and the canopy covers everything.
+const roofHalf = () => $('#roofCover').value === 'follow' && $('#sides').value !== 'four';
 function canopyFit() {
   let s = APEX / HALF, bind = 'golden pitch';
   const tie = (c, top, what) => { const v = (APEX - top - CORN) / c; if (v < s) { s = v; bind = what; } };
   TIERS.forEach(([c, top], k) => tie(c + POST, top, 'tier ' + (k + 1)));
-  MARKERS.forEach(m => tie(Math.max(Math.abs(m[0]), Math.abs(m[1]), Math.abs(m[2]), Math.abs(m[3])), m[4], 'the open-corner marker'));
+  if (!roofHalf()) MARKERS.forEach(m => tie(Math.max(Math.abs(m[0]), Math.abs(m[1]), Math.abs(m[2]), Math.abs(m[3])), m[4], 'the open-corner marker'));   // under a half canopy the marks stand in the open
   return { s, eave: APEX - s * HALF, pitch: Math.atan(s) / DEG, bind };
 }
 const rib = w => Math.max(0.08, w * KP);   // bronze trims scale with the plan
@@ -1786,7 +1794,7 @@ function skirtFit(f = canopyFit()) {
   pa = Math.max(pa, -HALF + 1);
   const pb = OPEN1, w = pb - pa, e = Math.min(base + PORTAL_CLEAR, f.eave), R = Math.max(e, Math.min(e + w / 2 * t, f.eave));
   const lane = f.eave + f.s * WALL_T - WY, steps = plinth ? LAND_S + LAND_STEPS * STEP_T : outRun();
-  return { m, t, pitch: Math.atan(t) / DEG, D, pa, pb, e, R, dA: (f.eave - e) / t, dB: (f.eave - R) / t, clear: e - base, lane, steps, beyond: D > steps };
+  return { m, half: roofHalf(), t, pitch: Math.atan(t) / DEG, D, pa, pb, e, R, dA: (f.eave - e) / t, dB: (f.eave - R) / t, clear: e - base, lane, steps, beyond: D > steps };
 }
 const faceAcc = () => ({ p: [], u: [] });
 const triF = (a, p, q, r, u, v, w) => { a.p.push(...p, ...q, ...r); a.u.push(...u, ...v, ...w); };
@@ -1798,24 +1806,24 @@ function buildCanopy(d) {
   const grp = new THREE.Group(); monument.add(grp);
   const rot = (x, y, k) => { for (let i = 0; i < k; i++) { const t = x; x = -y; y = t; } return [x, y]; };   // plan point turned k quarter turns
   const q = (k, a, b, h) => { const [x, y] = rot(a, b, k); return new V3(x, h, -y); };
-  const sl = Math.sqrt(1 + f.s * f.s) / 6, F = faceAcc();
-  for (let k = 0; k < 4; k++) {
+  const sl = Math.sqrt(1 + f.s * f.s) / 6, F = faceAcc(), half = roofHalf(), FK = half ? [1, 2] : [0, 1, 2, 3], HK = half ? [1, 2, 3] : [0, 1, 2, 3];   // faces east, north, west, south; hips at their start corners
+  for (const k of FK) {
     const A = q(k, HALF, -HALF, yE).toArray(), B = q(k, HALF, HALF, yE).toArray();
     if (co) quadF(F, A, B, q(k, co, co, yO).toArray(), q(k, co, -co, yO).toArray(), [-HALF / 6, 0], [HALF / 6, 0], [co / 6, (HALF - co) * sl], [-co / 6, (HALF - co) * sl]);
     else triF(F, A, B, q(k, 0, 0, APEX).toArray(), [-HALF / 6, 0], [HALF / 6, 0], [0, HALF * sl]);
   }
   const skin = new THREE.Mesh(faceGeo(F), glass ? M.domeGlass : M.canvas); skin.userData.noAO = true; skin.renderOrder = glass ? 2 : 0; skin.castShadow = false; skin.receiveShadow = false; grp.add(skin);
   // bronze: hips and the eave and oculus rims; glass adds the rafters and the purlin rings
-  const R = [], ring = (c, w) => { for (let k = 0; k < 4; k++) rod(R, q(k, c, -c, hAt(c)), q(k, c, c, hAt(c)), w); };
-  for (let k = 0; k < 4; k++) rod(R, q(k, HALF, -HALF, yE), q(k, co, -co, yO), rib(0.5));
+  const R = [], ring = (c, w) => { for (const k of FK) rod(R, q(k, c, -c, hAt(c)), q(k, c, c, hAt(c)), w); };
+  for (const k of HK) rod(R, q(k, HALF, -HALF, yE), q(k, co, -co, yO), rib(0.5));
   ring(HALF, rib(0.6)); if (co) ring(co, rib(0.6));
   if (glass) {
     for (let j = 1; j <= 3; j++) ring(HALF / PHI ** j, rib(0.3));
-    for (let k = 0; k < 4; k++) for (let i = 1; i <= 12; i++) { const t = -HALF + 2 * HALF * i / 13; rod(R, q(k, HALF, t, yE), q(k, co, t * co / HALF, yO), rib(0.28)); }
+    for (const k of FK) for (let i = 1; i <= 12; i++) { const t = -HALF + 2 * HALF * i / 13; rod(R, q(k, HALF, t, yE), q(k, co, t * co / HALF, yO), rib(0.28)); }
   }
   // canopy posts: on the outer ring line wherever a wall, marker or diagonal carries them, up to just under the ribs
   const P = [], c0 = TIERS[0][0], w = POST * 0.8, top = hAt(c0) - 0.25;
-  for (const [x, y] of GRID.flatMap(p => [[p, c0], [-c0, p], [p, -c0], [c0, p]])) { if (!carried(x, y) || (x > HALF - WALL_T - 0.05 && y < -HALF + WALL_T + 0.05)) continue; boxP(P, x - w, x + w, y - w, y + w, WY - 0.02, top); }
+  for (const [x, y] of GRID.flatMap(p => half ? [[p, c0], [-c0, p]] : [[p, c0], [-c0, p], [p, -c0], [c0, p]])) { if (!carried(x, y) || (x > HALF - WALL_T - 0.05 && y < -HALF + WALL_T + 0.05)) continue; boxP(P, x - w, x + w, y - w, y + w, WY - 0.02, top); }
   addMesh(grp, R, M.metal, false); addMesh(grp, P, M.metal, false);
   // canvas to the ground: faces on the chosen slope from the eave to grade, a portal over each opening's walk, the open corner cut back
   const k0 = skirtFit(f);
@@ -1825,6 +1833,7 @@ function buildCanopy(d) {
     // per side k (east, north, west, south; u runs counterclockwise along it): the cut at the open corner and the portal, in u
     const sides = [{ lo: -OPEN1, portal: [-pb, -pa] }, {}, {}, { hi: OPEN1, portal: [pa, pb] }];
     sides.forEach(({ lo, hi, portal }, k) => {
+      if (!FK.includes(k)) return;   // a half canopy has no east or south face, so no portal and no cut at the open corner
       const lo0 = lo ?? -HALF, hi0 = hi ?? HALF, adjLo = portal && portal[0] <= lo0 + 1e-3, adjHi = portal && portal[1] >= hi0 - 1e-3;
       const poly = [[lo0, 0], [hi0, 0]];
       if (!adjHi) poly.push(hi === undefined ? [HALF + D, D] : [hi, D]);
@@ -1836,6 +1845,7 @@ function buildCanopy(d) {
       }
       // bronze: the hip down to the ground, the cut edge at the open corner, the foot of the face
       if (hi === undefined) rod(Tr, q(k, HALF, HALF, yE), q(k, HALF + D, HALF + D, 0), rib(0.5));
+      if (half && k === 1) rod(Tr, q(k, HALF, -HALF, yE), q(k, HALF + D, -HALF - D, 0), rib(0.5));   // the north face's free end, at the northeast corner
       for (const c of [lo, hi]) if (c !== undefined) rod(Tr, q(k, HALF, c, yE), q(k, HALF + D, c, 0), rib(0.4));
       const ends = [lo ?? -HALF - D, hi ?? HALF + D], segs = portal ? [[ends[0], portal[0]], [portal[1], ends[1]]] : [ends];
       for (const [u0, u1] of segs) if (u1 - u0 > 0.1) rod(Tr, q(k, HALF + D, u0, 0.05), q(k, HALF + D, u1, 0.05), rib(0.4));
@@ -1857,6 +1867,7 @@ function buildCanopy(d) {
 // the canvas faces: their slope, where they meet the ground, the portals and the clear height over the outer lane, with a warning under 8′
 function skirtText(k, f) {
   const lo = k.lane < PORTAL_CLEAR, pl = baseMode() === 'plinth';
+  if (k.half) return 'faces at ' + k.pitch.toFixed(1) + '° (' + (k.m === 'golden' ? 'the golden pyramid’s pitch, side to apex' : 'the canopy’s own pitch') + ') from the eave down to grade on the north and west, meeting the ground ' + ftin(k.D) + ' beyond the footprint; the south and east half is open to the sky, so there are no portals and no cut at the open corner; ' + ftin(k.lane) + ' clear over the outer lane' + (lo ? ' (under 8′)' : '');
   return 'faces at ' + k.pitch.toFixed(1) + '° (' + (k.m === 'golden' ? 'the golden pyramid’s pitch, side to apex' : 'the canopy’s own pitch') + ') from the eave down to grade, meeting the ground ' + ftin(k.D) + ' beyond the footprint' +
     (k.beyond ? (pl ? ', on the plaza beyond the steps' : k.steps ? ', past the ' + (baseMode() === 'low' ? 'ramps' : 'steps') : '') : ', over the ' + (pl ? 'landing steps' : 'steps') + ' (the portals keep them clear)') +
     '; a gabled portal over the entrance and the exit, ' + ftin(k.clear) + ' clear above the walking surface' + (k.clear < PORTAL_CLEAR - 0.01 ? ' (the eave is too low for 8′)' : '') +
@@ -1865,14 +1876,14 @@ function skirtText(k, f) {
 const canopySpec = () => {
   const r = $('#roof').value; if (r === 'open') return 'open sky, as modeled';
   const f = canopyFit(), oc = $('#tOculus').checked, k = r === 'canvas' ? skirtFit(f) : null;
-  return (r === 'glass' ? 'glass on bronze ribs: 4 hips, 12 rafters a face (13 bays), purlin rings at ' + ftr(HALF) + ' ÷ Φ, Φ² and Φ³' : 'tensioned canvas on 4 bronze hips and two rims') + '; a ' + sideText() + ' square pyramid with its virtual apex at ' + ftS(APEX) + ' (' + ftS(SIDE) + ' : ' + ftS(APEX) + ' = Φ), pitched ' + f.pitch.toFixed(1) + '° (the golden pitch is ' + (Math.atan(APEX / HALF) / DEG).toFixed(1) + '°, too steep to clear ' + f.bind + '), eave ' + ftin(f.eave) + ' above grade, 1/Φ ft over the highest colonnade top or marker' + (oc ? '; oculus ' + ftin(OCU_SIDE) + ' square (' + ftS(SIDE) + ' ÷ Φ⁴), ' + (spireOn() ? 'the spire passing through' : 'open to the sky over the open court') : '; closed at the apex') +
+  return (r === 'glass' ? 'glass on bronze ribs: ' + (roofHalf() ? 3 : 4) + ' hips, 12 rafters a face (13 bays), purlin rings at ' + ftr(HALF) + ' ÷ Φ, Φ² and Φ³' : 'tensioned canvas on ' + (roofHalf() ? 3 : 4) + ' bronze hips and two rims') + '; ' + (roofHalf() ? 'the north and west faces only of a ' : 'a ') + sideText() + ' square pyramid' + (roofHalf() ? ' (the south and east half stays open to the sky)' : '') + ' with its virtual apex at ' + ftS(APEX) + ' (' + ftS(SIDE) + ' : ' + ftS(APEX) + ' = Φ), pitched ' + f.pitch.toFixed(1) + '° (the golden pitch is ' + (Math.atan(APEX / HALF) / DEG).toFixed(1) + '°, too steep to clear ' + f.bind + '), eave ' + ftin(f.eave) + ' above grade, 1/Φ ft over the highest colonnade top' + (roofHalf() ? '' : ' or marker') + (oc ? '; oculus ' + ftin(OCU_SIDE) + ' square (' + ftS(SIDE) + ' ÷ Φ⁴), ' + (spireOn() ? 'the spire passing through' : 'open to the sky over the open court') : '; closed at the apex') +
     (k ? '; canvas to the ground: ' + skirtText(k, f) : '');
 };
 function syncCanopyUi() {
   const r = $('#roof').value, f = canopyFit(), k = r === 'canvas' ? skirtFit(f) : null;
-  $('#tOculus').disabled = r === 'open'; $('#skirt').disabled = r !== 'canvas';
+  $('#tOculus').disabled = r === 'open'; $('#skirt').disabled = r !== 'canvas'; $('#roofCover').disabled = r === 'open';
   $('#roofNote').textContent = r === 'open' ? 'Open sky, as modeled. The canopy is a pyramid over the whole square: ' + ftS(SIDE) + ' across, ' + ftS(APEX) + ' to its virtual apex.' :
-    'A ' + f.pitch.toFixed(1) + '° pyramid, eave ' + ftin(f.eave) + ', apex ' + ftS(APEX) + '. It is shallower than the golden ' + (Math.atan(APEX / HALF) / DEG).toFixed(1) + '° because that plane would cut through the colonnades; it stays 1/Φ ft clear of them. Plan view hides it.' +
+    'A ' + f.pitch.toFixed(1) + '° pyramid, eave ' + ftin(f.eave) + ', apex ' + ftS(APEX) + '. It is shallower than the golden ' + (Math.atan(APEX / HALF) / DEG).toFixed(1) + '° because that plane would cut through the colonnades; it stays 1/Φ ft clear of them. Plan view hides it.' + (roofHalf() ? ' Follow the colonnades: only the north and west faces are covered, over the sides that rise; the south and east half is open to the sky, and the open-corner mark no longer limits the pitch.' : $('#roofCover').value === 'follow' ? ' Follow the colonnades: all four sides rise here, so the canopy covers all four faces.' : '') +
     (r !== 'canvas' ? '' : k ? ' Canvas to the ground: ' + skirtText(k, f) + '.' : ' Canvas can carry on to the ground, on the canopy’s pitch or the golden pyramid’s, with a gabled portal over each opening and a gap at the open corner.');
   $('#centerNote').textContent = spireOn() ? 'Each piece is scaled to the free cell under the spire’s cross plates, one pier (' + ftin(CELL_W) + ') square and ' + ftin(SPIRE[17][4]) + ' clear. The large plasma globe becomes Ø ' + ftin(2 * PLASMA_R * centerScale('plasma')) + ' there.' :
     'With no spire each piece stands at full size in the middle of the open court' + (centerScale('fountain') < 1 ? ', scaled down where the court is too small for it' : '') + '.';
@@ -2346,7 +2357,8 @@ function updateRainHud(d, roof, co) {
   if (!roof) li.push(`<b>Open to the sky:</b> the plan (${f(A)} sq ft) receives <b>${f(gpm(A))} gal/min</b>. It falls to the slot drains along every wall foot and the 34 golden-angle drains in the center chamber, runs the walking route to the exit and out through the south opening to ${out}.`);
   else {
     li.push(co ? `<b>Oculus</b> ${ftin(2 * co)} square: ${f(ocuA)} sq ft takes <b>${f(gpm(ocuA))} gal/min</b> onto the catch in the center chamber and the 34 golden-angle drains (${f(gpm(ocuA) / 34)} gal/min each), then along the route and out through the south opening to ${out}.` : '<b>No oculus:</b> no rain reaches the floor under the canopy.');
-    li.push(`<b>Canopy</b> sheds ${f(gpm(A - ocuA))} gal/min down its four faces and off the eaves, ${wetOn('reflect') ? 'across the plaza into the reflecting channel' : 'onto the plaza'}.`);
+    if (roofHalf()) li.push(`<b>Open half:</b> the south and east wedges (${f(A / 2)} sq ft) are open to the sky and take <b>${f(gpm(A / 2))} gal/min</b> straight to the floor, the drains and the route.`);
+    li.push(`<b>Canopy</b> sheds ${f(gpm(roofHalf() ? A / 2 - ocuA / 2 : A - ocuA))} gal/min down its ${roofHalf() ? 'two' : 'four'} faces and off the eaves, ${wetOn('reflect') ? 'across the plaza into the reflecting channel' : 'onto the plaza'}.`);
   }
   if (wetOn('rills') || wetOn('spouts')) li.push((wetOn('rills') ? 'The rills end in grates' : '') + (wetOn('rills') && wetOn('spouts') ? ' and the spouts' : wetOn('spouts') ? 'The spouts' : '') + ' pour into the slot drains, so they join the same network.');
   $('#rainTxt').innerHTML = li.map(t => '<li>' + t + '</li>').join('');
@@ -2357,7 +2369,8 @@ function buildRain(d) {
   const roof = d.roof !== 'open' ? canopyFit() : null, co = roof && d.oculus ? OCU_SIDE / 2 : 0;
   updateRainHud(d, roof, co);
   const rate = +$('#rainRate').value, mult = RAIN_MULT[rate] || 1, r = rng(5), top = APEX + 12 * Math.max(KH, 0.3), R = HALF + 8 * KP;
-  const landAt = (x, z) => { const c = Math.max(Math.abs(x), Math.abs(z)); return c > HALF ? 0 : !roof ? WY : co && c <= co ? WY : APEX - roof.s * c; };
+  const half = roof && roofHalf(), covered = (x, z) => !half || -z >= Math.abs(x) || -x >= Math.abs(z);   // a half canopy covers the north and west wedges
+  const landAt = (x, z) => { const c = Math.max(Math.abs(x), Math.abs(z)); return c > HALF ? 0 : !roof || !covered(x, z) ? WY : co && c <= co ? WY : APEX - roof.s * c; };
   const Dr = [];
   for (let i = 0, n = Math.round(3000 * mult); i < n; i++) { const x = (r() * 2 - 1) * R, z = (r() * 2 - 1) * R; Dr.push([x, z, landAt(x, z), top, 28 + r() * 12]); }
   if (co) for (let i = 0, n = Math.round(240 * mult); i < n; i++) Dr.push([(r() * 2 - 1) * co * 0.96, (r() * 2 - 1) * co * 0.96, WY, APEX + 9 * Math.max(KH, 0.3), 28 + r() * 12]);
@@ -3348,7 +3361,7 @@ function updateSpecs() {
 }
 
 // ---------- UI ----------
-const KEYS = ['side', 'ratio', 'tierSet', 'sides', 'base', 'time', 'season', 'stone', 'metal', 'facing', 'pattern', 'infill', 'roof', 'skirt', 'spire', 'spireT', 'fountain', 'phiMark', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg', 'tCornerStatue'];
+const KEYS = ['side', 'ratio', 'tierSet', 'sides', 'base', 'time', 'season', 'stone', 'metal', 'facing', 'pattern', 'infill', 'roof', 'roofCover', 'skirt', 'spire', 'spireT', 'fountain', 'phiMark', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg', 'tCornerStatue'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { const o = { heights: TIERS.map(t => t[1]) }; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); localStorage.setItem('phiSquare1', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -3490,9 +3503,9 @@ function designNotes() {
 // A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-square-labyrinth', MYKEY = 'phiSquare1.presets', MY_MAX = 30;
-const CFG_SEL = ['tierSet', 'sides', 'base', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'skirt', 'spire', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'facing', 'pattern', 'fountain', 'phiMark', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'rainRate'];
+const CFG_SEL = ['tierSet', 'sides', 'base', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'roofCover', 'skirt', 'spire', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'facing', 'pattern', 'fountain', 'phiMark', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'rainRate'];
 const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', spSculpt: 'tSpSculpt', spBeacon: 'tSpBeacon', spWater: 'tSpWater', spSolar: 'tSpSolar', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg', cornerStatue: 'tCornerStatue' };
-const CFG_DEFAULT = { side: 144, ratio: RATIO0, tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', oculus: true, skirt: 'off', spire: 'stepped', spireT: 1, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', facing: 'metal', pattern: 'ashlar', fountain: 'cascade', phiMark: 'refined', cornerStatue: false, bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', rainRate: '1', glow: 50, plaqueText: '', time: 14, season: '80' };
+const CFG_DEFAULT = { side: 144, ratio: RATIO0, tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', roofCover: 'all', oculus: true, skirt: 'off', spire: 'stepped', spireT: 1, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', facing: 'metal', pattern: 'ashlar', fountain: 'cascade', phiMark: 'refined', cornerStatue: false, bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', rainRate: '1', glow: 50, plaqueText: '', time: 14, season: '80' };
 // Named designs that show the range of the square. Each is a full design: whatever it leaves out comes from CFG_DEFAULT.
 const PRESETS = {
   default: { label: 'Default', note: 'Gold leaf and white marble, open colonnades, the open corner to the southeast with its stylized cascade and a refined Phi mark, at 38° N on an equinox afternoon.',
@@ -3562,6 +3575,7 @@ function applyConfig(c) {
   // a design without a side or a ratio is the 144′ model at 1 : 5; without a spire, the stepped spire matching the walls (as before S21)
   if (c.spire === undefined) $('#spire').value = 'stepped';
   // a design from before S22 has the marks as modeled, metal pillars and no figure on the open-corner mark unless it had bay statues
+  if (c.roofCover === undefined) $('#roofCover').value = 'all';
   if (c.fountain === undefined) $('#fountain').value = 'modeled';
   if (c.phiMark === undefined) $('#phiMark').value = 'modeled';
   if (c.facing === undefined) $('#facing').value = 'metal';
@@ -3699,7 +3713,7 @@ function bindUI() {
   $('#side').addEventListener('change', relayout);
   $('#base').addEventListener('change', () => { if (walk) stopWalk(true); setForm(); if (current !== 'plan') goView(current === 'walk' ? 'aerial' : current); updateSun(); save(); });
   const rebuild = () => { buildMonument(); markView(current); updateSun(); save(); };
-  for (const id of ['roof', 'centerPiece', 'niche', 'tOculus', 'skirt', 'facing', 'fountain', 'phiMark', 'tCornerStatue']) $('#' + id).addEventListener('change', () => { if (id === 'facing') applyFacing(); rebuild(); });
+  for (const id of ['roof', 'roofCover', 'centerPiece', 'niche', 'tOculus', 'skirt', 'facing', 'fountain', 'phiMark', 'tCornerStatue']) $('#' + id).addEventListener('change', () => { if (id === 'facing') applyFacing(); rebuild(); });
   // Spire (S21): None turns the spire program off; the thickness slider moves the piers, the plates, the well and the free cell
   $('#spire').addEventListener('change', () => { if (!spireOn()) SP_PARTS.forEach(id => { $('#' + id).checked = false; }); rebuild(); });
   $('#spireT').addEventListener('input', () => { SPT = +$('#spireT').value; layoutSpire(); syncSpireUi(); });
