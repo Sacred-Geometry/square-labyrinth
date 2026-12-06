@@ -186,10 +186,22 @@ a{color:var(--bronze)}
       </select></label>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tOculus" checked>Oculus at the apex (side = base ÷ Φ⁴)</label>
-      <label class="tog"><input type="checkbox" id="tSkirt">Canvas comes down to the ground</label>
     </div>
+    <label class="field"><span>Canvas to the ground</span>
+      <select id="skirt">
+        <option value="off" selected>Off · the canopy ends at its eave</option>
+        <option value="pitch">On the canopy’s pitch · lands farther out</option>
+        <option value="golden">Golden pyramid’s pitch (side to apex) · steeper, lands nearer</option>
+      </select></label>
     <p class="note" id="roofNote"></p>
     <h2>Spire program</h2>
+    <label class="field"><span>Spire</span>
+      <select id="spire">
+        <option value="stepped" selected>Stepped spire · three piers and cross plates</option>
+        <option value="none">None · open court</option>
+      </select></label>
+    <div class="field"><label for="spireT">Spire thickness</label>
+      <div class="rng"><input id="spireT" type="range" min="0" max="3" step="1" value="1" aria-describedby="spireNote"><output id="spireTV" for="spireT"></output></div></div>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tSpSculpt">Sculptural: gilded piers and a golden helix</label>
       <label class="tog"><input type="checkbox" id="tSpBeacon">Lit beacon at night</label>
@@ -197,7 +209,7 @@ a{color:var(--bronze)}
       <label class="tog"><input type="checkbox" id="tSpSolar">Solar marker: noon and solstice shadows</label>
     </div>
     <p class="note" id="spireNote"></p>
-    <label class="field"><span>Center piece under the spire</span>
+    <label class="field"><span>Center piece</span>
       <select id="centerPiece">
         <option value="none" selected>Open floor</option>
         <option value="sphere">Golden sphere and armillary</option>
@@ -587,7 +599,13 @@ const TOPS0 = TIERS0.map(t => t[1]);
 // The live plan. Filled in place by setLayout(), so the arrays keep their identity.
 const WALLS = [], DIAGS = [], TIERS = [], GRID = [], MARKERS = [], SPIRE = [], LIGHTS = [], WELL = [], BASIN = [], ROUTE_IN = [], ROUTE_OUT = [], TIER_SETS = {};
 let FIB_T = [13, 21, 34, 55], OPEN0, OPEN1, OPEN_C, OCU_SIDE, CELL = [0, 0], CELL_R, CELL_H, CELL_W, INLAY_R, BAY_OFF, GLOBE_R;
-const GUARD = 3.5, CURB = 1 / PHI, DOOR_CLEAR = 10;   // 42″ guards; the sunken court's curb; the 10′ clear under the canopy's valance
+// The spire (S21): each pier is SP_W square, one wall thick as modeled (2 mm, 3′-2⅞″ on 144′ at 1 : 5); the Spire thickness slider steps it by Φ
+// from wall ÷ Φ to wall × Φ². SPT is the stop, KSP the plan scale of SPIRE0 (pier ÷ the model's 2 mm), SP_HALF the half-width of piers and plates.
+// The court is narrower than a lane at every ratio, so the top stop is the thickest that leaves SP_FLOOR (36″, or the lane where it is narrower)
+// of floor round the spire; matching the walls is always allowed, so older designs keep their spire.
+const SP_K = [-1, 0, 1, 2], SP_NAME = ['wall ÷ Φ', 'match the walls', 'wall × Φ', 'wall × Φ²'], SP_FLOOR = 3, SP_PARTS = ['tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar'];
+let SPT = 1, SP_W = 2 * PS0, KSP = 1, SP_HALF = 2.5 * PS0;
+const GUARD = 3.5, CURB = 1 / PHI, PORTAL_CLEAR = 8;   // 42″ guards; the sunken court's curb; the 8′ clear under the canvas portals
 // Plan map (S20). In model mm from the center, each half-axis is a court (0 to 6.5), four walls of 2 mm and three lanes of 10 mm.
 // The court keeps its share of the side; the four walls and three lanes share the rest, so wall = (half − court) ÷ (4 + 3 × ratio).
 // The short walls inside a lane (the stubs that close the rings and carry Point B) are walls too: they take the wall's thickness
@@ -632,8 +650,7 @@ function setLayout(six, rix) {
   fill(TIERS, TIERS0.map(([c, t]) => [mx(c), t * KH]));
   fill(GRID, TIERS.map(t => -t[0]).concat(TIERS.map(t => t[0]).reverse()));
   fill(MARKERS, MARKERS0.map(m => mbox(m).concat(fibDown(m[4]))));
-  fill(SPIRE, SPIRE0.map(([x0, x1, y0, y1, b, t]) => [x0 * KP, x1 * KP, y0 * KP, y1 * KP, b * KH, t * KH]));
-  fill(LIGHTS, LIGHTS0.map(mpt)); fill(WELL, WELL0.map(b => b.map(v => v * KP))); fill(BASIN, mbox(BASIN0));
+  fill(LIGHTS, LIGHTS0.map(mpt)); fill(BASIN, mbox(BASIN0));
   // the route: inside the plan it is mapped; outside, the few feet to the landing stay as they are (human scale)
   const rpt = ([x, y]) => [Math.abs(x) > 72 ? Math.sign(x) * (HALF + Math.abs(x) - 72) : mx(x), Math.abs(y) > 72 ? Math.sign(y) * (HALF + Math.abs(y) - 72) : my(y)];
   fill(ROUTE_IN, ROUTE_IN0.map(rpt)); fill(ROUTE_OUT, ROUTE_OUT0.map(rpt));
@@ -643,10 +660,21 @@ function setLayout(six, rix) {
   const rise = TOPS0.map(t => t * KH);
   Object.assign(TIER_SETS, { rise, fibRise: FIB_T.slice(), inv: rise.slice().reverse(), fibInv: FIB_T.slice().reverse(), level: [2, 2, 2, 2].map(fibDown) });
   OCU_SIDE = SIDE / PHI ** 4;
-  CELL = [0.809 * KP, -0.809 * KP]; CELL_R = 1.5 * KP; CELL_H = 6.2 * KH; CELL_W = 2 * PS0 * KP;   // the free cell under the spire's cross plates (plan centre, radius, clear height, side)
   INLAY_R = FIBSIDE ? fibNear(2 * COURT) / 2 : COURT - 0.02;   // the center floor disc: 21′ on the 144′ side
   BAY_OFF = BAY / 5; GLOBE_R = WALL_T / (2 * PHI);
+  layoutSpire();
 }
+const spT = i => WALL_T * PHI ** SP_K[i];   // pier side at stop i
+const spNeed = () => Math.min(LANE, SP_FLOOR);   // floor to leave round the spire
+const spMax = () => { let m = 1; for (let i = 2; i < SP_K.length; i++) if (COURT - 1.25 * spT(i) >= spNeed() - 1e-6) m = i; return m; };
+// piers, plates, the light well and the free cell under the plates follow the pier side; heights follow the apex
+function layoutSpire() {
+  SPT = Math.max(0, Math.min(spMax(), Math.round(+SPT) || 0)); SP_W = spT(SPT); KSP = SP_W / (2 * PS0); SP_HALF = 2.5 * SP_W / 2;
+  fill(SPIRE, SPIRE0.map(([x0, x1, y0, y1, b, t]) => [x0 * KSP, x1 * KSP, y0 * KSP, y1 * KSP, b * KH, t * KH]));
+  fill(WELL, WELL0.map(b => b.map(v => v * KSP)));
+  CELL = [0.809 * KSP, -0.809 * KSP]; CELL_R = 1.5 * KSP; CELL_H = 6.2 * KH; CELL_W = SP_W;   // the free cell under the cross plates (plan centre, radius, clear height, side)
+}
+const spireOn = () => $('#spire').value !== 'none';
 const fibNear = v => FIBS.reduce((b, f) => Math.abs(f - v) < Math.abs(b - v) ? f : b, FIBS[0]);
 const canon = () => SIX === SIX0 && RIX === RATIO0;   // the 144′ model at 1 : 5
 const setTops = h => h.forEach((v, k) => { TIERS[k][1] = v; });
@@ -1369,7 +1397,7 @@ function buildBanners(grp) {
     const p = bayAt(b, 0, yTop, POST + 0.3);
     hangBanner(G, R, p.x, p.z, b.nx, -b.ny, yTop, PHI2, L, n++ * 2.39996); out.beams++;
   }
-  for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+  if (spireOn()) for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
     const e = -SPIRE[13][0] + 0.12 * KP;   // the plates reach 2.427 from the axis; the banner hangs just outside their end faces
     hangBanner(G, R, dx * e, -dy * e, dx, -dy, SPIRE[13][5] - 0.3 * KH, PHI * KP, PHI3 * KH, n++ * 2.39996); out.spire++;
   }
@@ -1434,7 +1462,7 @@ function buildChimes(grp, clear = 0) {
 }
 function windSpec(d) {
   const name = id => $('#' + id).selectedOptions[0].textContent.toLowerCase(), li = [], B = REF.nBanners;
-  if ($('#tBanners').checked && B) li.push(B.beams + ' ' + $('#bannerColor').value + ' banners on the beams, Φ² × Φ⁴ ft, and ' + B.spire + ' on the spire, Φ × Φ³ ft');
+  if ($('#tBanners').checked && B) li.push(B.beams + ' ' + $('#bannerColor').value + ' banners on the beams, Φ² × Φ⁴ ft' + (B.spire ? ', and ' + B.spire + ' on the spire, Φ × Φ³ ft' : ''));
   if ($('#tChimes').checked && $('#infill').value === 'open') li.push((REF.nChimes || 0) + ' chimes, five bars each in Φ^(−½) steps');
   if (d.center === 'kinetic') li.push('kinetic sculpture, rotors of 8 · 5 · 3 arms');
   return (li.length ? li.join('; ') + '; ' : '') + 'wind from the ' + name('windDir') + ', ' + name('windStr');
@@ -1612,7 +1640,7 @@ function statueSpec() {
 const world = new THREE.Group(); scene.add(world);
 const labelObjs = [], anims = [];
 let monument = null, REF = {}, plazaTrees, peopleGroup, starField, sky, envSky, envScene, sunLight, hemi, H = TIERS.map(t => t[1] - WY);   // tier tops above the floor, outer ring to inner
-const D = () => ({ roof: $('#roof').value, skirt: $('#tSkirt').checked, oculus: $('#tOculus').checked, center: $('#centerPiece').value, torches: $('#tTorches').checked, drains: $('#tDrains').checked, infill: $('#infill').value, inlay: $('#inlay').value, niche: $('#niche').value });
+const D = () => ({ roof: $('#roof').value, skirt: $('#skirt').value, spire: $('#spire').value, oculus: $('#tOculus').checked, center: $('#centerPiece').value, torches: $('#tTorches').checked, drains: $('#tDrains').checked, infill: $('#infill').value, inlay: $('#inlay').value, niche: $('#niche').value });
 
 // one ring: arcades, piers, sill and cornice; returns pier angles for the sconces
 const ys0 = hw => WY + DOOR - hw;
@@ -1695,7 +1723,10 @@ function spokeWalls(Gs, Gh) {
 // Its faces cannot reach the ground at the golden pitch (51.0°): the stepped colonnades and the open-corner marker stand higher than that plane.
 // So the face is the shallowest plane through the apex that clears every tier top and marker by 1/Φ ft; it springs from an eave line on the footprint.
 // The oculus is a square opening, side = base ÷ Φ⁴ (21′ on the 144′ side), and the spire passes through it. Glass has 4 hips, 12 rafters a face (13 bays) and
-// purlin rings at half the side ÷ Φ, Φ², Φ³ (the oculus rim is half the side ÷ Φ⁴); canvas has the hips and the two rims. Canvas can drop to the ground, leaving the openings.
+// purlin rings at half the side ÷ Φ, Φ², Φ³ (the oculus rim is half the side ÷ Φ⁴); canvas has the hips and the two rims.
+// Canvas to the ground (S21, D9): below the eave the faces carry on outward and down to grade, on the canopy's own pitch or on the golden pyramid's
+// (side to apex, 51.0°). A gabled portal (a dormer) over the walk out of each opening keeps 8′ clear above the walking surface, and both faces are cut
+// back from the open corner, square to the footprint at the corner marker's inner edge, so the mark and its fountain stand in the gap.
 function canopyFit() {
   let s = APEX / HALF, bind = 'golden pitch';
   const tie = (c, top, what) => { const v = (APEX - top - CORN) / c; if (v < s) { s = v; bind = what; } };
@@ -1704,6 +1735,18 @@ function canopyFit() {
   return { s, eave: APEX - s * HALF, pitch: Math.atan(s) / DEG, bind };
 }
 const rib = w => Math.max(0.08, w * KP);   // bronze trims scale with the plan
+// Canvas to the ground: slope t (rise per foot out), how far out it lands (D, past the footprint), the portal's span along each opening's side
+// (the walk out of the opening; on the raised plinth the landing and as much of the ramp as needs it), its eave e and ridge, and the clear heights.
+function skirtFit(f = canopyFit()) {
+  const m = $('#skirt').value; if (m !== 'pitch' && m !== 'golden') return null;
+  const t = m === 'golden' ? APEX / HALF : f.s, D = Math.max(0.5, f.eave / t), base = Math.max(WY, 0), plinth = baseMode() === 'plinth';
+  let pa = OPEN0;
+  if (plinth) { pa = landU0(); const RL = WY * 12, low = f.eave - t * LAND_S - WY; if (pa - RL >= -HALF + 1 && low < PORTAL_CLEAR) pa -= Math.min(RL, (PORTAL_CLEAR - low) * RL / WY); }   // the ramp along the plinth's face
+  pa = Math.max(pa, -HALF + 1);
+  const pb = OPEN1, w = pb - pa, e = Math.min(base + PORTAL_CLEAR, f.eave), R = Math.max(e, Math.min(e + w / 2 * t, f.eave));
+  const lane = f.eave + f.s * WALL_T - WY, steps = plinth ? LAND_S + LAND_STEPS * STEP_T : outRun();
+  return { m, t, pitch: Math.atan(t) / DEG, D, pa, pb, e, R, dA: (f.eave - e) / t, dB: (f.eave - R) / t, clear: e - base, lane, steps, beyond: D > steps };
+}
 const faceAcc = () => ({ p: [], u: [] });
 const triF = (a, p, q, r, u, v, w) => { a.p.push(...p, ...q, ...r); a.u.push(...u, ...v, ...w); };
 const quadF = (a, p, q, r, t, u, v, w, x) => { triF(a, p, q, r, u, v, w); triF(a, p, r, t, u, w, x); };
@@ -1733,29 +1776,77 @@ function buildCanopy(d) {
   const P = [], c0 = TIERS[0][0], w = POST * 0.8, top = hAt(c0) - 0.25;
   for (const [x, y] of GRID.flatMap(p => [[p, c0], [-c0, p], [p, -c0], [c0, p]])) { if (!carried(x, y) || (x > HALF - WALL_T - 0.05 && y < -HALF + WALL_T + 0.05)) continue; boxP(P, x - w, x + w, y - w, y + w, WY - 0.02, top); }
   addMesh(grp, R, M.metal, false); addMesh(grp, P, M.metal, false);
-  // canvas to the ground: round the sides but across the two openings (a valance keeps them 10′ clear) and the open corner
-  if (!glass && d.skirt) {
-    const yb = baseMode() === 'plinth' ? PY : 0, c = HALF + 0.12, hv = Math.max(WY, 0) + DOOR_CLEAR, Sk = faceAcc();
-    const run = (pt, t0, t1, top2, bot) => { const a = pt(t0), b = pt(t1); quadF(Sk, [a[0], top2, -a[1]], [b[0], top2, -b[1]], [b[0], bot, -b[1]], [a[0], bot, -a[1]], [t0 / 6, top2 / 6], [t1 / 6, top2 / 6], [t1 / 6, bot / 6], [t0 / 6, bot / 6]); };
-    const sides = [[t => [t, c], [[-HALF, HALF]], null], [t => [-c, t], [[-HALF, HALF]], null], [t => [c, t], [[-OPEN0, HALF]], [-OPEN1, -OPEN0]], [t => [t, -c], [[-HALF, OPEN0]], [OPEN0, OPEN1]]];
-    for (const [pt, spans, gap] of sides) { for (const [t0, t1] of spans) run(pt, t0, t1, yE, yb); if (gap && yE - 0.5 > hv) run(pt, gap[0], gap[1], yE, hv); }
+  // canvas to the ground: faces on the chosen slope from the eave to grade, a portal over each opening's walk, the open corner cut back
+  const k0 = skirtFit(f);
+  if (!glass && k0) {
+    const { t, D, pa, pb, e, R: hR, dA, dB } = k0, Sk = faceAcc(), Tr = [], sl = Math.sqrt(1 + t * t) / 6;
+    const P = (k, u, dd, h) => q(k, HALF + dd, u, h).toArray(), z = dd => yE - t * dd;
+    // per side k (east, north, west, south; u runs counterclockwise along it): the cut at the open corner and the portal, in u
+    const sides = [{ lo: -OPEN1, portal: [-pb, -pa] }, {}, {}, { hi: OPEN1, portal: [pa, pb] }];
+    sides.forEach(({ lo, hi, portal }, k) => {
+      const lo0 = lo ?? -HALF, hi0 = hi ?? HALF, adjLo = portal && portal[0] <= lo0 + 1e-3, adjHi = portal && portal[1] >= hi0 - 1e-3;
+      const poly = [[lo0, 0], [hi0, 0]];
+      if (!adjHi) poly.push(hi === undefined ? [HALF + D, D] : [hi, D]);
+      if (portal) { const [p0, p1] = portal; if (!adjHi) poly.push([p1, D]); poly.push([p1, dA], [(p0 + p1) / 2, dB], [p0, dA]); if (!adjLo) poly.push([p0, D]); }
+      if (!adjLo) poly.push(lo === undefined ? [-HALF - D, D] : [lo, D]);
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(poly.map(([u, dd]) => new V2(u, dd)), [])) {
+        const v = [a, b, c].map(i => poly[i]);
+        triF(Sk, ...v.map(([u, dd]) => P(k, u, dd, z(dd))), ...v.map(([u, dd]) => [u / 6, dd * sl]));
+      }
+      // bronze: the hip down to the ground, the cut edge at the open corner, the foot of the face
+      if (hi === undefined) rod(Tr, q(k, HALF, HALF, yE), q(k, HALF + D, HALF + D, 0), rib(0.5));
+      for (const c of [lo, hi]) if (c !== undefined) rod(Tr, q(k, HALF, c, yE), q(k, HALF + D, c, 0), rib(0.4));
+      const ends = [lo ?? -HALF - D, hi ?? HALF + D], segs = portal ? [[ends[0], portal[0]], [portal[1], ends[1]]] : [ends];
+      for (const [u0, u1] of segs) if (u1 - u0 > 0.1) rod(Tr, q(k, HALF + D, u0, 0.05), q(k, HALF + D, u1, 0.05), rib(0.4));
+      if (!portal) return;
+      // the portal: a gable roof from where the face drops to its eave height out to the foot, cheeks down to the face, and the gable end over the opening
+      const [p0, p1] = portal, pc = (p0 + p1) / 2, Q = (u, dd, h) => P(k, u, dd, h), U = (u, dd) => [u / 6, dd / 6];
+      quadF(Sk, Q(p0, dA, e), Q(pc, dB, hR), Q(pc, D, hR), Q(p0, D, e), U(p0, dA), U(pc, dB), U(pc, D), U(p0, D));
+      quadF(Sk, Q(pc, dB, hR), Q(p1, dA, e), Q(p1, D, e), Q(pc, D, hR), U(pc, dB), U(p1, dA), U(p1, D), U(pc, D));
+      if (D - dA > 0.05) { triF(Sk, Q(p0, dA, e), Q(p0, D, e), Q(p0, D, 0), U(0, dA), U(0, D), [D / 6, e / 6]); triF(Sk, Q(p1, dA, e), Q(p1, D, 0), Q(p1, D, e), U(0, dA), [D / 6, e / 6], U(0, D)); }
+      if (hR - e > 0.05) triF(Sk, Q(p0, D, e), Q(p1, D, e), Q(pc, D, hR), [p0 / 6, 0], [p1 / 6, 0], [pc / 6, (hR - e) / 6]);
+      rod(Tr, q(k, HALF + dB, pc, hR), q(k, HALF + D, pc, hR), rib(0.4));
+      for (const pu of [p0, p1]) { rod(Tr, q(k, HALF + dA, pu, e), q(k, HALF + D, pu, e), rib(0.35)); rod(Tr, q(k, HALF + D, pu, e), q(k, HALF + D, pc, hR), rib(0.35)); }
+    });
     const sk = new THREE.Mesh(faceGeo(Sk), M.canvas); sk.userData.noAO = true; sk.castShadow = false; grp.add(sk);
+    addMesh(grp, Tr, M.metal, false);
   }
   return grp;
 }
+// the canvas faces: their slope, where they meet the ground, the portals and the clear height over the outer lane, with a warning under 8′
+function skirtText(k, f) {
+  const lo = k.lane < PORTAL_CLEAR, pl = baseMode() === 'plinth';
+  return 'faces at ' + k.pitch.toFixed(1) + '° (' + (k.m === 'golden' ? 'the golden pyramid’s pitch, side to apex' : 'the canopy’s own pitch') + ') from the eave down to grade, meeting the ground ' + ftin(k.D) + ' beyond the footprint' +
+    (k.beyond ? (pl ? ', on the plaza beyond the steps' : k.steps ? ', past the ' + (baseMode() === 'low' ? 'ramps' : 'steps') : '') : ', over the ' + (pl ? 'landing steps' : 'steps') + ' (the portals keep them clear)') +
+    '; a gabled portal over the entrance and the exit, ' + ftin(k.clear) + ' clear above the walking surface' + (k.clear < PORTAL_CLEAR - 0.01 ? ' (the eave is too low for 8′)' : '') +
+    ', and the faces cut back round the open corner, so the mark and its fountain stand in the gap; ' + ftin(k.lane) + ' clear over the outer lane' + (lo ? ' (under 8′' + (WY > -6 ? ': Sunken walkways 6′ would give ' + ftin(k.lane + WY + 6) : '') + ')' : '');
+}
 const canopySpec = () => {
   const r = $('#roof').value; if (r === 'open') return 'open sky, as modeled';
-  const f = canopyFit(), oc = $('#tOculus').checked, sk = r === 'canvas' && $('#tSkirt').checked;
-  return (r === 'glass' ? 'glass on bronze ribs: 4 hips, 12 rafters a face (13 bays), purlin rings at ' + ftr(HALF) + ' ÷ Φ, Φ² and Φ³' : 'tensioned canvas on 4 bronze hips and two rims') + '; a ' + sideText() + ' square pyramid with its virtual apex at ' + ftS(APEX) + ' (' + ftS(SIDE) + ' : ' + ftS(APEX) + ' = Φ), pitched ' + f.pitch.toFixed(1) + '° (the golden pitch is ' + (Math.atan(APEX / HALF) / DEG).toFixed(1) + '°, too steep to clear ' + f.bind + '), eave ' + ftin(f.eave) + ' above grade, 1/Φ ft over the highest colonnade top or marker' + (oc ? '; oculus ' + ftin(OCU_SIDE) + ' square (' + ftS(SIDE) + ' ÷ Φ⁴), the spire passing through' : '; closed at the apex') +
-    (sk ? '; the canvas comes down to ' + (baseMode() === 'plinth' ? 'the parapet' : 'the ground') + ' round the sides, leaving the open corner and the two openings (10′ clear under a valance)' : '');
+  const f = canopyFit(), oc = $('#tOculus').checked, k = r === 'canvas' ? skirtFit(f) : null;
+  return (r === 'glass' ? 'glass on bronze ribs: 4 hips, 12 rafters a face (13 bays), purlin rings at ' + ftr(HALF) + ' ÷ Φ, Φ² and Φ³' : 'tensioned canvas on 4 bronze hips and two rims') + '; a ' + sideText() + ' square pyramid with its virtual apex at ' + ftS(APEX) + ' (' + ftS(SIDE) + ' : ' + ftS(APEX) + ' = Φ), pitched ' + f.pitch.toFixed(1) + '° (the golden pitch is ' + (Math.atan(APEX / HALF) / DEG).toFixed(1) + '°, too steep to clear ' + f.bind + '), eave ' + ftin(f.eave) + ' above grade, 1/Φ ft over the highest colonnade top or marker' + (oc ? '; oculus ' + ftin(OCU_SIDE) + ' square (' + ftS(SIDE) + ' ÷ Φ⁴), ' + (spireOn() ? 'the spire passing through' : 'open to the sky over the open court') : '; closed at the apex') +
+    (k ? '; canvas to the ground: ' + skirtText(k, f) : '');
 };
 function syncCanopyUi() {
-  const r = $('#roof').value, f = canopyFit();
-  $('#tOculus').disabled = r === 'open'; $('#tSkirt').disabled = r !== 'canvas';
+  const r = $('#roof').value, f = canopyFit(), k = r === 'canvas' ? skirtFit(f) : null;
+  $('#tOculus').disabled = r === 'open'; $('#skirt').disabled = r !== 'canvas';
   $('#roofNote').textContent = r === 'open' ? 'Open sky, as modeled. The canopy is a pyramid over the whole square: ' + ftS(SIDE) + ' across, ' + ftS(APEX) + ' to its virtual apex.' :
-    'A ' + f.pitch.toFixed(1) + '° pyramid, eave ' + ftin(f.eave) + ', apex ' + ftS(APEX) + '. It is shallower than the golden 51.0° because that plane would cut through the colonnades; it stays 1/Φ ft clear of them. Plan view hides it.' + (r === 'canvas' ? ' Canvas can come down to the ground (the raised plinth stops it at the parapet), except across the openings and the open corner.' : '');
-  $('#centerNote').textContent = 'Each piece is scaled to the free cell under the spire’s cross plates, 2 mm (' + ftin(CELL_W) + ') square and ' + ftin(SPIRE[17][4]) + ' clear. The large plasma globe becomes Ø ' + ftin(2 * PLASMA_R * Math.min(1, CELL_R / PIECE_R.plasma)) + ' there.';
-  $('#spireNote').textContent = 'Each part is its own toggle. The beacon shows after dusk; the water runs down the south and east faces of the piers into the light well; the solar marks follow the Latitude setting.';
+    'A ' + f.pitch.toFixed(1) + '° pyramid, eave ' + ftin(f.eave) + ', apex ' + ftS(APEX) + '. It is shallower than the golden ' + (Math.atan(APEX / HALF) / DEG).toFixed(1) + '° because that plane would cut through the colonnades; it stays 1/Φ ft clear of them. Plan view hides it.' +
+    (r !== 'canvas' ? '' : k ? ' Canvas to the ground: ' + skirtText(k, f) + '.' : ' Canvas can carry on to the ground, on the canopy’s pitch or the golden pyramid’s, with a gabled portal over each opening and a gap at the open corner.');
+  $('#centerNote').textContent = spireOn() ? 'Each piece is scaled to the free cell under the spire’s cross plates, one pier (' + ftin(CELL_W) + ') square and ' + ftin(SPIRE[17][4]) + ' clear. The large plasma globe becomes Ø ' + ftin(2 * PLASMA_R * centerScale('plasma')) + ' there.' :
+    'With no spire each piece stands at full size in the middle of the open court' + (centerScale('fountain') < 1 ? ', scaled down where the court is too small for it' : '') + '.';
+  syncSpireUi();
+}
+// the spire controls: the thickness slider's stops follow the side and the wall : path; with no spire the program is off and greyed
+function syncSpireUi() {
+  const on = spireOn(), mx = spMax(), el = $('#spireT'), fl = COURT - SP_HALF, need = spNeed(), fl1 = COURT - 1.25 * spT(1);
+  el.max = mx; el.value = SPT; el.disabled = !on;
+  $('#spireTV').textContent = SP_NAME[SPT] + ' · ' + ftin(SP_W);
+  SP_PARTS.forEach(id => { $('#' + id).disabled = !on; });
+  $('#spireNote').textContent = !on ? 'None: no spire. The center court is open, ' + ftin(2 * COURT) + ' square: the floor inlay (' + ftr(2 * INLAY_R) + ' across) shows whole and the center piece stands in the middle at full size. The sculptural, beacon and water parts, the solar marker and the four spire banners need the spire, so they are off.' :
+    'Three stepped piers, each ' + ftin(SP_W) + ' square (' + SP_NAME[SPT] + '; the walls are ' + ftin(WALL_T) + '), and cross plates to ' + ftS(APEX) + '. Together they span ' + ftin(2 * SP_HALF) + ', leaving ' + ftin(Math.max(0, fl)) + ' of floor round them. ' +
+    'The court (' + ftin(2 * COURT) + ') is narrower than a lane (' + ftin(LANE) + '), so the slider stops at the thickest spire that still leaves ' + (need < SP_FLOOR ? 'a lane' : '36″') + ' of floor: ' + SP_NAME[mx] + ' at this side and wall : path.' + (fl1 < need - 1e-6 ? ' Even matching the walls leaves less here.' : '') +
+    ' Each part below is its own toggle: the beacon shows after dusk, the water runs down the piers into the light well, the solar marks follow the Latitude setting.';
 }
 // the spire program: each part is its own toggle and its own group, so a toggle rebuilds only these
 function solarMarks() {   // where the apex's shadow lands at solar noon on the solstices and the equinox, in the monument's plan (x east, y north)
@@ -1776,24 +1867,24 @@ function spireSculpt(g) {
   const A = [], e = 0.03;
   for (const [x0, x1, y0, y1, b, t] of SPIRE) if (b === 0) boxP(A, x0 - e, x1 + e, y0 - e, y1 + e, WY, t + 0.01);   // the piers, gilded
   addMesh(g, A, M.accent);
-  const pts = [], turns = 5, ya = WY + 2 * KH, yb = 57 * KH, Rh = 6.6 * KP;   // a golden helix: 5 turns (Fibonacci) round the piers, to 57′ on the 144′ side
+  const pts = [], turns = 5, ya = WY + 2 * KH, yb = 57 * KH, Rh = SP_HALF + 0.4 * (COURT - SP_HALF);   // a golden helix: 5 turns (Fibonacci) round the piers, to 57′ on the 144′ side, 2/5 of the way out to the court's walls
   for (let i = 0; i <= 400; i++) { const t = i / 400, a = t * turns * 2 * Math.PI + Math.PI / 4; pts.push(new V3(Rh * Math.cos(a), ya + (yb - ya) * t, -Rh * Math.sin(a))); }
   const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, rib(0.14), 8), M.accent); tube.castShadow = true; g.add(tube);
   const ball = new THREE.Mesh(new THREE.SphereGeometry(rib(0.42), 24, 16), M.accent); ball.position.copy(pts[pts.length - 1]); ball.castShadow = true; g.add(ball);
 }
 function spireWater(g) {
-  const Wt = [], fl = [], hTop = SPIRE[1][5], sw = PHI * KP, yw = WY + 0.12;
+  const Wt = [], fl = [], hTop = SPIRE[1][5], sw = PHI * KSP, yw = WY + 0.12;
   for (const [x0, x1, y0, y1, b, t] of SPIRE) if (b === 0) boxP(fl, x0, x1, y0, y1, t, t + 0.06);   // a film over every step of the three piers
   for (const [x0, x1, y0, y1] of WELL) boxP(Wt, x0, x1, y0, y1, WY, yw);   // the light well fills to a pool
   addMesh(g, fl, M.rill, false); addMesh(g, Wt, M.rill, false);
   // two sheets Φ ft wide fall from the tops of the southwest and northeast piers into the well: down the south pier's east face, down the northeast pier's south face
-  const sheets = [{ x: -0.809 * KP + 0.05, z: 3.236 * KP, rotY: Math.PI / 2, dx: 1, dz: 0 }, { x: 3.236 * KP, z: -0.809 * KP + 0.05, rotY: 0, dx: 0, dz: -1 }], hS = hTop - yw, S = [];
+  const sheets = [{ x: -0.809 * KSP + 0.05, z: 3.236 * KSP, rotY: Math.PI / 2, dx: 1, dz: 0 }, { x: 3.236 * KSP, z: -0.809 * KSP + 0.05, rotY: 0, dx: 0, dz: -1 }], hS = hTop - yw, S = [];
   for (const s of sheets) { const p = new THREE.PlaneGeometry(sw, hS), uv = p.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, uv.getY(k) * hS / 4); p.rotateY(s.rotY); p.translate(s.x, yw + hS / 2, s.z); S.push(p); }
   const sheet = new THREE.Mesh(mergeGeometries(S, false), M.fall); sheet.renderOrder = 3; sheet.userData.noAO = true; S.forEach(p => p.dispose()); g.add(sheet);
   const per = 36, N = sheets.length * per, pos = new Float32Array(N * 3), ph = new Float32Array(N), lat = new Float32Array(N), r = rng(23);
   for (let i = 0; i < N; i++) { ph[i] = r(); lat[i] = (r() - 0.5) * sw; }
   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const upd = t => { sheets.forEach((s, n) => { for (let k = 0; k < per; k++) { const i = n * per + k, u = (t * 1.2 + ph[i]) % 1, out = (0.15 + 1.1 * u) * KP; pos[i * 3] = s.x + s.dx * out + (s.dz ? lat[i] : 0); pos[i * 3 + 1] = yw + 0.05 + 3.2 * KP * u * (1 - u); pos[i * 3 + 2] = s.z + s.dz * out + (s.dx ? lat[i] : 0); } }); gg.attributes.position.needsUpdate = true; };
+  const upd = t => { sheets.forEach((s, n) => { for (let k = 0; k < per; k++) { const i = n * per + k, u = (t * 1.2 + ph[i]) % 1, out = (0.15 + 1.1 * u) * KSP; pos[i * 3] = s.x + s.dx * out + (s.dz ? lat[i] : 0); pos[i * 3 + 1] = yw + 0.05 + 3.2 * KSP * u * (1 - u); pos[i * 3 + 2] = s.z + s.dz * out + (s.dx ? lat[i] : 0); } }); gg.attributes.position.needsUpdate = true; };
   upd(0); const pts = new THREE.Points(gg, M.spray); pts.frustumCulled = false; g.add(pts);
   addAnim((dt, t) => upd(t), 'spire');
 }
@@ -1813,13 +1904,14 @@ function spireSolar(g) {   // a bronze meridian on the floor, and a mark where t
   const marks = solarMarks().filter(m => m.ok && m.d > 0.5); if (!marks.length) return;   // a mark under the apex (the sun overhead) has no direction to draw
   const far = marks.reduce((a, m) => m.d > a.d ? m : a), ux = far.x / far.d, uy = far.y / far.d, c = Math.max(Math.abs(ux), Math.abs(uy)), rIn = HALF / c;
   const L = [], D = [], seg = (r0, r1, yb) => boxSeg(L, ux * r0, -uy * r0, ux * r1, -uy * r1, 0.3, yb, yb + 0.03);
-  seg(4.6 * KP, Math.min(far.d, rIn), WY + 0.01); if (far.d > rIn + 1) seg(rIn + 0.3, far.d, 0.01);
+  seg(4.6 * KSP, Math.min(far.d, rIn), WY + 0.01); if (far.d > rIn + 1) seg(rIn + 0.3, far.d, 0.01);
   for (const m of marks) { const dsk = new THREE.CylinderGeometry(1.1, 1.1, 0.05, 32); dsk.translate(m.x, m.at + 0.03, -m.y); uvWorld(dsk, 0, 0, 0); L.push(dsk); const dot = new THREE.CylinderGeometry(0.62, 0.62, 0.05, 32); dot.translate(m.x, m.at + 0.06, -m.y); uvWorld(dot, 0, 0, 0); D.push(dot); }
   addMesh(g, L, M.accent, false); addMesh(g, D, M.dark, false);
 }
 function buildSpireProgram() {
   dropAnims('spire'); if (REF.spire) dropGroup(REF.spire); REF.beacon = null;
   const g = new THREE.Group(); monument.add(g); REF.spire = g;
+  if (!spireOn()) { renderer.shadowMap.needsUpdate = true; invalidate(); return; }   // no spire: no program (its toggles are off and greyed)
   if ($('#tSpSculpt').checked) spireSculpt(g);
   if ($('#tSpWater').checked) spireWater(g);
   if ($('#tSpBeacon').checked) spireBeacon(g);
@@ -1830,11 +1922,14 @@ function spireSpec() {
   const li = [];
   if ($('#tSpSculpt').checked) li.push('sculptural: the piers gilded and a golden helix of 5 turns round them to ' + ftr(57 * KH));
   if ($('#tSpBeacon').checked) li.push('lit beacon at the apex after dusk, pulsing on an 8-second cycle');
-  if ($('#tSpWater').checked) li.push('water down the stepped piers: two sheets ' + (SIX === SIX0 ? 'Φ ft' : ftin(PHI * KP)) + ' wide, ' + ftr(Math.floor(SPIRE[1][5])) + ' into the light well');
+  if ($('#tSpWater').checked) li.push('water down the stepped piers: two sheets ' + (Math.abs(KSP - 1) < 1e-3 ? 'Φ ft' : ftin(PHI * KSP)) + ' wide, ' + ftr(Math.floor(SPIRE[1][5])) + ' into the light well');
   if ($('#tSpSolar').checked) li.push('solar marker at ' + $('#lat').selectedOptions[0].textContent.split(' · ')[0] + ': ' + solarMarks().map(m => m.name.toLowerCase() + ' noon ' + (m.y === undefined ? 'no shadow (sun ' + m.el.toFixed(0) + '°)' : m.ok ? ftr(m.d) + ' ' + m.dir + (m.plaza ? ' on the plaza' : '') + ' (sun ' + m.el.toFixed(0) + '°)' : m.wall ? 'falls on the sunken court’s wall' : 'off the plaza, ' + ftr(m.d) + ' ' + m.dir)).join(', '));
-  return li.length ? li.join('; ') : 'the stepped piers as modeled';
+  return !spireOn() ? 'none: no spire, so no sculptural, beacon, water or solar parts' : li.length ? li.join('; ') : 'the stepped piers as modeled';
 }
-const centerSpec = () => { const v = $('#centerPiece').value; return v === 'none' ? 'open floor under the spire' : $('#centerPiece').selectedOptions[0].textContent + ', scaled to ×' + Math.min(1, CELL_R / PIECE_R[v]).toFixed(2) + ' or less to stand in the free cell under the cross plates'; };
+const centerScale = v => spireOn() ? Math.min(1, CELL_R / PIECE_R[v]) : Math.min(1, (COURT - 0.3) / PIECE_R[v]);   // plan scale: the free cell under the plates, or (no spire) the court
+const centerSpec = () => { const v = $('#centerPiece').value, k = centerScale(v);
+  if (v === 'none') return spireOn() ? 'open floor under the spire' : 'open floor: the inlay whole in the open court';
+  return $('#centerPiece').selectedOptions[0].textContent + (spireOn() ? ', scaled to ×' + k.toFixed(2) + ' or less to stand in the free cell under the cross plates' : k < 1 ? ', in the middle of the open court, scaled to ×' + k.toFixed(2) + ' to fit it' : ', at full size in the middle of the open court'); };
 const PLASMA_R = PHI * PHI;   // the large center plasma globe: radius Φ² (Ø 5.24′)
 const PIECE_R = { sphere: 1.7, spiral: 3, fountain: 3.7, flame: 1.7, tesla: 1.95, plasma: PLASMA_R + 0.1, kinetic: 2.2, wayfarer: 2.5, bearer: 2.5, 'sky-watcher': 2.5, obelisk: 2.5, none: 1 };   // plan radius of each center piece at full size
 function buildCenter(grp0, d) {
@@ -1932,8 +2027,8 @@ function buildCenter(grp0, d) {
     // a statue on a plinth in Φ tiers: 8′ figure, plinth 8 ÷ Φ² (3′-⅝″), base Ø 8 ÷ Φ; the figure faces the entrance
     const st = statueUnit(d.center), g = new THREE.Group(); g.position.y = y0; g.scale.setScalar(STATUE_F); grp.add(g); statueMeshes(g, st); top = y0 + STATUE_F * st.top;
   }
-  // the free cell under the spire's cross plates is 2 mm square and 6.47′ clear: scale the piece down to stand in it
-  const cs = Math.min(1, CELL_R / PIECE_R[d.center], CELL_H / Math.max(0.5, top - WY)); grp.scale.setScalar(cs); grp.position.y = WY * (1 - cs);
+  // the free cell under the spire's cross plates is one pier square and 6.47′ clear: scale the piece down to stand in it (with no spire: full size, within the court)
+  const cs = spireOn() ? Math.min(1, CELL_R / PIECE_R[d.center], CELL_H / Math.max(0.5, top - WY)) : centerScale(d.center); grp.scale.setScalar(cs); grp.position.y = WY * (1 - cs);
   addMesh(grp, S, M.stone); addMesh(grp, A, M.accent); addMesh(grp, K, M.dark);
   return { top: WY + (top - WY) * cs, light, rotors, vane };
 }
@@ -2091,7 +2186,8 @@ function holeSpots() {   // 34 on the golden angle, round the spire: a sunflower
   const out = [];
   for (let n = 1; out.length < 34 && n < 400; n++) {
     const a = n * GOLDEN * DEG, r = 1.3 * KP * Math.sqrt(n), x = r * Math.cos(a), y = r * Math.sin(a);
-    if ((Math.abs(x) < 4.9 * KP && Math.abs(y) < 4.9 * KP) || Math.max(Math.abs(x), Math.abs(y)) > 9.6 * KP) continue;
+    const r0 = spireOn() ? SP_HALF + 0.855 * KSP : 4.9 * KP;   // clear of the piers and plates (or, with no spire, of the center piece)
+    if ((Math.abs(x) < r0 && Math.abs(y) < r0) || Math.max(Math.abs(x), Math.abs(y)) > 9.6 * KP) continue;
     out.push([x, y]);
   }
   return out;
@@ -2103,7 +2199,7 @@ function buildDrains(grp) {
   addMesh(grp, holes, M.sump, false);
   REF.nSlots = G.length;
 }
-const drainSpec = () => $('#tDrains').checked ? 'slot drains ' + ftin(0.3) + ' wide along every wall foot and each diagonal’s southwest face, and 34 drains on the golden angle in the center chamber (the rills end in grates, the spouts pour into the slots)' : 'none shown';
+const drainSpec = () => $('#tDrains').checked ? 'slot drains ' + ftin(0.3) + ' wide along every wall foot and each diagonal’s southwest face, and ' + holeSpots().length + ' drains on the golden angle in the center chamber (the rills end in grates, the spouts pour into the slots)' : 'none shown';
 
 // ----- torches: on the parapet caps, Fibonacci counts a tier, lit in turn from the open corner outer tier first
 const TORCH_COUNTS = { lite: [13, 8, 5, 3], std: [21, 13, 8, 5], full: [34, 21, 13, 8] };
@@ -2521,10 +2617,11 @@ function buildMonument() {
   });
   // Fibonacci markers and the central spire (piers in the metal, cross plates and apex in the accent)
   for (const [x0, x1, y0, y1, t] of MARKERS) boxP(G.metal, x0, x1, y0, y1, WY - 0.02, mTop(t));
-  for (const [x0, x1, y0, y1, b, t] of SPIRE) boxP(b === 0 ? G.metal : G.accent, x0, x1, y0, y1, b === 0 ? WY - 0.02 : b, t);
+  const sOn = spireOn();
+  if (sOn) for (const [x0, x1, y0, y1, b, t] of SPIRE) boxP(b === 0 ? G.metal : G.accent, x0, x1, y0, y1, b === 0 ? WY - 0.02 : b, t);
   // in-ground uplights, the light well and the corner pool
   for (const [x, y] of LIGHTS) { boxP(G.dark, x - PS, x + PS, y - PS, y + PS, WY, WY + 0.06); boxP(G.glass, x - 0.8 * PS, x + 0.8 * PS, y - 0.8 * PS, y + 0.8 * PS, WY + 0.06, WY + 0.075); }
-  for (const [x0, x1, y0, y1] of WELL) boxP(G.glass, x0, x1, y0, y1, WY, WY + 0.04);
+  if (sOn) for (const [x0, x1, y0, y1] of WELL) boxP(G.glass, x0, x1, y0, y1, WY, WY + 0.04);   // the light well at the spire's foot
   const [p0, p1, p2, p3] = BASIN, pe = 0.15 * PS;
   boxP(G.water, p0 + pe, p1 - pe, p2 + pe, p3 - pe, WY, WY + 0.1); boxP(G.dark, p0, p1, p2, p3, WY, WY + 0.02);
   // corner fountain: water films over the open-corner steps, sheets down each riser (both arms) and into the pool
@@ -2541,15 +2638,15 @@ function buildMonument() {
   const screen = new THREE.Group(), solid = new THREE.Group(), hedge = new THREE.Group(); addMesh(screen, G.screen, M.screen); addMesh(solid, G.solid, M.stone); addMesh(hedge, G.hedge, M.hedge); monument.add(screen, solid, hedge);
   // night uplights from the line points and the light well, washing the colonnades and the spire
   const ups = [], wc = [(WELL[1][0] + WELL[1][1]) / 2, (WELL[1][2] + WELL[1][3]) / 2];
-  for (const [x, y] of LIGHTS.concat([wc])) {
+  for (const [x, y] of LIGHTS.concat(sOn ? [wc] : [])) {
     const well = x === wc[0] && y === wc[1], cx = well ? 0 : x - Math.sign(x) * 1.5 * PS, cy = well ? 0 : y - Math.sign(y) * 1.5 * PS;
     const s = new THREE.SpotLight('#ffd7a1', 0, 170, 0.42, 0.7, 1.3); s.position.set(x, WY + 0.3, -y); s.target.position.set(cx, 70 * KH, -cy);
     s.visible = false; monument.add(s, s.target); ups.push(s);
   }
   syncCanopyUi();
-  const cg = new THREE.Group(); cg.position.set(CELL[0], 0, -CELL[1]); monument.add(cg);
+  const cg = new THREE.Group(); if (sOn) cg.position.set(CELL[0], 0, -CELL[1]); monument.add(cg);   // the free cell, or the middle of the open court
   const cen = d.center !== 'none' ? buildCenter(cg, d) : null, roof = buildCanopy(d);
-  REF = { screen, solid, hedge, fall, ups, top: APEX, roof, centerLight: cen && cen.light, rotors: cen && cen.rotors, vane: cen && cen.vane };
+  REF = { screen, solid, hedge, fall, ups, top: sOn ? APEX : Math.max(WY + 8, cen ? cen.top : 0), roof, centerLight: cen && cen.light, rotors: cen && cen.rotors, vane: cen && cen.vane };
   buildSpireProgram();
   buildNight();
   buildDecor();
@@ -2781,7 +2878,7 @@ function buildLabels() {
   const tag = (html, x, y, z, cls = '') => { const el = document.createElement('div'); el.className = 'tag ' + cls; el.innerHTML = html; const o = new CSS2DObject(el); o.position.set(x, y, z); o.visible = show; monument.add(o); labelObjs.push(o); };
   const ctr = m => [(m[0] + m[1]) / 2, -(m[2] + m[3]) / 2];
   const k = Math.max(KP, 0.25), kh = Math.max(KH, 0.25), yl = Math.max(WY, 0) + 10 * kh; tag('Exit', OPEN_C, yl, HALF + 12 * k); tag('Entrance', HALF + 12 * k, yl, OPEN_C);
-  tag('Spire <b>' + ftS(APEX) + '</b>', 0, APEX + 5 * kh, 0);
+  if (spireOn()) tag('Spire <b>' + ftS(APEX) + '</b>', 0, APEX + 5 * kh, 0); else tag('Open court <b>' + ftin(2 * COURT) + '</b>', 0, WY + 9 * kh, 0);
   { const [x, z] = ctr(MARKERS[0]), t = MARKERS[0][4]; tag('Open corner <b>' + ftin(t) + '</b>', x, mTop(t) + 4 * kh, z); }
   { const [x, z] = ctr(MARKERS[7]), t = MARKERS[7][4]; tag('Point B <b>' + ftin(t) + '</b>', x, mTop(t) + 4 * kh, z); }
   TIERS.forEach(([c, t], i) => tag('Tier ' + (i + 1) + ' <b>' + ftin(t) + '</b>', c, t + 3 * kh, -c));
@@ -2997,7 +3094,7 @@ function drawPlan() {
     if (ep.length) s.push(R(c - POST, c + POST, ep[0] - POST, ep[ep.length - 1] + POST, '#7a4e22'));
   });
   MARKERS.forEach(([a, b, c, d]) => s.push(R(a, b, c, d, '#c9a24a')));
-  SPIRE.filter(c => c[4] === 0 || c[5] === APEX).forEach(([a, b, c, d]) => s.push(R(a, b, c, d, '#c9a24a')));
+  if (spireOn()) SPIRE.filter(c => c[4] === 0 || c[5] === APEX).forEach(([a, b, c, d]) => s.push(R(a, b, c, d, '#c9a24a')));
   s.push(R(BASIN[0], BASIN[1], BASIN[2], BASIN[3], '#6fa8c0'));
   if ($('#tReflect').checked) channelRects()[1].forEach(w => s.push(R(...w, '#6fa8c0')));
   if ($('#tRills').checked) rillRuns().forEach(({ a, b }) => s.push(`<line x1="${f(a[0])}" y1="${f(-a[1])}" x2="${f(b[0])}" y2="${f(-b[1])}" stroke="#6fa8c0" stroke-width="${f(RW + 2 * RCW)}"/>`));
@@ -3064,9 +3161,9 @@ function updateSpecs() {
     ['Parapets', ftin(PY - WY) + ' high (2Φ at every size), ' + ftin(WALL_T) + ' thick' + (WY < 0 ? '; the outer wall rises to the curb, ' + ftin(PT - WY) + ' above the floor' : '')],
     ['Open corner', 'facing ' + o.corner + '; ' + ftin(OPEN1 - OPEN0) + ' openings, in on the ' + o.in + ' side, out on the ' + o.out + '; first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
     ['Markers', 'open corner ' + steps + ' (apex ÷ Φ³ to Φ⁶' + (FIBSIDE ? ', Fibonacci' : '') + '); Point B ' + stepsB + ' (apex ÷ Φ² to Φ⁵)' + (MARKERS.some(m => m[4] < WY + 0.25) ? '; a step that would fall below the raised floor stands 3″ above it' : '')],
-    ['Human scale', 'people, the 5′-5″ eye, steps, ramps, 42″ guards, the plaque, torches and the 10′ clear under the canopy keep their size at every base side'],
+    ['Human scale', 'people, the 5′-5″ eye, steps, ramps, 42″ guards, the plaque, torches, the 36″ of floor round the spire and the 8′ clear in the canvas portals keep their size at every base side'],
     ['Wall-cap pieces', 'globes, bay statues, chimes and planters scale with the wall cap (' + ftin(WALL_T) + '; 3′-2⅞″ on the 144′ model) and are left out where it is under 1′' + (capOn() ? '' : ', as here') + '; statues also need a 2½′ figure'],
-    ['Spire', 'three stepped piers (SW, NW, NE) and cross plates to ' + ftS(APEX)], ['Canopy', canopySpec()], ['Spire program', spireSpec()], ['Center piece', centerSpec()],
+    ['Spire', spireOn() ? 'three stepped piers (SW, NW, NE), each ' + ftin(SP_W) + ' square (' + SP_NAME[SPT] + (SPT === 1 ? ', one wall thick as modeled' : ', walls ' + ftin(WALL_T)) + '), and cross plates to ' + ftS(APEX) + '; ' + ftin(2 * SP_HALF) + ' across, leaving ' + ftin(Math.max(0, COURT - SP_HALF)) + ' of floor round them in the court; thickness stops ' + SP_NAME[0] + ' to ' + SP_NAME[spMax()] + ' here (each leaves at least ' + (spNeed() < SP_FLOOR ? 'a lane' : '36″') + ' of floor, or matches the walls)' : 'none: the center court is open, ' + ftin(2 * COURT) + ' square, the floor inlay shows whole and the center piece stands in the middle'], ['Canopy', canopySpec()], ['Spire program', spireSpec()], ['Center piece', centerSpec()],
     ['Corner fountain', 'down the open-corner steps into a ' + ftin(BASIN[1] - BASIN[0]) + ' square pool'], ['Water', waterSpec()], ['Drainage', drainSpec()],
     ['Torches', $('#tTorches').checked ? torchSpec() : 'none'], ['Floor lights', floorSpec()],
     ['Wind', windSpec(D())], ['Plasma', plasmaSpec()], ['Planting', plantSpec()], ['Statues', statueSpec()],
@@ -3082,7 +3179,7 @@ function updateSpecs() {
 }
 
 // ---------- UI ----------
-const KEYS = ['side', 'ratio', 'tierSet', 'sides', 'base', 'time', 'season', 'stone', 'metal', 'pattern', 'infill', 'roof', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tSkirt', 'tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg'];
+const KEYS = ['side', 'ratio', 'tierSet', 'sides', 'base', 'time', 'season', 'stone', 'metal', 'pattern', 'infill', 'roof', 'skirt', 'spire', 'spireT', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { const o = { heights: TIERS.map(t => t[1]) }; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); localStorage.setItem('phiSquare1', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -3091,12 +3188,14 @@ function firstLoad() {   // nothing saved yet: set the controls to the default d
   CFG_SEL.forEach(k => { $('#' + k).value = c[k]; });
   for (const [k, id] of Object.entries(CFG_CHK)) $('#' + id).checked = c[k];
   $('#time').value = c.time; $('#glow').value = c.glow; $('#plaqueText').value = c.plaqueText;
-  $('#side').value = sideIx(c.side); $('#ratio').value = c.ratio; setLayout(+$('#side').value, +$('#ratio').value); setTops(c.heights);
+  SPT = c.spireT; $('#side').value = sideIx(c.side); $('#ratio').value = c.ratio; setLayout(+$('#side').value, +$('#ratio').value); setTops(c.heights);
 }
 function restore() { try { const s = JSON.parse(localStorage.getItem('phiSquare1') || 'null'); if (!s) { firstLoad(); return; }
   if (typeof s.palette === 'string' && LEGACY_PALETTE[s.palette]) { if (s.stone === undefined) s.stone = LEGACY_PALETTE[s.palette][0]; if (s.metal === undefined) s.metal = LEGACY_PALETTE[s.palette][1]; }   // saved before S10
+  if (s.skirt === undefined && typeof s.tSkirt === 'boolean') s.skirt = s.tSkirt ? 'pitch' : 'off';   // saved before S21
   KEYS.forEach(k => { const el = $('#' + k); if (s[k] === undefined) return; if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === s[k])) el.value = s[k]; }); CHECKS.forEach(k => { if (s[k] !== undefined) $('#' + k).checked = s[k]; });
-  setLayout(+$('#side').value, +$('#ratio').value);
+  if ($('#spire').value === 'none') SP_PARTS.forEach(id => { $('#' + id).checked = false; });
+  SPT = s.spireT === undefined ? 1 : +s.spireT; setLayout(+$('#side').value, +$('#ratio').value);
   const h = cleanHeights(s.heights, SIX); setTops(h || TIER_SETS[$('#tierSet').value] || TIER_SETS.rise);
 } catch (e) {} }
 const ftr = f => ftin(f).replace(/-0″$/, '');
@@ -3181,7 +3280,8 @@ function syncForm() {
   $('#tierBox').setAttribute('aria-label', 'Tier heights above grade, ' + (FIBSIDE ? 'Fibonacci' : 'Φ') + ' steps ' + ftIn(FIB_T[0]) + ' to ' + ftIn(FIB_T[3]));
   $('#tierNote').textContent = 'Tier tops above grade; the sliders step through the ' + (FIBSIDE ? 'Fibonacci heights ' : 'powers of Φ under the apex, ') + fibs + ', and the spire apex stays ' + ftS(APEX) + '.' +
     (dead.length ? ' Tier ' + dead.join(' and ') + (dead.length > 1 ? ' are' : ' is') + ' too low to clear the wall cap here, so ' + (dead.length > 1 ? 'they stay' : 'it stays') + ' at the wall.' : '') +
-    (set === 'rise' || set === 'inv' ? ' As modeled, each tier steps one bay (' + ftin(BAY) + ') in plan and ' + ftin(d[1] - d[0] > 0 ? d[1] - d[0] : d[0] - d[1]) + ' in height: the faces ' + (set === 'rise' ? 'rise' : 'fall') + ' at 45°.' : '');
+    (set === 'rise' || set === 'inv' ? ' As modeled, each tier steps one bay (' + ftin(BAY) + ') in plan and ' + ftin(d[1] - d[0] > 0 ? d[1] - d[0] : d[0] - d[1]) + ' in height: the faces ' + (set === 'rise' ? 'rise' : 'fall') + ' at 45°.' : '') +
+    (set === 'inv' || set === 'fibInv' ? ' Inverted, the court sinks to the middle: Spire None (under Spire program) leaves it open, for the floor inlay or a center piece at full size.' : '');
   $('#sidesNote').textContent = $('#sides').value === 'four' ? 'Posts stand only where a wall, a marker or a diagonal carries them, so no lane is blocked; the beams bridge the two openings and leave the open corner open.' : 'As modeled: the north and west faces step up like a pyramid; the south and east, toward the open corner, stay at parapet height.';
   $('#baseNote').textContent = ratioNote();
   $('#sideV').textContent = ftS(SIDE) + (FIBSIDE ? ' · Fibonacci' : ' · 100 ÷ Φ');
@@ -3208,7 +3308,7 @@ function designNotes() {
     'Walk: ≈ ' + Math.round(INSIDE / 10) * 10 + ' ft to the center, ≈ ' + (Math.round(TOTAL / 10) * 10).toLocaleString() + ' ft round trip',
     'Materials: ' + name('stone').split(' · ')[0] + ' · ' + name('metal') + ' · ' + name('pattern').split(' · ')[0],
     'View: ' + current + ' · Sun ' + $('#timeLbl').textContent + ', ' + name('season'),
-    'Canopy: ' + canopySpec() + ' · Spire program: ' + spireSpec() + ' · Center piece: ' + centerSpec(),
+    'Canopy: ' + canopySpec() + ' · Spire: ' + (spireOn() ? 'stepped, piers ' + ftin(SP_W) + ' (' + SP_NAME[SPT] + ')' : 'none, open court') + ' · Spire program: ' + spireSpec() + ' · Center piece: ' + centerSpec(),
     'Water: ' + waterSpec() + ' · Drainage: ' + drainSpec(),
     'Night: torches ' + ($('#tTorches').checked ? torchSpec() : 'none') + ' · floor lights ' + floorSpec(),
     'Wind: ' + windSpec(D()) + ' · Plasma: ' + plasmaSpec(),
@@ -3220,9 +3320,9 @@ function designNotes() {
 // A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-square-labyrinth', MYKEY = 'phiSquare1.presets', MY_MAX = 30;
-const CFG_SEL = ['tierSet', 'sides', 'base', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'rainRate'];
-const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', skirt: 'tSkirt', spSculpt: 'tSpSculpt', spBeacon: 'tSpBeacon', spWater: 'tSpWater', spSolar: 'tSpSolar', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg' };
-const CFG_DEFAULT = { side: 144, ratio: RATIO0, tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', oculus: true, skirt: false, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', pattern: 'ashlar', bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', rainRate: '1', glow: 50, plaqueText: '', time: 14, season: '80' };
+const CFG_SEL = ['tierSet', 'sides', 'base', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'skirt', 'spire', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'rainRate'];
+const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', spSculpt: 'tSpSculpt', spBeacon: 'tSpBeacon', spWater: 'tSpWater', spSolar: 'tSpSolar', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg' };
+const CFG_DEFAULT = { side: 144, ratio: RATIO0, tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', oculus: true, skirt: 'off', spire: 'stepped', spireT: 1, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', pattern: 'ashlar', bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', rainRate: '1', glow: 50, plaqueText: '', time: 14, season: '80' };
 // Named designs that show the range of the square. Each is a full design: whatever it leaves out comes from CFG_DEFAULT.
 const PRESETS = {
   default: { label: 'Default', note: 'Gold leaf and white marble, open colonnades, the open corner to the southeast, at 38° N on an equinox afternoon.', cfg: {} },
@@ -3245,7 +3345,7 @@ function getConfig() {
   const c = { app: CFG_APP, v: 1 };
   CFG_SEL.forEach(k => { c[k] = $('#' + k).value; });
   for (const [k, id] of Object.entries(CFG_CHK)) c[k] = $('#' + id).checked;
-  c.side = +SIDE.toFixed(1); c.ratio = RIX;
+  c.side = +SIDE.toFixed(1); c.ratio = RIX; c.spireT = SPT;
   c.time = +$('#time').value; c.glow = +$('#glow').value; c.plaqueText = $('#plaqueText').value; c.heights = TIERS.map(t => +t[1].toFixed(3));
   return c;
 }
@@ -3263,6 +3363,8 @@ function cleanConfig(raw) {
   const put = (k, v) => { if (v === undefined || (typeof v === 'number' && isNaN(v)) || v === null) ignored.push(k); else c[k] = v; };
   if (raw.side !== undefined) { const v = num(raw.side, 1, 1e4); put('side', isNaN(v) ? NaN : +SIDE_STOPS[sideIx(v)][0].toFixed(1)); }
   if (raw.ratio !== undefined) put('ratio', Math.round(num(raw.ratio, 0, RATIOS.length - 1)));
+  if (raw.spireT !== undefined) put('spireT', Math.round(num(raw.spireT, 0, SP_K.length - 1)));
+  if (typeof raw.skirt === 'boolean') raw = { ...raw, skirt: raw.skirt ? 'pitch' : 'off' };   // before S21 the canvas skirt was a tick box (straight down)
   if (raw.time !== undefined) put('time', Math.round(num(raw.time, 5, 21.5) * 4) / 4);
   if (raw.glow !== undefined) put('glow', Math.round(num(raw.glow, 0, 100) / 5) * 5);
   if (raw.plaqueText !== undefined) put('plaqueText', typeof raw.plaqueText === 'string' ? raw.plaqueText.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 60) : NaN);
@@ -3277,7 +3379,10 @@ function applyConfig(c) {
   if (c.time !== undefined) $('#time').value = c.time;
   if (c.glow !== undefined) $('#glow').value = c.glow;
   if (c.plaqueText !== undefined) $('#plaqueText').value = c.plaqueText;
-  // a design without a side or a ratio is the 144′ model at 1 : 5
+  // a design without a side or a ratio is the 144′ model at 1 : 5; without a spire, the stepped spire matching the walls (as before S21)
+  if (c.spire === undefined) $('#spire').value = 'stepped';
+  if ($('#spire').value === 'none') SP_PARTS.forEach(id => { $('#' + id).checked = false; });
+  SPT = c.spireT ?? 1;
   const six0 = SIX; $('#side').value = sideIx(c.side ?? 144); $('#ratio').value = c.ratio ?? RATIO0; setLayout(+$('#side').value, +$('#ratio').value);
   if (c.heights) setTops(c.heights); else if (TIER_SETS[$('#tierSet').value]) setTops(TIER_SETS[$('#tierSet').value]);
   setInlay(); applyMaterials();
@@ -3409,7 +3514,11 @@ function bindUI() {
   $('#side').addEventListener('change', relayout);
   $('#base').addEventListener('change', () => { if (walk) stopWalk(true); setForm(); if (current !== 'plan') goView(current === 'walk' ? 'aerial' : current); updateSun(); save(); });
   const rebuild = () => { buildMonument(); markView(current); updateSun(); save(); };
-  for (const id of ['roof', 'centerPiece', 'niche', 'tOculus', 'tSkirt']) $('#' + id).addEventListener('change', rebuild);
+  for (const id of ['roof', 'centerPiece', 'niche', 'tOculus', 'skirt']) $('#' + id).addEventListener('change', rebuild);
+  // Spire (S21): None turns the spire program off; the thickness slider moves the piers, the plates, the well and the free cell
+  $('#spire').addEventListener('change', () => { if (!spireOn()) SP_PARTS.forEach(id => { $('#' + id).checked = false; }); rebuild(); });
+  $('#spireT').addEventListener('input', () => { SPT = +$('#spireT').value; layoutSpire(); syncSpireUi(); });
+  $('#spireT').addEventListener('change', () => { SPT = +$('#spireT').value; layoutSpire(); rebuild(); });
   const spireChanged = () => { buildSpireProgram(); drawPlan(D(), REF.dome); updateSpecs(); updateSun(); save(); };
   for (const id of ['tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar']) $('#' + id).addEventListener('change', spireChanged);
   $('#inlay').addEventListener('change', () => { setInlay(); rebuild(); });
