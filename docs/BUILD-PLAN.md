@@ -34,7 +34,7 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 ## 7 Dec round · Trim, clarity, speed, walkways, people, marks
 - [x] S23 Trim pillars and beams to the canvas canopy (Sonnet · medium)
 - [x] S24 Settings in collapsible sections, new view order and a clarity edit (Sonnet · high)
-- [ ] S25 Faster first load and faster settings (Opus · high)
+- [x] S25 Faster first load and faster settings (Opus · high)
 - [ ] S26 Stairs, upper walkways and Walk up (Opus · high)
 - [ ] S27 Lifelike people and rendering (Sonnet · high)
 - [ ] S28 Obelisk Phi mark, golden spiral fountain and a Marks view (Sonnet · high; milestone: run the outside audits after)
