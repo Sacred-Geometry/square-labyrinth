@@ -243,6 +243,11 @@ a{color:var(--bronze)}
       <div class="rng"><input id="side" type="range" min="0" max="5" step="1" value="5" aria-describedby="layoutNote"><output id="sideV" for="side"></output></div></div>
     <div class="field"><label for="ratio">Wall : path</label>
       <div class="rng"><input id="ratio" type="range" min="0" max="8" step="1" value="3" aria-describedby="layoutNote"><output id="ratioV" for="ratio"></output></div></div>
+    <label class="field"><span>Floor plan</span>
+      <select id="floorPlan" aria-describedby="planNote">
+        <option value="model" selected>Study model · Fibonacci cubes</option>
+        <option value="exact">Exact Φ · every line from Φ</option>
+      </select></label>
     <label class="field"><span>Tier heights</span>
       <select id="tierSet">
         <option value="rise" selected>Rising to the center · as modeled · 17′-10″ · 37′-3″ · 56′-8″ · 76′-1″</option>
@@ -260,6 +265,8 @@ a{color:var(--bronze)}
     </div>
     <div class="hint"><span class="hs">Apex, plaza and lane widths follow the base side.</span><button type="button" class="info" aria-expanded="false" aria-controls="layoutNote" aria-label="More about base side and wall : path" title="More">ⓘ</button></div>
     <p class="more" id="layoutNote" hidden></p>
+    <div class="hint"><span class="hs">The model was built in cubes; Exact Φ draws each line to the golden ratio.</span><button type="button" class="info" aria-expanded="false" aria-controls="planNote" aria-label="More about the floor plan" title="More">ⓘ</button></div>
+    <p class="more" id="planNote" hidden></p>
     <div class="hint"><span class="hs">Tier tops above grade, in Fibonacci steps.</span><button type="button" class="info" aria-expanded="false" aria-controls="tierNote" aria-label="More about tier heights" title="More">ⓘ</button></div>
     <p class="more" id="tierNote" hidden></p>
     <label class="field"><span>Rising sides</span>
@@ -772,12 +779,68 @@ const mbox = b => [mx(b[0]), mx(b[1]), my(b[2]), my(b[3])];
 const fill = (a, list) => { a.length = 0; a.push(...list); return a; };
 // a height under the apex: apex ÷ Φ^n, on the nearest Fibonacci number where the side is one
 const fibDown = n => { const h = APEX / PHI ** n; return FIBSIDE ? FIBS.reduce((b, f) => Math.abs(f - h) < Math.abs(b - h) ? f : b, FIBS[0]) : h; };
+// ---------- the exact Φ plan ----------
+// The study model was built in cubes (89 mm, Fibonacci numbers), so its lines sit within 0.02 % of the golden section and its diagonal lanes are narrower
+// than the ring lanes. The exact plan draws the labyrinth the way the diagram states it, every line from Φ, and works at any side and Wall : path:
+//  · A to B : B to center : center to C = φ : 1 : Φ along the main diagonal (B is 72φ from the center on 144′); the mouth (A to B) and the center room are
+//    squares of the same side, S ÷ 2Φ² (27′-6″); the ring lines are S ÷ 4Φ² · Φ² … and a ring is Φ·S ÷ 12 apart (19′-5″ on 144′, 12Φ), which is one bay;
+//  · the path is the same width everywhere: the diagonals are Φ·S ÷ 12 apart across (not along the floor), so the neck and the tail are as wide as the lanes;
+//    that moves the diagonals out, and the wall ends that turn the path round them (ring 1's east wall, ring 2's south wall) onto the lattice of those diagonals;
+//  · the wall thickness is the pitch ÷ (1 + ratio) at every ratio, so the lines never move when Wall : path does.
+// Lines are the outer faces of the ring walls (as in the model) and the center lines of the diagonals, the Phi mark and the stub. Plan feet, x east, y north.
+function exactPlan(S, r) {
+  const R2 = Math.SQRT2, K1 = 1 - 1 / R2, H = S / 2, m = S / (2 * PHI ** 2), E0 = m / 2, P = PHI * S / 12, t = P / (1 + r), w = P - t, q = P * R2;
+  const E = k => E0 + k * P, rho = k => E(k) - t / 2, beta = H - m;   // ring k's outer face and center line; B at (beta, −beta)
+  const yf1 = 2 * q - E(1) + K1 * t, xe2 = E(2) - 2 * q - K1 * t;      // the two free wall ends: one lane width (across the diagonal) from its face
+  const bx = beta + t / 2 - t / R2;                                      // the Phi mark's west face lies on the neck's wall face
+  const walls = [[-H, H, H - t, H], [-H, -H + t, -H, H - t], [H - t, H, -(beta + t / 2), H - t], [-H + t, beta + t / 2, -H, -H + t]];   // north, west, east, south: the perimeter
+  if (H - t - (bx + 2.5 * t) > 0.05) walls.push([bx + 2.5 * t, H - t, -beta - t / 2, -beta + t / 2]);   // the stub from the Phi mark to the east wall
+  walls.push([-E(1), E(1), E(1) - t, E(1)], [-E(1), -E(1) + t, -E(1) + t, E(1) - t], [-E(1) + t, -q + t / R2 + E(1) - t, -E(1), -E(1) + t], [E(1) - t, E(1), yf1, E(1) - t]);
+  walls.push([-E(2), E(2), E(2) - t, E(2)], [-E(2), -E(2) + t, -E(2) + t, E(2) - t], [-E(2) + t, xe2, -E(2), -E(2) + t], [E(2) - t, E(2), q - t / R2 - (E(2) - t), E(2) - t]);
+  walls.push([-E(0), t / R2 + E(0) - t, -E(0), -E(0) + t], [-E(0), -E(0) + t, -E(0) + t, E(0) - t], [-E(0), q - t / R2 - (E(0) - t), E(0) - t, E(0)]);   // the center room: three walls, the east end open
+  const diags = [[[rho(3) - q, -rho(3)], [rho(1) - q, -rho(1)]], [[beta, -beta], [rho(0), -rho(0)]], [[rho(2), q - rho(2)], [q - rho(0), rho(0)]]];   // the neck's outer wall, the main diagonal, the tail's
+  // the open-corner mark: arms a long, so the openings are one lane wide; the corner block is t square, the rest of an arm splits 2 : 1 : 1
+  const a = m - P + t / 2, la = Math.max(0.1, (a - t) / 2), lb = Math.max(0.05, (a - t) / 4), by0 = -beta - t / 2, by1 = -beta + t / 2;
+  const mk = [[H - t, H, -H, -H + t, 3], [H - t - la, H - t, -H, -H + t, 4], [H - t - la - lb, H - t - la, -H, -H + t, 5], [H - t - la - 2 * lb, H - t - la - lb, -H, -H + t, 6],
+    [H - t, H, -H + t, -H + t + la, 4], [H - t, H, -H + t + la, -H + t + la + lb, 5], [H - t, H, -H + t + la + lb, -H + t + la + 2 * lb, 6],
+    [bx, bx + t, by0, by1, 2], [bx + t, bx + 1.5 * t, by0, by1, 3], [bx + 1.5 * t, bx + 2 * t, by0, by1, 4], [bx + 2 * t, bx + 2.5 * t, by0, by1, 5]];
+  // the route: lane centers, the diagonal corridors' center lines and the two hairpins round the free wall ends (each passes one half lane from its corner, along the diagonal)
+  const L1 = rho(1) - P / 2, L2 = rho(2) - P / 2, L3 = rho(3) - P / 2, yo = -(beta + P / 2), xo = beta + P / 2, OUT = 4.239, d = w / (2 * R2);
+  const g1 = [E(1) - t - d, yf1 - d], g2 = [xe2 + d, -E(2) + t + d], s1 = L1 - g1[0], s2 = L2 - g1[0], s3 = g2[1] + L2, s4 = g2[1] + L3;
+  const stubN = -beta + t / 2, capY = q - rho(2) - t / (2 * R2), y16 = (stubN + capY) / 2;
+  const core = [[L1 - q / 2, -L1], [-L1, -L1], [-L1, L1], [L1, L1], [L1, g1[1] - s1], [L2, g1[1] - s2], [L2, L2], [-L2, L2], [-L2, -L2], [g2[0] + s3, -L2], [g2[0] + s4, -L3],
+    [-L3, -L3], [-L3, L3], [L3, L3], [L3, y16], [q / 2 - y16, y16], [q / 2, 0], [0.06 * S, 0]];
+  const cut = (pts, c) => pts.flatMap((p, i) => {   // a corner is cut by c ft either side of it (at most 45 % of a leg)
+    if (i === 0 || i === pts.length - 1) return [p];
+    const A = pts[i - 1], B = pts[i + 1], la = Math.hypot(p[0] - A[0], p[1] - A[1]), lb = Math.hypot(B[0] - p[0], B[1] - p[1]), k = Math.min(c, 0.45 * la, 0.45 * lb);
+    return [[p[0] + (A[0] - p[0]) / la * k, p[1] + (A[1] - p[1]) / la * k], [p[0] + (B[0] - p[0]) / lb * k, p[1] + (B[1] - p[1]) / lb * k]];
+  });
+  const rin = cut([[H + OUT, yo], [-q / 2 - yo, yo]].concat(core), 0.4 * w), rout = cut(core.slice().reverse().concat([[xo, -q / 2 - xo], [xo, -H - OUT]]), 0.4 * w);
+  const lights = [];
+  for (const k of [1, 2, 3]) for (const [sx, sy] of [[-1, -1], [-1, 1], [1, 1]]) lights.push([sx * (E(k) - 1.5 * t), sy * (E(k) - 1.5 * t)]);
+  lights.push([beta - t, -(H - 1.5 * t)], [H - 1.5 * t, -(beta - t)], [H - 4.5 * t, -(H - 4.5 * t)]);
+  return { S, r, H, m, E0, P, t, w, q, E, rho, beta, walls, diags, markers: mk, basin: [H - 2 * t, H - t, -H + t, -H + 2 * t], lights, rin, rout, open0: beta + t / 2, open1: beta + P - t / 2, arm: a, yf1, xe2,
+    tiers: [3, 2, 1, 0].map(rho), court: E0 - t, bx };
+}
+let XP = null;   // the exact plan's measures while it is the plan, else null
+const planExact = () => { const e = $('#floorPlan'); return !!e && e.value === 'exact'; };
 function setLayout(six, rix) {
   SIX = Math.max(0, Math.min(SIDE_STOPS.length - 1, six | 0)); RIX = Math.max(0, Math.min(RATIOS.length - 1, rix | 0));
   [SIDE, APEX, PLAZA] = SIDE_STOPS[SIX]; HALF = SIDE / 2; PLZ = PLAZA / 2; KP = SIDE / 144; KH = APEX / 89; FIBSIDE = FIBS.includes(SIDE);
   const r = RATIOS[RIX][0];
-  COURT = HALF * 13 / 89; WALL_T = (HALF - COURT) / (4 + 3 * r); LANE = r * WALL_T; BAY = WALL_T + LANE;
+  XP = planExact() ? exactPlan(SIDE, r) : null;
+  if (XP) { COURT = XP.court; WALL_T = XP.t; LANE = XP.w; BAY = XP.P; }   // the exact plan: the pitch is Φ·S ÷ 12 at every ratio, the court is what the center room leaves
+  else { COURT = HALF * 13 / 89; WALL_T = (HALF - COURT) / (4 + 3 * r); LANE = r * WALL_T; BAY = WALL_T + LANE; }
   PS = WALL_T / 2; HS = HS0 * KH; POST = 1.125 * PS; CAPK = WALL_T / (2 * PS0);   // posts 9/8 of the wall; CAPK: the wall cap against the 144′ model's
+  if (XP) {
+    KNOTS = null;
+    fill(WALLS, XP.walls); fill(DIAGS, XP.diags); fill(TIERS, XP.tiers.map((c, k) => [c, TOPS0[k] * KH]));
+    fill(GRID, TIERS.map(t => -t[0]).concat(TIERS.map(t => t[0]).reverse()));
+    fill(MARKERS, XP.markers.map(m => m.slice(0, 4).concat(fibDown(m[4]))));
+    fill(LIGHTS, XP.lights.filter(([x, y]) => clearOf(x, y, PS + 0.1))); fill(BASIN, XP.basin);
+    fill(ROUTE_IN, XP.rin); fill(ROUTE_OUT, XP.rout);
+    OPEN0 = XP.open0; OPEN1 = XP.open1; OPEN_C = (OPEN0 + OPEN1) / 2;
+  } else {
   KNOTS = { plain: knots([]), px: knots(STUBS.px), ny: knots(STUBS.ny) };
   fill(WALLS, WALLS0.map(mbox));
   fill(DIAGS, DIAGS0.map(([a, b]) => [mpt(a), mpt(b)]));
@@ -789,6 +852,7 @@ function setLayout(six, rix) {
   const rpt = ([x, y]) => [Math.abs(x) > 72 ? Math.sign(x) * (HALF + Math.abs(x) - 72) : mx(x), Math.abs(y) > 72 ? Math.sign(y) * (HALF + Math.abs(y) - 72) : my(y)];
   fill(ROUTE_IN, ROUTE_IN0.map(rpt)); fill(ROUTE_OUT, ROUTE_OUT0.map(rpt));
   OPEN0 = mx(28.5 * PS0); OPEN1 = mx(38.5 * PS0); OPEN_C = (OPEN0 + OPEN1) / 2;   // the two openings span OPEN0..OPEN1 (local)
+  }
   // tier heights: the four powers of Φ under the apex (Fibonacci where the side is), and the model's set scaled with the apex
   FIB_T = [4, 3, 2, 1].map(fibDown);
   const rise = TOPS0.map(t => t * KH);
@@ -810,7 +874,7 @@ function layoutSpire() {
 }
 const spireOn = () => $('#spire').value !== 'none';
 const fibNear = v => FIBS.reduce((b, f) => Math.abs(f - v) < Math.abs(b - v) ? f : b, FIBS[0]);
-const canon = () => SIX === SIX0 && RIX === RATIO0;   // the 144′ model at 1 : 5
+const canon = () => SIX === SIX0 && RIX === RATIO0 && !XP;   // the 144′ model at 1 : 5
 const setTops = h => h.forEach((v, k) => { TIERS[k][1] = v; });
 const ratioText = () => { const k = RATIOS[RIX][0]; return '1 : ' + (Number.isInteger(k) ? k : k.toFixed(2)); };
 const ftS = v => FIBS.includes(v) || Number.isInteger(v) ? v + '′' : v.toFixed(1) + '′';   // a side, apex or plaza: Fibonacci feet, or 61.8′, 38.2′
@@ -3585,7 +3649,8 @@ function updateSpecs() {
     ['Base side', ftS(SIDE) + ' × ' + ftS(SIDE) + (FIBSIDE ? fibOf(SIDE) : ' (100 ÷ Φ)') + '; one of ' + SIDE_STOPS.map(q => ftS(q[0])).join(' · ')],
     ['Height to apex', ftS(APEX) + ' above grade' + (FIBSIDE ? fibOf(APEX) + ', the next one down from the side' : ' (100 ÷ Φ²)') + (WY ? '; ' + ftr(APEX - WY) + ' above the walkway floor' : '')],
     ['Side ÷ apex', (SIDE / APEX).toFixed(4) + ' ≈ Φ from grade' + (WY ? '; ' + (SIDE / (APEX - WY)).toFixed(3) + ' from the walkway floor' : ', which is the walkway floor')],
-    ['Wall : path', ratioText() + (RATIOS[RIX][1] ? ' = 1 : ' + RATIOS[RIX][1] : '') + (RIX === RATIO0 ? ', as modeled (2 mm walls, 10 mm lanes)' : '') + '; the center court holds 13/89 of the side and the four walls and three lanes share the rest'],
+    ['Wall : path', ratioText() + (RATIOS[RIX][1] ? ' = 1 : ' + RATIOS[RIX][1] : '') + (XP ? '; each ' + ftin(XP.P) + ' of ring is a wall and a lane in that ratio, so the lines stay put when it changes' : (RIX === RATIO0 ? ', as modeled (2 mm walls, 10 mm lanes)' : '') + '; the center court holds 13/89 of the side and the four walls and three lanes share the rest')],
+    ['Floor plan', XP ? 'exact Φ: A–B ' + ftin(XP.m * Math.SQRT2) + ' : B–center ' + ftin((XP.H - XP.m) * Math.SQRT2) + ' : center–C ' + ftin(XP.H * Math.SQRT2) + ' on the main diagonal = φ : 1 : Φ (' + (XP.m / (XP.H - XP.m)).toFixed(4) + ' : 1 : ' + (XP.H / (XP.H - XP.m)).toFixed(4) + '); mouth and center room ' + ftin(XP.m) + ' square; ring pitch ' + ftin(XP.P) + ' (Φ × side ÷ 12); diagonals ' + ftin(XP.q) + ' apart along the floor, ' + ftin(XP.P) + ' across. A built labyrinth can only get so close to Φ' : 'the study model: Fibonacci cubes, within 0.02 % of the golden section; Exact Φ is the other plan under Form'],
     ['Walls, lanes', 'walls ' + ftin(WALL_T) + ' thick (the diagonals too), ring lanes ' + ftin(LANE) + ' clear' + (narrow ? ', under 36″: a garden labyrinth, walked single file' : '') + '; center court ' + ftin(2 * COURT) + ' square'],
     ['Study model', '89 mm; ' + (SIDE / 89).toFixed(4) + ' ft per mm in plan, ' + (APEX / 55).toFixed(4) + ' in height' + (SIX === SIX0 ? ' (both ≈ Φ)' : '')],
     ['Colonnade tiers', tierTops() + ' above grade (' + $('#tierSet').selectedOptions[0].textContent.split(' · ')[0].toLowerCase() + '), on ' + sidesSpec() + (dead.length ? '; tier ' + dead.join(' and ') + ' too low to clear the wall cap, so no colonnade there' : '')], ['Base level', baseSpec()],
@@ -3612,7 +3677,7 @@ function updateSpecs() {
 }
 
 // ---------- UI ----------
-const KEYS = ['side', 'ratio', 'tierSet', 'sides', 'base', 'time', 'season', 'stone', 'metal', 'facing', 'pattern', 'infill', 'roof', 'roofCover', 'skirt', 'spire', 'spireT', 'fountain', 'phiMark', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg', 'tCornerStatue'];
+const KEYS = ['side', 'ratio', 'floorPlan', 'tierSet', 'sides', 'base', 'time', 'season', 'stone', 'metal', 'facing', 'pattern', 'infill', 'roof', 'roofCover', 'skirt', 'spire', 'spireT', 'fountain', 'phiMark', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg', 'tCornerStatue'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { secStates(); } catch (e) {} try { const o = { heights: TIERS.map(t => t[1]) }; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); localStorage.setItem('phiSquare1', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -3741,7 +3806,7 @@ function secStates() {
   const set = (k, t) => { const x = $('#st' + k); if (x && x.textContent !== t) { x.textContent = t; x.title = t; } };
   const pv = el('preset').value;
   set('Presets', pv.startsWith('n:') || pv.startsWith('u:') ? hd(ot('preset')) : 'Your own settings');
-  set('Form', ftS(SIDE) + ' · ' + ratioText() + ' · ' + (el('sides').value === 'four' ? 'rising on all sides' : 'rising N and W'));
+  set('Form', ftS(SIDE) + ' · ' + ratioText() + (XP ? ' · exact Φ' : '') + ' · ' + (el('sides').value === 'four' ? 'rising on all sides' : 'rising N and W'));
   set('Canopy', hd(ot('roof')).toLowerCase() + ' · ' + (spireOn() ? 'spire' : 'no spire'));
   set('Marks', { cascade: 'cascade', modeled: 'as modeled', dry: 'dry' }[el('fountain').value] + ' · ' + { refined: 'refined steps', obelisk: 'obelisk', modeled: 'as modeled' }[el('phiMark').value]);
   set('Style', hd(ot('stone')) + ' · ' + hd(ot('metal')) + (el('infill').value === 'open' ? '' : ' · ' + hd(ot('infill')).toLowerCase()));
@@ -3768,8 +3833,15 @@ function syncForm() {
   $('#baseNote').textContent = ratioNote();
   $('#sideV').textContent = ftS(SIDE) + (FIBSIDE ? ' · Fibonacci' : ' · 100 ÷ Φ');
   $('#ratioV').textContent = ratioText() + (RATIOS[RIX][1] ? ' · ' + RATIOS[RIX][1] : '');
+  $('#planNote').textContent = planNoteText();
   $('#layoutNote').textContent = 'Apex ' + ftS(APEX) + ', plaza ' + ftS(PLAZA) + ' (the Fibonacci numbers either side' + (FIBSIDE ? '' : ', near enough: 100 ÷ Φ² and 100') + '). Walls ' + ftin(WALL_T) + ', lanes ' + ftin(LANE) + ', center court ' + ftin(2 * COURT) +
     (canon() ? ': the study model, 2 mm walls and 10 mm lanes.' : SIX === SIX0 ? '.' : ', held at 13/89 of the side.') + (LANE < 3 ? ' Lanes under 36″: a garden labyrinth, walked single file.' : '') + (capOn() ? '' : ' The wall caps are under 1′, so the globes, bay statues, chimes and planters are left out.');
+}
+// the floor plan's note: what each plan is, and that no building is built to Φ exactly
+function planNoteText() {
+  if (!XP) { const dl = diagLanes(); return 'The study model, built in 89 mm cubes on Fibonacci numbers: its lines sit within 0.02 % of the golden section, but its diagonal lanes (' + ftin(dl[0]) + ' to ' + ftin(dl[1]) + ') are narrower than the ring lanes (' + ftin(LANE) + '). Exact Φ draws every line from Φ and makes the whole path one width.'; }
+  const m = XP.m, bo = XP.H - m;
+  return 'Every line from Φ. Along the main diagonal A to B to the center to C is φ : 1 : Φ (B is ' + ftin(bo) + ' from the center on each axis); the mouth and the center room are one square of ' + ftin(m) + ' (side ÷ 2Φ²); the rings stand ' + ftin(XP.P) + ' apart (Φ × side ÷ 12), which is one bay; and the diagonals are as wide across as the ring lanes (' + ftin(LANE) + ' clear), so the neck, the tail and the lanes are one width. That moves the diagonals out and two wall ends with them. A built labyrinth can only get so close to Φ: stone comes in whole sizes, joints and tolerances move a line by an inch or more, and the walls have thickness.';
 }
 function matchTierSet() { const d = TIERS.map(t => t[1]); return Object.keys(TIER_SETS).find(k => TIER_SETS[k].every((v, i) => Math.abs(v - d[i]) < 1e-3)) || 'custom'; }
 // a new base level moves the floor: the route, the base, the monument and the people follow
@@ -3781,7 +3853,7 @@ function setForm() {
 function designNotes() {
   const name = id => $('#' + id).selectedOptions[0].textContent, o = openings();
   return ['Square Labyrinth · design notes',
-    'Plan: ' + ftS(SIDE) + ' × ' + ftS(SIDE) + ', spire ' + ftS(APEX) + ' (side : apex ≈ Φ), plaza ' + ftS(PLAZA) + '; four square rings, three diagonals from the open corner',
+    'Plan: ' + ftS(SIDE) + ' × ' + ftS(SIDE) + ', spire ' + ftS(APEX) + ' (side : apex ≈ Φ), plaza ' + ftS(PLAZA) + '; four square rings, three diagonals from the open corner' + (XP ? ' · exact Φ plan (mouth and center room ' + ftin(XP.m) + ' square, rings ' + ftin(XP.P) + ' apart, diagonal lanes as wide as the ring lanes; no building is built to Φ exactly)' : ' · study model plan'),
     'Wall : path ' + ratioText() + (RATIOS[RIX][1] ? ' (' + RATIOS[RIX][1] + ')' : '') + ' · walls ' + ftin(WALL_T) + ' · ring lanes ' + ftin(LANE) + (LANE < 3 ? ' (under 36″: a garden labyrinth, walked single file)' : '') + ' · center court ' + ftin(2 * COURT),
     'Colonnade tiers: ' + tierTops() + ' above grade (' + name('tierSet').split(' · ')[0].toLowerCase() + ') on ' + ($('#sides').value === 'four' ? 'all four sides' : 'the north and west sides') + ' · ' + name('infill'),
     'Base: ' + baseSpec() + ' · ' + ratioNote(),
@@ -3803,13 +3875,15 @@ function designNotes() {
 // A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-square-labyrinth', MYKEY = 'phiSquare1.presets', MY_MAX = 30;
-const CFG_SEL = ['tierSet', 'sides', 'base', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'roofCover', 'skirt', 'spire', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'facing', 'pattern', 'fountain', 'phiMark', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'rainRate'];
+const CFG_SEL = ['floorPlan', 'tierSet', 'sides', 'base', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'roofCover', 'skirt', 'spire', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'facing', 'pattern', 'fountain', 'phiMark', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'rainRate'];
 const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', spSculpt: 'tSpSculpt', spBeacon: 'tSpBeacon', spWater: 'tSpWater', spSolar: 'tSpSolar', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg', cornerStatue: 'tCornerStatue' };
-const CFG_DEFAULT = { side: 144, ratio: RATIO0, tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', roofCover: 'all', oculus: true, skirt: 'off', spire: 'stepped', spireT: 1, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', facing: 'metal', pattern: 'ashlar', fountain: 'cascade', phiMark: 'refined', cornerStatue: false, bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', rainRate: '1', glow: 50, plaqueText: '', time: 14, season: '80' };
+const CFG_DEFAULT = { side: 144, ratio: RATIO0, floorPlan: 'model', tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', roofCover: 'all', oculus: true, skirt: 'off', spire: 'stepped', spireT: 1, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', facing: 'metal', pattern: 'ashlar', fountain: 'cascade', phiMark: 'refined', cornerStatue: false, bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', rainRate: '1', glow: 50, plaqueText: '', time: 14, season: '80' };
 // Named designs that show the range of the square. Each is a full design: whatever it leaves out comes from CFG_DEFAULT.
 const PRESETS = {
   default: { label: 'Default', note: 'Gold leaf and white marble, open colonnades, the open corner to the southeast with its stylized cascade and a refined Phi mark, at 38° N on an equinox afternoon.',
     cfg: { side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false } },
+  exact: { label: 'Exact Φ plan', note: 'The default design on the floor plan drawn to the golden ratio: A to B to the center to C is φ : 1 : Φ, the mouth and the center room are one square, and the diagonal lanes are as wide as the ring lanes.',
+    cfg: { floorPlan: 'exact', side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false } },
   classic: { label: 'Classic · as modeled', note: 'The monument as the 89 mm study model drew it: travertine and bronze, tiers rising on the north and west, open sky, open colonnades, a raised plinth, the sunflower floor 34 · 55, the marks and the corner fountain as modeled.',
     cfg: { stone: 'travertine', metal: 'bronze', side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'modeled', phiMark: 'modeled', facing: 'metal', cornerStatue: false } },
   pyramid: { label: 'Four-sided pyramid', note: 'Tier tops 13 · 21 · 34 · 55 on all four sides, so the colonnades step up like the faces of a pyramid; limestone and brass, orange banners and chimes, the sunflower floor 55 · 89.',
@@ -3875,6 +3949,7 @@ function applyConfig(c) {
   // a design without a side or a ratio is the 144′ model at 1 : 5; without a spire, the stepped spire matching the walls (as before S21)
   if (c.spire === undefined) $('#spire').value = 'stepped';
   // a design from before S22 has the marks as modeled, metal pillars and no figure on the open-corner mark unless it had bay statues
+  if (c.floorPlan === undefined) $('#floorPlan').value = 'model';   // a design from before the exact plan is on the study model's plan
   if (c.roofCover === undefined) $('#roofCover').value = 'all';
   if (c.fountain === undefined) $('#fountain').value = 'modeled';
   if (c.phiMark === undefined) $('#phiMark').value = 'modeled';
@@ -3882,10 +3957,10 @@ function applyConfig(c) {
   if (c.cornerStatue === undefined) $('#tCornerStatue').checked = $('#niche').value !== 'none';
   if ($('#spire').value === 'none') SP_PARTS.forEach(id => { $('#' + id).checked = false; });
   SPT = c.spireT ?? 1;
-  const six0 = SIX; $('#side').value = sideIx(c.side ?? 144); $('#ratio').value = c.ratio ?? RATIO0; setLayout(+$('#side').value, +$('#ratio').value);
+  const six0 = SIX, xp0 = !!XP; $('#side').value = sideIx(c.side ?? 144); $('#ratio').value = c.ratio ?? RATIO0; setLayout(+$('#side').value, +$('#ratio').value);
   if (c.heights) setTops(c.heights); else if (TIER_SETS[$('#tierSet').value]) setTops(TIER_SETS[$('#tierSet').value]);
   setInlay(); applyMaterials();
-  if (SIX !== six0) { buildSite(); buildTrees(); setShadowBox(); }
+  if (SIX !== six0 || !!XP !== xp0) { buildSite(); buildTrees(); setShadowBox(); }
   syncForm(); setForm(); setBearing(); updateSun();
   if (walk) stopWalk(); else goView(current);
   save();
@@ -4066,14 +4141,15 @@ function bindUI() {
   // Base side and Wall : path (S20): a new layout rebuilds the plan, the route, the base, the plaza when the side changes, and the views
   let relayT = 0;
   const relayout = () => { cancelAnimationFrame(relayT); relayT = requestAnimationFrame(() => busy(() => {
-    const set = $('#tierSet').value, kh0 = KH, tops = TIERS.map(t => t[1]), six0 = SIX;
+    const set = $('#tierSet').value, kh0 = KH, tops = TIERS.map(t => t[1]), six0 = SIX, xp0 = !!XP;
     setLayout(+$('#side').value, +$('#ratio').value);
     setTops(TIER_SETS[set] || cleanHeights(tops.map(t => t * KH / kh0), SIX));
-    if (SIX !== six0) { buildSite(); buildTrees(); setShadowBox(); }
+    if (SIX !== six0 || !!XP !== xp0) { buildSite(); buildTrees(); setShadowBox(); }
     if (walk) stopWalk(true); setForm(); if (current !== 'plan') goView(current === 'walk' ? 'aerial' : current); else goView('plan'); updateSun(); save(); })); };
   // Wall : path previews its ratio while dragged and builds on release (S25)
   $('#ratio').addEventListener('input', () => { const k = RATIOS[+$('#ratio').value]; $('#ratioV').textContent = '1 : ' + (Number.isInteger(k[0]) ? k[0] : k[0].toFixed(2)) + (k[1] ? ' · ' + k[1] : ''); });
   $('#ratio').addEventListener('change', relayout);
+  $('#floorPlan').addEventListener('change', relayout);   // the floor plan: the same sizes on the study model's lines or the exact Φ ones
   $('#side').addEventListener('input', () => { const q = SIDE_STOPS[+$('#side').value]; $('#sideV').textContent = ftS(q[0]); });
   $('#side').addEventListener('change', relayout);
   $('#base').addEventListener('change', () => busy(() => { if (walk) stopWalk(true); setForm(); if (current !== 'plan') goView(current === 'walk' ? 'aerial' : current); updateSun(); save(); }));
