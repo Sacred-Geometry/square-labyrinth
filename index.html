@@ -4002,7 +4002,8 @@ const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout
 const PERF = {};
 const timed = (k, f) => function (...a) { const t = performance.now(), r = f.apply(this, a); const end = () => { PERF[k] = Math.round(performance.now() - t); }; r && r.then ? r.then(end) : end(); return r; };
 // Shader warm-up: one hidden copy of every material, plain and instanced, compiled with the scene's lights once the first frame is up,
-// so the first change of a select doesn't stall on a shader.
+// so the first change of a select doesn't stall on a shader. three.js recompiles every lit material when the number of lights changes,
+// so it is also compiled with one more point light (a lit center piece or the beacon) and with the night set (the torch lights and the uplights).
 async function warmShaders() {
   if (!renderer.compileAsync) return;
   const w = new THREE.Scene(), g = new THREE.BoxGeometry(0.01, 0.01, 0.01);
@@ -4011,8 +4012,13 @@ async function warmShaders() {
     if (m.isPointsMaterial) { w.add(new THREE.Points(g, m)); continue; }
     const a = new THREE.Mesh(g, m), b = new THREE.InstancedMesh(g, m, 1); a.receiveShadow = b.receiveShadow = true; a.castShadow = b.castShadow = true; w.add(a, b);
   }
-  try { await renderer.compileAsync(w, camera, scene); } catch (e) {}
-  g.dispose();
+  const extra = new THREE.PointLight('#000', 0), night = () => (REF.torchLights || []).concat(REF.ups || []).filter(l => !l.visible);
+  const compile = async () => { try { await renderer.compileAsync(w, camera, scene); } catch (e) {} await new Promise(r => idle(r)); };
+  await compile();
+  scene.add(extra); await compile(); scene.remove(extra);
+  if (GFX_KEY === 'fast') { g.dispose(); return; }   // Fast keeps the memory: no night variants
+  const off = night(); off.forEach(l => { l.visible = true; }); await compile(); scene.add(extra); await compile(); scene.remove(extra); off.forEach(l => { l.visible = false; });
+  g.dispose(); invalidate();
 }
 // Graphics (S25): pixel ratio, shadow map and filter, MSAA, soft shadows and the particle counts
 function setGfx(k, first) {
