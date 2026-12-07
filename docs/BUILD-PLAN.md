@@ -33,7 +33,7 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 
 ## 7 Dec round · Trim, clarity, speed, walkways, people, marks
 - [x] S23 Trim pillars and beams to the canvas canopy (Sonnet · medium)
-- [ ] S24 Settings in collapsible sections, new view order and a clarity edit (Sonnet · high)
+- [x] S24 Settings in collapsible sections, new view order and a clarity edit (Sonnet · high)
 - [ ] S25 Faster first load and faster settings (Opus · high)
 - [ ] S26 Stairs, upper walkways and Walk up (Opus · high)
 - [ ] S27 Lifelike people and rendering (Sonnet · high)
