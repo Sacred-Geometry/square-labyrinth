@@ -1,18 +1,15 @@
 # Handoff · square-labyrinth
 
-Updated 6 Dec 2026, end of S22 (last step of phase 3).
+Updated 7 Dec 2026, end of S24.
 
 ## State
-`index.html` is the circular's v1.0 shell with the square: parapets, three diagonals, colonnade tiers (tops, sides, base level, side and wall : path are settings), the styled marks, spire (or none), canopy and spire program, water and fire, wind, plasma, planting, statues, floor inlays, your own image, plaque and banner pictures. Seven views and Walk the path, both sheet tabs, eleven named presets plus My presets, Copy/Paste JSON, Export PNG.
+`index.html` is the circular's v1.0 shell with the square: parapets, three diagonals, colonnade tiers, styled marks, spire (or none), canopy and spire program, water and fire, wind, plasma, planting, statues, floor inlays, your own image, plaque and banner pictures. Seven views and Walk the path, both sheet tabs, eleven named presets plus My presets, Copy/Paste JSON, Export PNG.
 
-## This session (S22)
-- **Marks:** each keeps its Fibonacci cap (open corner apex ÷ Φ³ = 21′, Phi mark apex ÷ Φ² = 34′) and nothing stands past it. Corner fountain select: Stylized cascade (bronze lip, weir and clear curtain at every step, a golden-square pool of side ÷ Φ⁶ = 8′ clear of the route, eight laminar jets, lights under the water after dusk, no point light added) · As modeled · Dry. Phi mark style: Refined steps · Obelisk · As modeled. "Point B" is now "Phi mark" in the UI.
-- **Corner statue:** a tick, off by default; the figure replaces the top step (13′ block + 8′ figure = 21′).
-- **Materials:** pickers renamed (Stone · floors and low walls; Metal · ribs, rails and details); new Pillars and beams (metal, same as the walls, or a marble/granite/travertine/basalt/onyx veneer, joints every Φ ft on posts, beams and spire piers).
-- **Canopy covers** (added at the owner's request): Follow the colonnades puts glass or canvas over the north and west faces only when only those sides rise; the south and east half is open to the sky (skirt without portals, Rain view adjusted).
-- **Presets:** all name the S20–S22 keys; new Courtyard 55′, Garden 21′, Marble colonnade, Golden canvas pyramid. A preset on another side or tier set now drops `heights` (the Four-sided and Glass presets had been loading the model's heights instead of 13 · 21 · 34 · 55).
-- Specs, Copy design notes and the JSON round trip cover every new control; old designs load as modeled marks, metal pillars, whole canopy.
-- Phase-3 audits: NVIDIA and OpenRouter Nemotron (non-reasoning) read the marks and facing code: no issue. Heavier models (Ultra, GLM, Kimi, Gemma) truncated, timed out or were rate-limited. The half-canopy edit was not audited.
+## This session (S24)
+- **Dock:** only the views (Aerial · Elevation · Eye level · Approach · Entrance · Center · Plan · Rain · Walk the path) and the sun (time, season). People, Labels, Plaza trees, Soft shadows and Colonnade infill moved into the sheet.
+- **Design tab:** nine `<details class="sec">` sections (Presets and saving open by default, Form, Canopy and spire, Marks and fountain, Style, Art and images, Elements, Site and sun, Show), open state kept in `localStorage` (`phiSquare1.sections`), Expand all / Collapse all, a one-line state on each closed section. Show holds every plain tick box in labelled groups. Copy design notes moved up to Presets.
+- **Clarity edit:** labels cut to four words or fewer; every note is a short line plus an ⓘ button (`button.info`, `aria-expanded`, Esc or a second click closes) that opens the full tightened text (`p.more`). Dynamic notes keep their ids and update inside it; the button turns red when the text holds a warning. Plan & specs: About, the golden ratio and Credits sit behind More.
+- Every element id kept. Checked: JSON round trip over all eleven presets, no console errors, nothing wider than the sheet at 375 px, Design tab closed fits 1280×720 and 375×667. Section list and ⓘ component names are in `AGENTS.md` for the circular port.
 
 ## Known problems
 - The spire hiding the inlay and the small kinetic rotors apply only with the spire on; Spire: None shows the inlay whole and the center piece at full size.
@@ -22,4 +19,4 @@ Updated 6 Dec 2026, end of S22 (last step of phase 3).
 - Carried over: small sides (ramp past the plaza, the channel meets landings, human-scale pieces look large, the plinth drops the low tiers); diagonals off 45° away from 1 : 5; Approach above eye level; no canopy sun shadow; plan view lacks the plaque.
 
 ## Next
-S17 again (README and SEO, Haiku · low), then S18 release (owner).
+S25 faster first load and faster settings (Opus · high). S17 (README and SEO) and S18 release are still open.
