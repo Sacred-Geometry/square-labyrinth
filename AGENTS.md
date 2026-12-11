@@ -68,6 +68,7 @@ The square is rebuilt on the circular's finished page instead of porting feature
 - No build step. `index.html` holds the HTML, CSS and an ES-module script. three.js 0.170.0 loads from jsDelivr through an import map. Textures are procedural (canvas). The only binaries are the compressed glTF statues in `statues/` (original, CC0) and the social preview image.
 - Units are feet. World axes: x east, y up, z south. Plan angles are degrees counterclockwise from east. Everything sits in the `world` group, which rotates for the Entrance faces setting; the sun does not.
 - The golden ratio leads. New measures should be Fibonacci numbers or powers of Φ where reasonable, and the specs list should say so. Write Φ in capitals (1.618); 1/Φ is 0.618.
+- The sky is a sphere with its depth at `w * 0.99999` and the clear colour follows the fog (`setupSky()`, `updateSun()`). Do not go back to Sky.js's box on the far plane: on some GPUs it drops out in black blocks. Never leave the clear colour black.
 - Design changes rebuild the `monument` group in `buildMonument()`; palette and visibility changes don't.
 - Keep it fast on phones: merge geometry, instance repeats, and render only when something changes or animates.
 - No study-model STLs or other print files in this repo. The old STL was removed from `main` and is purged from history in S4.
