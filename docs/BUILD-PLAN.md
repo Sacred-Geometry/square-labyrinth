@@ -39,8 +39,15 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 - [ ] S26 Stairs, upper walkways and Walk up (Opus · high)
 - [ ] S27 Lifelike people and rendering (Sonnet · high)
 - [ ] S28 Obelisk Phi mark, golden spiral fountain and a Marks view (Sonnet · high; milestone: run the outside audits after)
+- [x] 11 Dec owner notes: top-right blink fix, posts and beams to the end of every wall on four sides, exact-plan joints and corners, Exact starts at 1 : 10/Φ, plan PNG and SVG (outside the numbered steps)
 
 Note: circular-labyrinth gets matching steps (its S23 to S26 copy S24 to S27 here; its S25 is the upper walkways).
+
+## 11 Dec round · Roofs and backgrounds
+- [ ] S29 Ivy canvas roof on wooden trusses, fully grown in summer (Sonnet · high; the circular ports it as its S29)
+- [ ] S30 Background picker: beach, city park, mountains, forest, desert, lake with gondolas, museum (Sonnet · high; built on the circular first, the square ports it)
+
+Note: S26 (stairs, upper walkways, Walk up) is built here first and ported to the circular's S25.
 
 ## Phase 5 · Share and publish
 - [x] S17 README, social preview and SEO pass (Haiku · low)
