@@ -37,13 +37,13 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#a9bccd}
 body{color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
-#view{position:fixed;inset:0}
+#view{position:fixed;inset:0;isolation:isolate}   /* the canvas keeps its own layer, so the frosted panels over it do not blink as it redraws */
 #view canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 #labels{position:fixed;inset:0;pointer-events:none}
 .tag{font:500 13px/1.2 Figtree,system-ui,sans-serif;color:#1d1a16;background:rgba(250,248,244,.86);padding:4px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .tag b{font-weight:600;color:#7a4e22}
 .dim{background:#1d1a16;color:#faf8f4}
-.glass{background:var(--panel);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.16)}
+.glass{will-change:transform;background:var(--panel);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.16)}
 #title{position:fixed;top:16px;left:16px;max-width:430px;padding:16px 52px 14px 20px}
 #title p{margin:0}
 .x{position:absolute;top:8px;right:8px;min-height:36px;width:36px;padding:0;font-size:20px;line-height:1;border-radius:9px}
@@ -69,8 +69,10 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--on);color:
 #timeLbl{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;min-width:64px;white-space:nowrap}
 .tog{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px;padding:0 4px;cursor:pointer;white-space:nowrap}
 .tog input{width:18px;height:18px;accent-color:#8a5a2b}
-#sheet{position:fixed;top:16px;right:16px;bottom:96px;width:380px;overflow-y:auto;overflow-x:hidden;padding:18px 20px 22px;transform:translateX(0);transition:transform .35s ease,opacity .35s}
-#sheet.off{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
+#sheet{position:fixed;top:16px;right:16px;bottom:96px;width:380px;overflow-y:auto;overflow-x:hidden;padding:18px 20px 22px;transform:translateX(0);transition:transform .35s ease,opacity .35s,visibility 0s}
+/* the big sheet is nearly opaque, so it has no backdrop blur (a large blur over a canvas that redraws every frame blinked the top right of the page); closed, it is not drawn at all */
+#sheet.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:light-dark(rgba(250,248,244,.97),rgba(26,24,21,.96))}
+#sheet.off{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none;visibility:hidden;transition:transform .35s ease,opacity .35s,visibility 0s .35s}
 #sheet h2{font:600 18px/1.2 Cinzel,Georgia,serif;margin:22px 0 10px}
 .shHead{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-18px;z-index:2;margin:-18px -20px 0;padding:18px 20px 10px;background:light-dark(#faf8f4,#1a1815);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
 #sheetClose{width:44px;padding:0;flex:none;display:grid;place-items:center}
@@ -709,7 +711,7 @@ const FIBS = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233];
 // Base side (S20): six stops. The apex is the next Fibonacci number down, so side : apex stays Φ; the plaza is the next one up. 61.8 = 100 ÷ Φ.
 const SIDE_STOPS = [[21, 13, 34], [34, 21, 55], [55, 34, 89], [100 / PHI, 100 / PHI ** 2, 100], [89, 55, 144], [144, 89, 233]], SIX0 = 5;
 // Wall : path, the circular's stops; 1 : 5 is the study model's 2 mm walls and 10 mm lanes.
-const RATIOS = [[3, ''], [4, ''], [PHI ** 3, 'Φ³'], [5, ''], [6, ''], [10 / PHI, '10/Φ'], [PHI ** 4, 'Φ⁴'], [7, ''], [8, '']], RATIO0 = 3;
+const RATIOS = [[3, ''], [4, ''], [PHI ** 3, 'Φ³'], [5, ''], [6, ''], [10 / PHI, '10/Φ'], [PHI ** 4, 'Φ⁴'], [7, ''], [8, '']], RATIO0 = 3, RATIO_X = 5;   // 1 : 5 as modeled; 1 : 10/Φ is where the exact plan starts (11 Dec fixes)
 // SIDE, HALF, APEX, PLAZA (and PLZ, its half): the live sizes. KP scales plan (side ÷ 144), KH heights (apex ÷ 89).
 // WALL_T, LANE: wall thickness and ring lane width; PS is half a wall (the study model's 1 mm at 144′ · 1 : 5), HS the model's 1 mm in height.
 let SIDE, HALF, APEX, PLAZA, PLZ, SIX = SIX0, RIX = RATIO0, KP = 1, KH = 1, FIBSIDE = true, COURT, WALL_T, LANE, BAY, POST, PS, HS, CAPK = 1;
@@ -795,10 +797,35 @@ function exactPlan(S, r) {
   const bx = beta + t / 2 - t / R2;                                      // the Phi mark's west face lies on the neck's wall face
   const walls = [[-H, H, H - t, H], [-H, -H + t, -H, H - t], [H - t, H, -(beta + t / 2), H - t], [-H + t, beta + t / 2, -H, -H + t]];   // north, west, east, south: the perimeter
   if (H - t - (bx + 2.5 * t) > 0.05) walls.push([bx + 2.5 * t, H - t, -beta - t / 2, -beta + t / 2]);   // the stub from the Phi mark to the east wall
-  walls.push([-E(1), E(1), E(1) - t, E(1)], [-E(1), -E(1) + t, -E(1) + t, E(1) - t], [-E(1) + t, -q + t / R2 + E(1) - t, -E(1), -E(1) + t], [E(1) - t, E(1), yf1, E(1) - t]);
-  walls.push([-E(2), E(2), E(2) - t, E(2)], [-E(2), -E(2) + t, -E(2) + t, E(2) - t], [-E(2) + t, xe2, -E(2), -E(2) + t], [E(2) - t, E(2), q - t / R2 - (E(2) - t), E(2) - t]);
+  walls.push([-E(1), E(1), E(1) - t, E(1)], [-E(1), -E(1) + t, -E(1) + t, E(1) - t], [-E(1), -q + t / R2 + E(1) - t, -E(1), -E(1) + t], [E(1) - t, E(1), yf1, E(1) - t]);   // the south wall starts at the corner, so the corner square is wall
+  walls.push([-E(2), E(2), E(2) - t, E(2)], [-E(2), -E(2) + t, -E(2) + t, E(2) - t], [-E(2), xe2, -E(2), -E(2) + t], [E(2) - t, E(2), q - t / R2 - (E(2) - t), E(2) - t]);
   walls.push([-E(0), t / R2 + E(0) - t, -E(0), -E(0) + t], [-E(0), -E(0) + t, -E(0) + t, E(0) - t], [-E(0), q - t / R2 - (E(0) - t), E(0) - t, E(0)]);   // the center room: three walls, the east end open
   const diags = [[[rho(3) - q, -rho(3)], [rho(1) - q, -rho(1)]], [[beta, -beta], [rho(0), -rho(0)]], [[rho(2), q - rho(2)], [q - rho(0), rho(0)]]];   // the neck's outer wall, the main diagonal, the tail's
+  // The diagonals as polygons (11 Dec fixes): each end that joins a wall is run on into it and cut on the wall's faces, so the outline turns through the joint
+  // in one clean mitre with no notch and no overlap (a bar with square ends leaves a V-shaped gap on the outside of every turn). The wall ends were
+  // already placed so the inside corner is exact: the cut meets it. Half-planes are [nx, ny, c], keeping n·p ≤ c.
+  const clipP = (poly, [nx, ny, c]) => {
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i], u = poly[(i + 1) % poly.length], dp = nx * p[0] + ny * p[1] - c, du = nx * u[0] + ny * u[1] - c;
+      if (dp <= 1e-9) out.push(p);
+      if ((dp < -1e-9 && du > 1e-9) || (dp > 1e-9 && du < -1e-9)) { const k = dp / (dp - du); out.push([p[0] + (u[0] - p[0]) * k, p[1] + (u[1] - p[1]) * k]); }
+    }
+    return out.filter((p, i) => { const o = out[(i + 1) % out.length]; return Math.hypot(p[0] - o[0], p[1] - o[1]) > 1e-7; });
+  };
+  const bar = ([a, b], ea, eb, cuts) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy * t / 2, ny = ux * t / 2, a2 = [a[0] - ux * ea, a[1] - uy * ea], b2 = [b[0] + ux * eb, b[1] + uy * eb];
+    let poly = [[a2[0] + nx, a2[1] + ny], [b2[0] + nx, b2[1] + ny], [b2[0] - nx, b2[1] - ny], [a2[0] - nx, a2[1] - ny]];
+    for (const c of cuts) poly = clipP(poly, c);
+    let ar = 0; poly.forEach((p, i) => { const o = poly[(i + 1) % poly.length]; ar += p[0] * o[1] - o[0] * p[1]; });
+    return ar < 0 ? poly.reverse() : poly;   // counter-clockwise
+  };
+  const e1 = E(1) - q - t / R2, e0s = E(0) - t / R2, e0n = q - t / R2 - (E(0) - t), xw2 = E(2) - t, ext = 2 * t;   // x where each diagonal's inside face meets the wall it turns from
+  const diagP = [
+    bar(diags[0], 0, ext, [[-1, 0, -e1], [0, 1, -E(1) + t]]),          // the neck's outer wall: ends at ring 1's south wall (x ≥ its end, under its top face) and runs into the perimeter's south wall
+    bar(diags[1], ext, ext, [[0, -1, beta + t / 2], [-1, 0, -e0s], [0, 1, -E(0) + t]]),   // the main diagonal: from the Phi mark's bottom face to the center room's south wall
+    bar(diags[2], ext, ext, [[1, 0, xw2], [-1, 0, -e0n], [0, 1, E(0)]])     // the tail: from ring 2's east wall (its west face) to the center room's north wall
+  ];
   // the open-corner mark: arms a long, so the openings are one lane wide; the corner block is t square, the rest of an arm splits 2 : 1 : 1
   const a = m - P + t / 2, la = Math.max(0.1, (a - t) / 2), lb = Math.max(0.05, (a - t) / 4), by0 = -beta - t / 2, by1 = -beta + t / 2;
   const mk = [[H - t, H, -H, -H + t, 3], [H - t - la, H - t, -H, -H + t, 4], [H - t - la - lb, H - t - la, -H, -H + t, 5], [H - t - la - 2 * lb, H - t - la - lb, -H, -H + t, 6],
@@ -819,7 +846,7 @@ function exactPlan(S, r) {
   const lights = [];
   for (const k of [1, 2, 3]) for (const [sx, sy] of [[-1, -1], [-1, 1], [1, 1]]) lights.push([sx * (E(k) - 1.5 * t), sy * (E(k) - 1.5 * t)]);
   lights.push([beta - t, -(H - 1.5 * t)], [H - 1.5 * t, -(beta - t)], [H - 4.5 * t, -(H - 4.5 * t)]);
-  return { S, r, H, m, E0, P, t, w, q, E, rho, beta, walls, diags, markers: mk, basin: [H - 2 * t, H - t, -H + t, -H + 2 * t], lights, rin, rout, open0: beta + t / 2, open1: beta + P - t / 2, arm: a, yf1, xe2,
+  return { S, r, H, m, E0, P, t, w, q, E, rho, beta, walls, diags, diagP, markers: mk, basin: [H - 2 * t, H - t, -H + t, -H + 2 * t], lights, rin, rout, open0: beta + t / 2, open1: beta + P - t / 2, arm: a, yf1, xe2,
     tiers: [3, 2, 1, 0].map(rho), court: E0 - t, bx };
 }
 let XP = null;   // the exact plan's measures while it is the plan, else null
@@ -1410,6 +1437,33 @@ function boxSeg(list, ax, az, bx, bz, thick, yb, yt) {   // horizontal oriented 
   for (let i = 0; i < p.count; i++) { const lx = p.getX(i) + len / 2, y = p.getY(i) + (yb + yt) / 2, lz = p.getZ(i), ax2 = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); if (ay > 0.5) uv.setXY(i, lx, lz); else if (ax2 > 0.5) uv.setXY(i, lz, y); else uv.setXY(i, lx, y); }
   g.rotateY(Math.atan2(-dz, dx)); g.translate((ax + bx) / 2, (yb + yt) / 2, (az + bz) / 2); list.push(g); return g;
 }
+// a plan polygon (counter-clockwise, x east, y north) as a prism from yb to yt; the top and the sides get the boxes' UVs (feet)
+function prismP(list, poly, yb, yt) {
+  const pos = [], nor = [], uv = [], idx = [], n = poly.length;
+  const vert = (x, y, z, nx, ny, nz, u, v) => { pos.push(x, y, z); nor.push(nx, ny, nz); uv.push(u, v); return pos.length / 3 - 1; };
+  for (const [y, ny] of [[yt, 1], [yb, -1]]) {
+    const ids = poly.map(([x, py]) => vert(x, y, -py, 0, ny, 0, x, -py));
+    for (let i = 1; i < n - 1; i++) ny > 0 ? idx.push(ids[0], ids[i], ids[i + 1]) : idx.push(ids[0], ids[i + 1], ids[i]);
+  }
+  let run = 0;
+  for (let i = 0; i < n; i++) {
+    const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % n], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy); if (L < 1e-6) continue;
+    const nx = dy / L, nz = dx / L;   // the outward normal (plan (dy, −dx); world z = −y)
+    const q = [vert(ax, yb, -ay, nx, 0, nz, run, yb), vert(bx, yb, -by, nx, 0, nz, run + L, yb), vert(bx, yt, -by, nx, 0, nz, run + L, yt), vert(ax, yt, -ay, nx, 0, nz, run, yt)];
+    idx.push(q[0], q[2], q[1], q[0], q[3], q[2]); run += L;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  list.push(g); return g;
+}
+// a convex counter-clockwise polygon pulled in by d on every side (the joint inset of the walls)
+function insetP(poly, d) {
+  const n = poly.length, ln = poly.map(([ax, ay], i) => { const [bx, by] = poly[(i + 1) % n], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1; return { px: ax - dy / L * d, py: ay + dx / L * d, dx, dy }; });
+  return poly.map((_, i) => {
+    const A = ln[(i + n - 1) % n], B = ln[i], den = A.dx * B.dy - A.dy * B.dx;
+    if (Math.abs(den) < 1e-9) return [B.px, B.py];
+    const k = ((B.px - A.px) * B.dy - (B.py - A.py) * B.dx) / den; return [A.px + A.dx * k, A.py + A.dy * k];
+  });
+}
 function rod(list, a, b, w) { const len = a.distanceTo(b), g = new THREE.BoxGeometry(w, w, len); g.lookAt(new V3().subVectors(b, a)); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); list.push(g); }
 function meshOf(list, mat, cast = true) { const m = new THREE.Mesh(mergeGeometries(list, false), mat); m.castShadow = cast; m.receiveShadow = true; list.forEach(g => g.dispose()); return m; }
 const addMesh = (grp, list, mat, cast = true) => { if (list.length) grp.add(meshOf(list, mat, cast)); };
@@ -1611,7 +1665,7 @@ function colBays() {
     const S = [[p => [p, c], 0, 1, 1], [p => [-c, p], -1, 0, 1]];
     if (four) S.push([p => [p, -c], 0, -1, 0], [p => [c, p], 1, 0, 0]);
     S.forEach(([at, nx, ny, full], si) => {
-      const on = full ? pts : pts.filter(p => carried(...at(p)));
+      const on = full ? pts : sideOn(c, si, pts);
       if (!on.length) return;
       for (let i = 0; i < pts.length - 1; i++) {
         const p = pts[i], q = pts[i + 1]; if (p < on[0] || q > on[on.length - 1]) continue;
@@ -2936,6 +2990,21 @@ function carried(x, y) {   // a post here stands on a wall, a marker or a diagon
   if (onWall(x, y)) return true;
   return DIAGS.some(([a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) <= WALL_T / 2; });
 }
+// Posts on a south or east side with four rising sides (11 Dec fixes). A post stands where a wall, a marker or a diagonal carries a grid point, and now also at
+// the end of every wall run (inset by a post, so its face is flush with the wall end), so the beam reaches the end of each wall: before, it stopped at
+// the last grid point, and the last stretch of a wall (every free wall end on the exact plan) had no post or beam over it. Posts stay off the markers
+// and the open corner, and a run shorter than a post and a hand has none.
+function sideOn(c, si, pts) {
+  const at = si === 2 ? u => [u, -c] : u => [c, u], on = pts.filter(p => carried(...at(p))), lo = -c - POST, hi = c + POST, step = 0.125, runs = [];
+  let r0 = null, prev = lo;
+  for (let u = lo; u <= hi + 1e-9; u += step) { const w = wallAt(...at(u), 0.01); if (w && r0 === null) r0 = u; if (!w && r0 !== null) { runs.push([r0, prev]); r0 = null; } prev = u; }
+  if (r0 !== null) runs.push([r0, prev]);
+  for (const [a, b] of runs) {
+    if (b - a < 2 * POST + 0.3) continue;
+    for (const u of [a + POST, b - POST]) if (u > -c + POST && u < c - POST && on.every(p => Math.abs(p - u) >= 2 * POST - 0.01)) on.push(u);
+  }
+  return on.sort((p, q) => p - q);
+}
 // ---------- the marks (S22): the open-corner mark with its fountain, and the Phi mark ----------
 // Each mark keeps its Fibonacci cap from S20 (open corner apex ÷ Φ³, 21′ on the 144′ side; Phi mark apex ÷ Φ², 34′) and nothing stands past it:
 // the lip, the water, the jets, the finial and the figure all stay at or under the cap. Styles: the open-corner mark follows Corner fountain
@@ -3052,10 +3121,12 @@ function buildMonument() {
   const GP = $('#facing').value === 'metal' ? G.metal : G.facing;   // pillars and beams: the metal, or a stone veneer (S22)
   // parapet walls with coping (the first four are the perimeter, a curb in a sunken court); the three diagonals
   WALLS.forEach(([x0, x1, y0, y1], i) => { const t = i < 4 ? PT : PY; boxP(G.stone, x0 + INS, x1 - INS, y0 + INS, y1 - INS, WY - 0.02, t - CAP); boxP(G.stone, x0, x1, y0, y1, t - CAP, t); });
-  for (const [a, b] of DIAGS) {
+  DIAGS.forEach(([a, b], i) => {
+    const pg = XP && XP.diagP && XP.diagP[i];   // the exact plan's diagonals are polygons that turn through each joint in one mitre (11 Dec fixes)
+    if (pg) { prismP(G.stone, insetP(pg, INS), WY - 0.02, PY - CAP - 0.03); prismP(G.stone, pg, PY - CAP - 0.03, PY - 0.03); return; }
     boxSeg(G.stone, a[0], -a[1], b[0], -b[1], WALL_T - 2 * INS, WY - 0.02, PY - CAP - 0.03);
     boxSeg(G.stone, a[0], -a[1], b[0], -b[1], WALL_T, PY - CAP - 0.03, PY - 0.03);
-  }
+  });
   // colonnade tiers: posts on the bay grid, a 2 mm beam, infill between the posts. North and west as modeled; with all four sides the south and
   // east posts stand only where a wall, marker or diagonal carries them, the beams span the openings as lintels and stop short of the open corner
   const four = $('#sides').value === 'four';
@@ -3065,7 +3136,7 @@ function buildMonument() {
     const SIDES = [[p => [p, c], 1], [p => [-c, p], 1]];
     if (four) SIDES.push([p => [p, -c], 0], [p => [c, p], 0]);
     SIDES.forEach(([at, full], si) => {
-      const on = full ? pts : pts.filter(p => carried(...at(p)));
+      const on = full ? pts : sideOn(c, si, pts);
       if (!on.length) return;
       on.forEach(p => posts.add(at(p).join(',')));
       // the beam, each corner owned by one side: north both, west the southwest, south the southeast when it reaches it
@@ -3568,10 +3639,10 @@ function drawPlan() {
     if (WY < 0) for (let i = 1; i < stepsDown(); i++) { const t = HALF + i * TREAD_S; s.push(`<path d="M${f(OPEN0)} ${f(t)}H${f(OPEN1)}M${f(t)} ${f(OPEN0)}V${f(OPEN1)}" stroke="#b9ad99" stroke-width="${f(0.25 * z)}"/>`); }
   }
   WALLS.forEach(w => s.push(R(...w, '#b9ad99')));
-  DIAGS.forEach(([a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * PS, ny = dx / l * PS; s.push(poly([[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]], '#b9ad99')); });
+  DIAGS.forEach(([a, b], i) => { if (XP && XP.diagP) { s.push(poly(XP.diagP[i], '#b9ad99')); return; } const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * PS, ny = dx / l * PS; s.push(poly([[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]], '#b9ad99')); });
   TIERS.forEach(([c]) => { s.push(R(-c - POST, c + POST, c - POST, c + POST, '#7a4e22')); s.push(R(-c - POST, -c + POST, -c - POST, c + POST, '#7a4e22')); });
   if ($('#sides').value === 'four') TIERS.forEach(([c]) => {   // the south and east beams, from the first post that a wall carries to the last
-    const pts = GRID.filter(p => Math.abs(p) <= c + 1e-3), sp = pts.filter(p => carried(p, -c)), ep = pts.filter(p => carried(c, p));
+    const pts = GRID.filter(p => Math.abs(p) <= c + 1e-3), sp = sideOn(c, 2, pts), ep = sideOn(c, 3, pts);
     if (sp.length) s.push(R(sp[0] - POST, sp[sp.length - 1] + POST, -c - POST, -c + POST, '#7a4e22'));
     if (ep.length) s.push(R(c - POST, c + POST, ep[0] - POST, ep[ep.length - 1] + POST, '#7a4e22'));
   });
@@ -3841,7 +3912,7 @@ function syncForm() {
 function planNoteText() {
   if (!XP) { const dl = diagLanes(); return 'The study model, built in 89 mm cubes on Fibonacci numbers: its lines sit within 0.02 % of the golden section, but its diagonal lanes (' + ftin(dl[0]) + ' to ' + ftin(dl[1]) + ') are narrower than the ring lanes (' + ftin(LANE) + '). Exact Φ draws every line from Φ and makes the whole path one width.'; }
   const m = XP.m, bo = XP.H - m;
-  return 'Every line from Φ. Along the main diagonal A to B to the center to C is φ : 1 : Φ (B is ' + ftin(bo) + ' from the center on each axis); the mouth and the center room are one square of ' + ftin(m) + ' (side ÷ 2Φ²); the rings stand ' + ftin(XP.P) + ' apart (Φ × side ÷ 12), which is one bay; and the diagonals are as wide across as the ring lanes (' + ftin(LANE) + ' clear), so the neck, the tail and the lanes are one width. That moves the diagonals out and two wall ends with them. A built labyrinth can only get so close to Φ: stone comes in whole sizes, joints and tolerances move a line by an inch or more, and the walls have thickness.';
+  return 'Every line from Φ. Along the main diagonal A to B to the center to C is φ : 1 : Φ (B is ' + ftin(bo) + ' from the center on each axis); the mouth and the center room are one square of ' + ftin(m) + ' (side ÷ 2Φ²); the rings stand ' + ftin(XP.P) + ' apart (Φ × side ÷ 12), which is one bay; and the diagonals are as wide across as the ring lanes (' + ftin(LANE) + ' clear), so the neck, the tail and the lanes are one width. That moves the diagonals out and two wall ends with them. Selecting Exact moves Wall : path to 1 : 10/Φ, a wall about one seventh of the pitch; every other ratio still works and the lines do not move. The wall ends and the diagonals meet in one mitre at every ratio. A built labyrinth can only get so close to Φ: stone comes in whole sizes, joints and tolerances move a line by an inch or more, and the walls have thickness.';
 }
 function matchTierSet() { const d = TIERS.map(t => t[1]); return Object.keys(TIER_SETS).find(k => TIER_SETS[k].every((v, i) => Math.abs(v - d[i]) < 1e-3)) || 'custom'; }
 // a new base level moves the floor: the route, the base, the monument and the people follow
@@ -3882,8 +3953,8 @@ const CFG_DEFAULT = { side: 144, ratio: RATIO0, floorPlan: 'model', tierSet: 'ri
 const PRESETS = {
   default: { label: 'Default', note: 'Gold leaf and white marble, open colonnades, the open corner to the southeast with its stylized cascade and a refined Phi mark, at 38° N on an equinox afternoon.',
     cfg: { side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false } },
-  exact: { label: 'Exact Φ plan', note: 'The default design on the floor plan drawn to the golden ratio: A to B to the center to C is φ : 1 : Φ, the mouth and the center room are one square, and the diagonal lanes are as wide as the ring lanes.',
-    cfg: { floorPlan: 'exact', side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false } },
+  exact: { label: 'Exact Φ plan', note: 'The default design on the floor plan drawn to the golden ratio, walls to path 1 : 10/Φ: A to B to the center to C is φ : 1 : Φ, the mouth and the center room are one square, and the diagonal lanes are as wide as the ring lanes.',
+    cfg: { floorPlan: 'exact', side: 144, ratio: RATIO_X, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false } },
   classic: { label: 'Classic · as modeled', note: 'The monument as the 89 mm study model drew it: travertine and bronze, tiers rising on the north and west, open sky, open colonnades, a raised plinth, the sunflower floor 34 · 55, the marks and the corner fountain as modeled.',
     cfg: { stone: 'travertine', metal: 'bronze', side: 144, ratio: RATIO0, spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'modeled', phiMark: 'modeled', facing: 'metal', cornerStatue: false } },
   pyramid: { label: 'Four-sided pyramid', note: 'Tier tops 13 · 21 · 34 · 55 on all four sides, so the colonnades step up like the faces of a pyramid; limestone and brass, orange banners and chimes, the sunflower floor 55 · 89.',
@@ -4149,7 +4220,16 @@ function bindUI() {
   // Wall : path previews its ratio while dragged and builds on release (S25)
   $('#ratio').addEventListener('input', () => { const k = RATIOS[+$('#ratio').value]; $('#ratioV').textContent = '1 : ' + (Number.isInteger(k[0]) ? k[0] : k[0].toFixed(2)) + (k[1] ? ' · ' + k[1] : ''); });
   $('#ratio').addEventListener('change', relayout);
-  $('#floorPlan').addEventListener('change', relayout);   // the floor plan: the same sizes on the study model's lines or the exact Φ ones
+  // the floor plan: the same sizes on the study model's lines or the exact Φ ones. Exact starts at Wall : path 1 : 10/Φ (11 Dec fixes); going back to the model returns
+  // to 1 : 5 only if Wall : path is still where Exact put it
+  let ratioAuto = false;
+  $('#ratio').addEventListener('change', () => { ratioAuto = false; });
+  $('#floorPlan').addEventListener('change', () => {
+    const rv = $('#ratio'), ex = $('#floorPlan').value === 'exact';
+    if (ex && +rv.value === RATIO0) { rv.value = RATIO_X; ratioAuto = true; } else if (!ex && ratioAuto && +rv.value === RATIO_X) rv.value = RATIO0;
+    if (!ex) ratioAuto = false;
+    rv.dispatchEvent(new Event('input')); relayout();
+  });
   $('#side').addEventListener('input', () => { const q = SIDE_STOPS[+$('#side').value]; $('#sideV').textContent = ftS(q[0]); });
   $('#side').addEventListener('change', relayout);
   $('#base').addEventListener('change', () => busy(() => { if (walk) stopWalk(true); setForm(); if (current !== 'plan') goView(current === 'walk' ? 'aerial' : current); updateSun(); save(); }));
