@@ -7,7 +7,7 @@ Canonical notes for any coding agent. Claude Code reads them through CLAUDE.md. 
 **Square Labyrinth**: a single-file three.js rendering (`index.html`) of a 144′ × 144′ × 89′ public-park monument built on the golden ratio (144 : 89 ≈ Φ).
 Live: https://sacred-geometry.github.io/square-labyrinth/ (GitHub Pages, `main`, root).
 
-Sister site: [Sacred-Geometry/circular-labyrinth](https://github.com/Sacred-Geometry/circular-labyrinth) (89′ × 89′ × 34′), finished at v1.0 on 5 Dec 2026. Both use one page shell: the title block, the bottom dock, a side sheet with **Design** and **Plan & specs** tabs, and the same element ids, CSS and function names.
+Sibling site: [Sacred-Geometry/circular-labyrinth](https://github.com/Sacred-Geometry/circular-labyrinth) (89′ × 89′ × 34′), finished at v1.0 on 5 Dec 2026. Both use one page shell: the title block, the bottom dock, a side sheet with **Design** and **Plan & specs** tabs, and the same element ids, CSS and function names.
 
 ## The rebuild (ledger decision D6)
 
