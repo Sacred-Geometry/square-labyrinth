@@ -42,7 +42,7 @@ The square is rebuilt on circular-labyrinth's finished page (ledger decision D6)
 - [ ] S28 Obelisk Phi mark, golden spiral fountain and a Marks view (Sonnet · high; milestone: run the outside audits after)
 - [x] 11 Dec owner notes: top-right blink fix, posts and beams to the end of every wall on four sides, exact-plan joints and corners, Exact starts at 1 : 10/Φ, plan PNG and SVG (outside the numbered steps)
 - [x] 12 Dec owner notes, part 1: the title card says sibling site (the circular built spiral stairs, Inside the labyrinth and a flat top that day)
-- [ ] 12 Dec owner notes, part 2: spiral stairs (Stair style) and Inside the labyrinth on the exact Φ plan and at 1 : 3, ported from the circular (Opus · high)
+- [x] 12 Dec owner notes, part 2: spiral stairs (Stair style) and Inside the labyrinth on the exact Φ plan and at 1 : 3, ported from the circular (Opus · high)
 
 Note: circular-labyrinth gets matching steps (its S23 to S26 copy S24 to S27 here; its S25 is the upper walkways).
 
