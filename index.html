@@ -102,6 +102,7 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 .row input[type=text],.field input[type=text],#cfgBox{font:14px/1.3 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;width:100%}
 #cfgBox{display:block;min-height:96px;padding:10px 12px;margin:0 0 10px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .row button:disabled{opacity:.45;cursor:default}
+#views button:disabled{opacity:.4;cursor:default}
 .note{font-size:13px;color:var(--muted);margin:-6px 0 12px}
 /* S24 collapsible sections: details.sec > summary(.secName + .secState) + .secBody; the info button .info shows the full text in p.more (the circular copies these names) */
 .secTools{display:flex;justify-content:flex-end;gap:6px;margin:8px 0 6px}
@@ -288,6 +289,20 @@ a{color:var(--bronze)}
       </select></label>
     <div class="hint"><span class="hs">Where the walkway floor sits against grade.</span><button type="button" class="info" aria-expanded="false" aria-controls="baseNote" aria-label="More about base level" title="More">ⓘ</button></div>
     <p class="more" id="baseNote" hidden></p>
+    <label class="field"><span>Upper walkways</span>
+      <select id="upper" aria-describedby="upperNote">
+        <option value="off" selected>Off · the ground path only</option>
+        <option value="walls">On the wall tops · decks on the beams</option>
+        <option value="lanes">Over the lanes · a terrace on each tier</option>
+        <option value="prom">Outer promenade · round the outer colonnade</option>
+      </select></label>
+    <label class="field"><span>Rails</span>
+      <select id="rails" aria-describedby="upperNote">
+        <option value="wire" selected>Single wire hand-rail · 36″</option>
+        <option value="guard">Cable guard · 42″, cables under 4″ apart</option>
+      </select></label>
+    <div class="hint"><span class="hs">Stairs and decks on the colonnade beams; Walk up climbs them.</span><button type="button" class="info" aria-expanded="false" aria-controls="upperNote" aria-label="More about upper walkways" title="More">ⓘ</button></div>
+    <p class="more" id="upperNote" hidden></p>
     </div>
   </details>
   <details class="sec" id="secCanopy">
@@ -605,6 +620,7 @@ a{color:var(--bronze)}
       <li><i style="background:#c9a24a"></i>Markers and spire</li>
       <li><i style="background:#6fa8c0"></i>Corner pool, rills and channel</li>
       <li><i style="background:#e8823a"></i>Torch</li>
+      <li><i style="background:#e2d6bd;outline:1px solid #5d564b"></i>Upper decks and stairs</li>
       <li><i style="background:none;border-top:2px dashed #b8432a;height:0;margin-bottom:3px"></i>Walking route</li>
       <li><i style="background:#58b6d8"></i>In-ground light</li>
     </ul>
@@ -656,6 +672,7 @@ a{color:var(--bronze)}
     <button data-v="plan">Plan</button>
     <button data-v="rain">Rain</button>
     <button data-v="walk">Walk the path</button>
+    <button data-v="up" disabled>Walk up</button>
   </div>
   <div class="sep"></div>
   <div class="grp">
@@ -1247,6 +1264,12 @@ function makeLattice() {
   }
   return texOf(c, 3.236, false);
 }
+function makeBarGrate() {   // bar grating for the upper decks (S26), a 1 ft repeat: bearing bars every 1½″, cross bars every 4″, dark gaps between
+  const S = 96, c = cnv(S), x = c.getContext('2d'); x.fillStyle = '#2b2b2b'; x.fillRect(0, 0, S, S); x.fillStyle = '#fff';
+  for (let i = 0; i < 8; i++) x.fillRect(i * 12, 0, 4, S);
+  for (let j = 0; j < 3; j++) x.fillRect(0, j * 32, S, 4);
+  return texOf(c, 1);
+}
 function makeGrate() {
   const S = 64, c = cnv(S), x = c.getContext('2d'); x.fillStyle = '#4a4a46'; x.fillRect(0, 0, S, S); x.fillStyle = '#0c0d0e';
   for (let i = 0; i < 8; i++) x.fillRect(i * 8 + 2, 0, 4, S);
@@ -1571,6 +1594,7 @@ const M = {
   metal: new THREE.MeshStandardMaterial({}),
   accent: new THREE.MeshStandardMaterial({}),
   screen: new THREE.MeshStandardMaterial({ alphaTest: 0.5, side: THREE.DoubleSide }),
+  grate: new THREE.MeshStandardMaterial({}),   // the upper decks' bar grating (S26): opaque, the bars in the metal over dark gaps, so it reads at any distance
   dark: new THREE.MeshStandardMaterial({ color: '#2a2a28', metalness: 0.6, roughness: 0.5 }),
   drain: new THREE.MeshStandardMaterial({ metalness: 0.6, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   inlay: new THREE.MeshStandardMaterial({ roughness: 0.22, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
@@ -1605,7 +1629,7 @@ const M = {
   catchRing: new THREE.MeshBasicMaterial({ color: '#8fd6ff', transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
   catch: new THREE.MeshBasicMaterial({ color: '#38a9e0', transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
 };
-let METAL_VAR;
+let METAL_VAR, GRATE_MAP;
 // Stone and coursing pattern: the wall and floor textures. The metal's ink colours the spiral line in the spiral paving.
 // S25: the maps come from stoneAsync() (workers and a cache by key), so this returns a promise; a newer call wins over one still drawing.
 // The material keeps its shader when only the map changes (needsUpdate only when a map is added or taken away).
@@ -1644,9 +1668,9 @@ async function applyFacing() {
 }
 function applyMetal() {
   const P = METALS[$('#metal').value];
-  for (const k of ['metal', 'accent', 'screen', 'chime']) {
-    const src = k === 'screen' || k === 'chime' ? P.metal : P[k], m = M[k];
-    m.color.set(src.color); m.metalness = src.metalness; m.roughness = src.roughness; m.map = METAL_VAR; m.roughnessMap = METAL_VAR; m.needsUpdate = true;
+  for (const k of ['metal', 'accent', 'screen', 'chime', 'grate']) {
+    const src = k === 'screen' || k === 'chime' || k === 'grate' ? P.metal : P[k], m = M[k];
+    m.color.set(src.color); m.metalness = src.metalness; m.roughness = src.roughness; m.map = k === 'grate' ? GRATE_MAP : METAL_VAR; m.roughnessMap = k === 'grate' ? null : METAL_VAR; m.needsUpdate = true;
   }
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
@@ -1769,7 +1793,7 @@ function buildBanners(grp) {
   const G = [], R = [], out = { beams: 0, spire: 0 }; let n = 0;
   for (const b of colBays()) {
     const p = bayAt(b, 0, b.yt - 0.4, POST + 0.3), yTop = Math.min(b.yt - 0.4, capAt(p.x, p.z) - 0.3), L = Math.min(PHI4, yTop - WY - 1);   // hung under the canopy where the face is lower (S23)
-    if (L < 3.2) continue;
+    if (L < 3.2 || upperHit(p.x, -p.z, yTop - L, yTop)) continue;   // not where a stair or deck passes (S26)
     hangBanner(G, R, p.x, p.z, b.nx, -b.ny, yTop, PHI2, L, n++ * 2.39996); out.beams++;
   }
   if (spireOn()) for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
@@ -2148,7 +2172,7 @@ function capAt(x, z) {
   return C.f.eave - sk.t * (c - HALF);
 }
 const capSig = () => { capReset(); const C = capCtx(); return C ? JSON.stringify([C.f.s, C.f.eave, C.half, C.co, C.sk && [C.sk.t, C.sk.D, C.sk.pa, C.sk.pb], SIDE, WY]) : 'open'; };
-let CAPSIG = '';
+let CAPSIG = '', USIG = '';
 const underCap = (x, z, top, r = 0) => capAt(x, z) < top || (r > 0 && capAt(x - Math.sign(x) * r, z - Math.sign(z) * r) < top);   // would a piece reaching up to top (above grade) poke through the canopy here
 const faceAcc = () => ({ p: [], u: [] });
 const triF = (a, p, q, r, u, v, w) => { a.p.push(...p, ...q, ...r); a.u.push(...u, ...v, ...w); };
@@ -2896,6 +2920,7 @@ function buildShrubs(grp, S, g) {
 function buildPlanters(grp, S, g) {
   const r = rng(17), wP = 2 * PHI * CAPK, hT = CORN * CAPK, T = [], Sg = [], blobs = [], fl = [], tr = []; let nP = 0;
   for (const b of capOn() ? colBays() : []) {
+    if (upperHit(b.x, b.y, b.yt, b.yt + 1, 0)) continue;   // a deck stands on this beam (S26)
     const c = bayAt(b, 0, b.yt), alongX = b.ny !== 0, hl = PLANTER_L * CAPK / 2, hw = wP / 2, [x0, x1, z0, z1] = alongX ? [c.x - hl, c.x + hl, c.z - hw, c.z + hw] : [c.x - hw, c.x + hw, c.z - hl, c.z + hl];
     boxW(T, x0, x1, b.yt, b.yt + hT, z0, z1); boxW(Sg, x0 + 0.12, x1 - 0.12, b.yt + hT - 0.02, b.yt + hT + 0.04, z0 + 0.12, z1 - 0.12);
     const nb = 3;
@@ -2936,7 +2961,7 @@ function buildIvy(grp) {
   WALLS.forEach(([x0, x1, y0, y1], i) => { const t = i < 4 ? PT : PY, a = x1 - x0 > y1 - y0; run(a ? x0 : (x0 + x1) / 2, a ? (y0 + y1) / 2 : y0, a ? x1 : (x0 + x1) / 2, a ? (y0 + y1) / 2 : y1, WALL_T / 2 + 0.08, t, Math.min(2.5, t - WY - 0.3)); });
   for (const [a, b] of DIAGS) run(a[0], a[1], b[0], b[1], WALL_T / 2 + 0.08, PY, 2.5);
   const mk = (arr, mat, cols) => {
-    arr = arr.filter(([x, y, z, , s]) => !underCap(x, z, y + 0.8 * s + 0.4, 1.0 * s));   // under the canopy (S23)
+    arr = arr.filter(([x, y, z, , s]) => !underCap(x, z, y + 0.8 * s + 0.4, 1.0 * s) && !upperHit(x, -z, y - 0.2, y + 0.2, 0.15));   // under the canopy (S23), out of the decks (S26)
     if (!arr.length) return;
     const g = new THREE.PlaneGeometry(1, 1), im = new THREE.InstancedMesh(g, mat, arr.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
     arr.forEach(([x, y, z, ry, s, tilt], i) => { e.set(tilt || 0, ry, (r() - 0.5) * 0.6, 'YXZ'); q.setFromEuler(e); m4.compose(new V3(x, y, z), q, new V3(s, s, s)); im.setMatrixAt(i, m4); im.setColorAt(i, cols(col)); });
@@ -3110,14 +3135,323 @@ function waterCorner(grp) {
   upd(0); const pts = new THREE.Points(g, M.spray); pts.frustumCulled = false; grp.add(pts);
   addAnim((dt, t) => { upd(t); M.jet.opacity = 0.58 + 0.08 * Math.sin(t * 6); }, 'wet');
 }
+// ---------- upper walkways, stairs and Walk up (S26) ----------
+// D11. Upper walkways (Form): Off · On the wall tops · Over the lanes · Outer promenade. The decks are carried on the colonnade beams of the rising faces
+// (north and west; with all four sides the south and east too, from the corners up to where a beam stops at an opening or a mark stands in the way), at
+// each tier's beam top plus the deck (DECK_T). On the wall tops: a deck the width of the beam (2 × POST) on every tier line. Over the lanes: a terrace over
+// each ring lane, on the outer ring's beam and against the next ring's posts (each tier must stand at least as high as the one outside it). Outer promenade:
+// a Φ³ ft deck cantilevered outside the outer colonnade, with a stair up on the west and one down on the north.
+// Human scale does not scale: risers 7″ at most on 11″ treads, stairs 44″ wide (36″ where the lane is too narrow), a landing at least every 12′ of rise,
+// decks at least 36″ clear, 8′ clear over any lane or walk, and Φ⁴ ft (6′-10¼″) of headroom under the canopy (S23's capAt); nothing rises past its face.
+// The climb (on the wall tops, over the lanes) zigzags up the west face, like the stair on the face of a stepped pyramid: from the plaza beside the outer
+// colonnade to the first deck, then from each deck to the next beside the next ring's posts (on the terrace, or hung in the lane with a bridge from the wall-top
+// deck), each flight the other way. Inverted tiers fall to the center, so there is nothing to climb and the option greys out.
+// Rails on both sides of every stair and deck: a single wire hand-rail at 36″ on slim posts in the metal (as asked), or a cable guard to 42″ with cables 3½″ apart.
+const DECK_T = 1 / PHI ** 2, RISER = 7 / 12, TREAD = 11 / 12, FLIGHT_RISE = 12, STAIR_W = [44 / 12, 3], DECK_MIN = 3, HEAD = PHI ** 4, PROM_W = PHI ** 3, EYE_UP = 5.25;
+const RAILS = { wire: { h: 3, cables: 0, top: 0.05 }, guard: { h: 3.5, cables: 11, top: 0.13 } }, RAIL_SP = PHI ** 3, CABLE_SP = 3.5 / 12;
+const UPPER_NAMES = { walls: 'on the wall tops', lanes: 'over the lanes', prom: 'outer promenade' };
+const upperMode = () => $('#upper').value;
+const railMode = () => RAILS[$('#rails').value] ? $('#rails').value : 'wire';
+let UPPER = null, UPPER_OK = {};
+const sortR = (a, b) => a < b ? [a, b] : [b, a];
+// a plan rect along an axis: u along it (y for 'y', x for 'x'), c across it
+const rectA = (ax, ua, ub, ca, cb, h, kind, lv) => { const [u0, u1] = sortR(ua, ub), [c0, c1] = sortR(ca, cb); return ax === 'y' ? { x0: c0, x1: c1, y0: u0, y1: u1, h, kind, lv } : { x0: u0, x1: u1, y0: c0, y1: c1, h, kind, lv }; };
+// a straight stair of rise H: n risers of r (≤ 7″), in flights of at most 12′ of rise, landings as long as the stair is wide; len runs from the first riser to the last
+function stairRun(H, w) {
+  const n = Math.ceil(Math.abs(H) / RISER - 1e-6); if (!n) return { n: 0, r: 0, fl: [], len: 0 };
+  const r = H / n; let f = Math.ceil(Math.abs(H) / FLIGHT_RISE - 1e-6), fl;
+  for (;; f++) { const b = Math.floor(n / f), e = n % f; fl = Array.from({ length: f }, (_, i) => b + (i < e ? 1 : 0)); if (fl[0] * Math.abs(r) <= FLIGHT_RISE + 1e-6) break; }
+  return { n, r, fl, len: fl.reduce((s, m) => s + (m - 1) * TREAD, 0) + (fl.length - 1) * w };
+}
+// lay the flights from u0 (the first riser) in direction d at h0; landings between them go into P. Returns where the last flight ends.
+function layStair(S, ax, d, u0, c0, c1, h0, w, F, P, lv) {
+  let u = u0, h = h0;
+  S.fl.forEach((m, i) => {
+    if (i) { P.push(rectA(ax, u, u + d * w, c0, c1, h, 'land', lv)); u += d * w; }
+    const len = (m - 1) * TREAD; F.push({ ax, d, u0: u, u1: u + d * len, c0: Math.min(c0, c1), c1: Math.max(c0, c1), h0: h, h1: h + m * S.r, m, r: S.r, lv }); u += d * len; h += m * S.r;
+  });
+  return u;
+}
+// The beam over side si of tier k, as a run [u0, u1] along the side, or null. North and west run full length (north owns both north corners, west the
+// southwest); south and east (four sides) from the corner with the west or the north up to the first beam that stops short at an opening.
+function beamSpan(k, si) {
+  if (!tierLive(k)) return null;
+  const [c, top] = TIERS[k];
+  if (si === 0) return [-c - POST, c + POST];
+  if (si === 1) return [-c - POST, c - POST];
+  if ($('#sides').value !== 'four') return null;
+  const pts = GRID.filter(p => Math.abs(p) <= c + 1e-3), on = sideOn(c, si, pts), at = si === 2 ? u => [u, -c] : u => [c, u];
+  if (!on.length) return null;
+  const cut = (p, q) => top - WALL_T - WY < BEAM_CLEAR && ![0.25, 0.5, 0.75].every(f => onWall(...at(p + (q - p) * f)));
+  if (si === 2) {   // from the west end, eastward
+    if (Math.abs(on[0] + c) > 1e-3) return null;
+    let e = on[on.length - 1] + POST; for (let i = 0; i < on.length - 1; i++) if (cut(on[i], on[i + 1])) { e = on[i] + POST; break; }
+    return [-c + POST, e];
+  }
+  if (Math.abs(on[on.length - 1] - c) > 1e-3) return null;   // east: from the north end, southward
+  let s = on[0] - POST; for (let i = on.length - 1; i > 0; i--) if (cut(on[i - 1], on[i])) { s = on[i] - POST; break; }
+  return [s, c - POST];
+}
+// One deck: a band of the square annulus between half-sizes ci (inner) and co (outer) on the sides that carry it, at surface level h.
+// north band (both north corners when there is an east band), west band (the southwest corner when there is a south band), south and east bands.
+function deckOf(mode, k, h) {
+  const PW = PROM_W, c = TIERS[k][0];
+  const [ci, co] = mode === 'walls' ? [c - POST, c + POST] : mode === 'lanes' ? [TIERS[k + 1][0] + POST, c + POST] : [c + POST, c + POST + PW];
+  const spans = si => mode === 'lanes' ? [beamSpan(k, si), beamSpan(k + 1, si)] : [beamSpan(mode === 'prom' ? 0 : k, si)];
+  let sE = null, sS = null;
+  const sp = s => s.every(Boolean);
+  const S2 = spans(2), S3 = spans(3);
+  if (sp(S2)) sS = mode === 'walls' ? S2[0][1] : mode === 'lanes' ? Math.min(S2[0][1], S2[1][1] + POST) : S2[0][1] + POST;
+  if (sp(S3)) sE = mode === 'walls' ? S3[0][0] : mode === 'lanes' ? Math.max(S3[0][0], S3[1][0] - POST) : S3[0][0] - POST;
+  // the south and east bands stop short of any mark that stands up into the deck (the open corner, the Phi mark)
+  for (const m of MARKERS) {
+    if (mTop(m[4]) < h - DECK_T - 0.5) continue;
+    if (sS !== null && m[3] > -co - 0.3 && m[2] < -ci + 0.3) sS = Math.min(sS, m[0] - 0.3);
+    if (sE !== null && m[1] > ci - 0.3 && m[0] < co + 0.3) sE = Math.max(sE, m[3] + 0.3);
+  }
+  if (sS !== null && sS - -ci < DECK_MIN) sS = null;
+  if (sE !== null && ci - sE < DECK_MIN) sE = null;
+  const lean = mode === 'walls' ? co : ci;   // where the north and west bands end without a south or east band: the beam's end, or the inner ring's corner
+  const nE = sE !== null ? co : lean, wS = sS !== null ? -co : -lean;
+  const pads = [{ x0: -co, x1: nE, y0: ci, y1: co }, { x0: -co, x1: -ci, y0: wS, y1: ci }];
+  if (sS !== null) pads.push({ x0: -ci, x1: sS, y0: -co, y1: -ci });
+  if (sE !== null) pads.push({ x0: ci, x1: co, y0: sE, y1: ci });
+  pads.forEach(p => { p.h = h; p.kind = 'deck'; });
+  return { k, h, ci, co, cm: (ci + co) / 2, pads, ya: wS, nE, sE, sS, w: co - ci };
+}
+// the decks this layout leaves room for, from the outer ring in (by geometry; the canopy is checked later), and why the others are left out
+function upperDecks(mode) {
+  const out = [], why = [], tops = TIERS.map(t => t[1]);
+  if (mode === 'prom') {
+    if (!tierLive(0)) why.push('the outer tier stays at the wall here, so there is no beam to carry a promenade');
+    else if (tops[0] - Math.max(WY, 0) < BEAM_CLEAR) why.push('the outer beam is ' + ftin(tops[0] - Math.max(WY, 0)) + ' up, under the 8′ a walk needs below a deck');
+    else out.push(deckOf('prom', 0, tops[0] + DECK_T));
+    return { out, why };
+  }
+  if (mode === 'walls' && 2 * POST - 0.2 < DECK_MIN) { why.push('the beams are ' + ftin(2 * POST) + ' wide (walls ' + ftin(WALL_T) + '); a deck on them needs 36″ clear between its rails'); return { out, why }; }
+  if (mode === 'lanes' && LANE < DECK_MIN) { why.push('the lanes are ' + ftin(LANE) + ', under 36″'); return { out, why }; }
+  const K = mode === 'lanes' ? TIERS.length - 1 : TIERS.length;
+  for (let k = 0; k < K; k++) {
+    let bad = '';
+    if (!tierLive(k) || (mode === 'lanes' && !tierLive(k + 1))) bad = 'tier ' + (k + 1) + (mode === 'lanes' && tierLive(k) ? ' or ' + (k + 2) : '') + ' stays at the wall';
+    else if (tops[k] - WY < BEAM_CLEAR) bad = 'tier ' + (k + 1) + '’s beam is ' + ftin(tops[k] - WY) + ' over the floor, under the 8′ a lane keeps';
+    else if (mode === 'lanes' && tops[k + 1] < tops[k] - 1e-3) bad = 'tier ' + (k + 2) + ' is lower than tier ' + (k + 1) + ', so the terrace has nothing to stand against';
+    else if (mode === 'lanes' && TIERS[k][0] - TIERS[k + 1][0] - 0.2 < DECK_MIN + STAIR_W[1]) bad = 'the terraces are too narrow for a stair beside 36″ of deck';
+    if (bad) { if (out.length) break; why.push(bad); continue; }   // the climb starts at the first deck there is room for and stops at the next gap
+    out.push(deckOf(mode, k, tops[k] + DECK_T));
+  }
+  return { out, why };
+}
+// headroom under the canopy over a pad or a flight: Φ⁴ ft over the walking surface, and the rails clear of the face a little way in toward the center
+function headOK(it) {
+  const pts = [];
+  if (it.x0 !== undefined) { const nx = Math.max(1, Math.ceil((it.x1 - it.x0) / 1.5)), ny = Math.max(1, Math.ceil((it.y1 - it.y0) / 1.5)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) pts.push([it.x0 + (it.x1 - it.x0) * i / nx, it.y0 + (it.y1 - it.y0) * j / ny, it.h]); }
+  else { const n = Math.max(1, Math.ceil(Math.abs(it.u1 - it.u0) / 1.5)); for (let i = 0; i <= n; i++) for (const c of [it.c0, it.c1]) { const u = it.u0 + (it.u1 - it.u0) * i / n, h = it.h0 + (it.h1 - it.h0) * i / n; pts.push(it.ax === 'y' ? [c, u, h] : [u, c, h]); } }
+  return pts.every(([x, y, h]) => { if (capAt(x, -y) < h + HEAD) return false; const l = Math.hypot(x, y) || 1, d = Math.min(1.5, l); return capAt(x - x / l * d, -(y - y / l * d)) >= h + RAILS.guard.h + 0.3; });
+}
+// The climb for the wall tops and the lanes: stair i rises from the plaza (i = 0) or deck i − 1 to deck i on the west face, flights alternating north and south.
+function climb(mode, V, a, d0) {
+  const pads = [], flights = [], path = [], stairs = [], P = (x, y, h) => path.push([x, y, h]);
+  let d = d0, uPrev = 0, n = 0, lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < V.length; i++) {
+    const v = V[i], first = i === 0, src = first ? null : V[i - 1], h0 = first ? 0 : src.h, H = v.h - h0;
+    if (!first && Math.abs(H) < 0.05) {   // level with the deck outside it: the lanes' terraces meet; the wall tops need a bridge across the lane
+      const yc = uPrev - d * STAIR_W[0] / 2, hw = STAIR_W[0] / 2, A = [-TIERS[src.k][0] + POST + 0.3, TIERS[src.k][0] - POST - 0.3];
+      if (mode === 'walls' && (yc - hw < Math.max(v.ya, A[0]) - 1e-3 || yc + hw > Math.min(v.co, A[1]) + 1e-3)) break;   // the bridge must land on the next deck, clear of the lane's corners
+      if (mode === 'walls') pads.push({ x0: -src.ci, x1: -v.co, y0: yc - STAIR_W[0] / 2, y1: yc + STAIR_W[0] / 2, h: v.h, kind: 'bridge', lv: i });
+      n++; continue;
+    }
+    const room = first ? Infinity : mode === 'lanes' ? src.w - DECK_MIN - 0.3 : LANE - 2 * (POST - PS) - 0.3, w = STAIR_W.find(x => x <= room); if (!w) break;
+    const S = stairRun(H, w), cx1 = first ? -TIERS[0][0] - POST - 0.02 : -v.co, cx0 = cx1 - w, cxm = (cx0 + cx1) / 2;
+    const u0 = first ? a : uPrev, ue = u0 + d * S.len, uT = ue + d * w, back = first ? 10 : w;
+    const [e0, e1] = sortR(u0 - d * back, uT);
+    const A = first ? [-HALF - 8, HALF + 8] : mode === 'lanes' ? [src.ya, src.co] : [-TIERS[src.k][0] + POST + 0.3, TIERS[src.k][0] - POST - 0.3];
+    const [t0, t1] = sortR(ue, uT);
+    if (e0 < A[0] || e1 > A[1] || t0 < v.ya - 1e-3 || t1 > v.co + 1e-3) break;
+    if (first && TIERS.some((t, j) => j < v.k && tierLive(j) && t[1] > v.h - DECK_T + 1e-3)) break;   // the bridge from the plaza stair crosses the lower tiers' beams
+    if (!first && mode === 'walls' && Math.min(h0, v.h) - DECK_T - WY < BEAM_CLEAR) break;
+    lo = Math.min(lo, e0); hi = Math.max(hi, e1);
+    if (first) { P(cxm, u0 - d * 10, 0); P(cxm, u0, 0); }
+    else {
+      const yc = u0 - d * w / 2;
+      if (mode === 'walls') pads.push(rectA('y', u0 - d * w, u0, -src.ci, cx1, h0, 'bridge', i));
+      P(cxm, yc, h0); P(cxm, u0, h0);
+    }
+    const fl = [], lp = []; layStair(S, 'y', d, u0, cx0, cx1, h0, w, fl, lp, i); flights.push(...fl);
+    if (first) lp.forEach(p => { p.ground = true; }); pads.push(...lp);
+    fl.forEach(f => { P(cxm, f.u0, f.h0); P(cxm, f.u1, f.h1); });
+    pads.push(rectA('y', ue, uT, cx0, Math.max(cx1, -v.co), v.h, 'land', i));
+    P(cxm, ue + d * w / 2, v.h);
+    stairs.push({ lv: i, rise: H, n: S.n, r: S.r, flights: S.fl.length, run: S.len, w, from: first ? 'plaza' : 'deck', ground: first });
+    uPrev = ue; d = -d; n++;
+  }
+  for (let i = 0; i < n; i++) pads.push(...V[i].pads.map(p => ({ ...p, lv: i })));
+  return { n, pads, flights, path, stairs, mid: n ? (lo + hi) / 2 : 0 };
+}
+// the walk along the top deck: west band north, north band east, then the east band south when there is one
+function deckWalk(v, from) {
+  const out = [[-v.cm, from[1], v.h], [-v.cm, v.cm, v.h]];
+  if (v.sE !== null) out.push([v.cm, v.cm, v.h], [v.cm, v.sE + 1.5, v.h]); else out.push([v.nE - 1.5, v.cm, v.h]);
+  return out;
+}
+const mirP = p => ({ ...p, x0: -p.y1, x1: -p.y0, y0: -p.x1, y1: -p.x0 });   // across the northwest-southeast diagonal: the west face to the north face
+const mirF = f => ({ ...f, ax: 'x', d: -f.d, u0: -f.u0, u1: -f.u1, c0: -f.c1, c1: -f.c0 });
+function promPlan(v) {
+  const w = STAIR_W[0], S = stairRun(v.h, w), cx1 = -v.co - 0.25, cx0 = cx1 - w, cxm = (cx0 + cx1) / 2;
+  const ue = v.ya + w, u0 = ue + S.len;   // rising south: the top landing at the west band's south end
+  if (u0 + 10 > v.co - 2) return null;
+  const pads = [], fl = [], path = [];
+  layStair(S, 'y', -1, u0, cx0, cx1, 0, w, fl, pads, 0); pads.forEach(p => { p.ground = true; });
+  pads.push(rectA('y', v.ya, ue, cx0, -v.co, v.h, 'land', 0));
+  const up = [[cxm, u0 + 10, 0], [cxm, u0, 0]]; fl.forEach(f => up.push([cxm, f.u0, f.h0], [cxm, f.u1, f.h1])); up.push([cxm, v.ya + w / 2, v.h]);
+  const down = up.map(([x, y, h]) => [-y, -x, h]).reverse(), xL = down[0][0];   // the north stair is the west one turned across the diagonal
+  const walk = [[-v.cm, v.ya + w / 2, v.h], [-v.cm, v.cm, v.h]];
+  let pauseIx;
+  if (v.sE !== null) { walk.push([v.cm, v.cm, v.h], [v.cm, v.sE + 1.5, v.h]); pauseIx = up.length + walk.length - 1; walk.push([v.cm, v.cm, v.h], [xL, v.cm, v.h]); }
+  else { walk.push([xL, v.cm, v.h]); pauseIx = up.length + walk.length - 1; }
+  pads.push(...pads.map(mirP)); fl.push(...fl.map(mirF)); pads.push(...v.pads.map(p => ({ ...p, lv: 0 })));
+  const st = { lv: 0, rise: v.h, n: S.n, r: S.r, flights: S.fl.length, run: S.len, w, from: 'plaza', ground: true };
+  return { n: 1, pads, flights: fl, path: up.concat(walk, down), stairs: [st, { ...st }], pauseIx, oneWay: true };
+}
+// The whole plan for a mode: geometry, then the canopy (when cap), then the walk. ok when at least one deck is reached.
+function upperPlan(mode, cap = true) {
+  const R = { mode, ok: false, pads: [], flights: [], path: [], stairs: [], decks: [], why: [], pauseIx: 0 };
+  if (!mode || mode === 'off') return R;
+  if (TIERS[0][1] > TIERS[TIERS.length - 1][1] + 1e-3) { R.why.push('the tiers fall to the center, so there is nothing to climb and no stair is needed'); return R; }
+  const { out: V, why } = upperDecks(mode); R.why.push(...why);
+  if (!V.length) return R;
+  let best;
+  if (mode === 'prom') { best = promPlan(V[0]); if (!best) { R.why.push('the west face is too short for the promenade’s stair'); return R; } }
+  else {
+    for (const d0 of [1, -1]) for (let a = -HALF - 8; a <= HALF + 8; a += 0.5) {
+      const c = climb(mode, V, a, d0); if (!c.n) continue;
+      const s = c.n * 1e4 - Math.abs(c.mid) - (d0 < 0 ? 0.01 : 0);
+      if (!best || s > best.s) best = { ...c, s, a, d0 };
+    }
+    if (!best) { R.why.push('there is no room on the west face for a stair to the first deck'); return R; }
+    if (best.n < V.length) R.why.push('there is no room for a stair to tier ' + (V[best.n].k + 1) + '’s deck');
+  }
+  let n = best.n;
+  if (cap) {   // drop every deck from the first one the canopy comes down over (with its stair)
+    for (let i = 0; i < n; i++) if (!best.pads.concat(best.flights).filter(p => p.lv === i).every(headOK)) { R.why.push((mode === 'prom' ? 'the canopy comes down over the promenade' : 'the canopy leaves no headroom over tier ' + (V[i].k + 1) + '’s deck') + ' (Φ⁴ ft, 6′-10¼″, over the deck)'); n = i; break; }
+    if (n < best.n && mode !== 'prom' && n) best = climb(mode, V.slice(0, n), best.a, best.d0);
+  }
+  if (!n) return R;
+  R.ok = true; R.decks = V.slice(0, n); R.pads = best.pads; R.flights = best.flights; R.stairs = best.stairs;
+  if (mode === 'prom') { R.path = best.path; R.pauseIx = best.pauseIx; }
+  else {
+    const top = R.decks[n - 1], walk = deckWalk(top, best.path[best.path.length - 1]);
+    const up = best.path.concat(walk); R.pauseIx = up.length - 1; R.path = up.concat(up.slice(0, -1).reverse());
+  }
+  return R;
+}
+// Rails: every open edge of a deck or landing (an edge that meets another walking surface at its level, or the end of a flight, is left open), and both sides
+// of every flight. Each run is a list of plan points with the walking surface's height.
+function railRuns(R) {
+  const runs = [], st = 0.25, { pads, flights } = R;
+  const inP = (p, x, y, e = 0.02) => x >= p.x0 - e && x <= p.x1 + e && y >= p.y0 - e && y <= p.y1 + e;
+  const fUC = (f, x, y) => f.ax === 'y' ? [y, x] : [x, y];
+  const covered = (self, x, y, ix, iy) => pads.some(p => p !== self && Math.abs(p.h - self.h) < 0.05 && inP(p, x, y))
+    || flights.some(f => { const [u, c] = fUC(f, x, y); if (c < f.c0 - 0.02 || c > f.c1 + 0.02) return false; return (Math.abs(u - f.u0) <= 0.3 && Math.abs(f.h0 - self.h) < 0.3) || (Math.abs(u - f.u1) <= 0.3 && Math.abs(f.h1 - self.h) < 0.3); })
+    || pads.some(p => p.h > self.h + 0.5 && p.h < self.h + RAILS.guard.h + 0.5 && inP(p, ix, iy, -0.02)) || flights.some(f => { const [u, c] = fUC(f, ix, iy), [a, b] = sortR(f.u0, f.u1); return f.m > 1 && c > f.c0 && c < f.c1 && u > a - 0.05 && u < b + 0.05; });
+  for (const p of pads) {
+    const E = [[p.x0, p.y0, p.x1, p.y0, 0, -1], [p.x1, p.y0, p.x1, p.y1, 1, 0], [p.x1, p.y1, p.x0, p.y1, 0, 1], [p.x0, p.y1, p.x0, p.y0, -1, 0]];
+    for (const [ax, ay, bx, by, nx, ny] of E) {
+      const L = Math.hypot(bx - ax, by - ay); if (L < 0.05) continue;
+      const n = Math.max(1, Math.round(L / st)), free = [];
+      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t; free.push(!covered(p, x + nx * 0.15, y + ny * 0.15, x - nx * 0.12, y - ny * 0.12)); }
+      for (let i = 0; i < n;) {
+        if (!free[i]) { i++; continue; }
+        let j = i; while (j < n && free[j]) j++;
+        const t0 = i / n, t1 = j / n, o = 0.07, pt = t => [ax + (bx - ax) * t - nx * o, ay + (by - ay) * t - ny * o, p.h];
+        runs.push([pt(t0), pt(t1)]); i = j;
+      }
+    }
+  }
+  for (const f of flights) {
+    if (f.m < 2) continue;
+    for (const c of [f.c0 + 0.07, f.c1 - 0.07]) { const P = (u, h) => f.ax === 'y' ? [c, u, h] : [u, c, h]; runs.push([P(f.u0, f.h0 + f.r), P(f.u1, f.h1)]); }
+  }
+  return runs;
+}
+// is a plan point (with a height range) under, on or beside a deck or a stair? Banners, planters and ivy on the beams keep out of them.
+function upperHit(x, y, y0, y1, pad = 0.3, stairs = false) {   // stairs: only the flights and their landings, not the decks
+  if (!UPPER || !UPPER.ok) return false;
+  const inR = (r, lo, hi) => x >= r.x0 - pad && x <= r.x1 + pad && y >= r.y0 - pad && y <= r.y1 + pad && y1 >= lo && y0 <= hi;
+  return UPPER.pads.some(p => !(stairs && p.kind === 'deck') && inR(p, p.h - DECK_T - 1, p.h + 8)) || UPPER.flights.some(f => { const r = f.ax === 'y' ? { x0: f.c0, x1: f.c1, y0: Math.min(f.u0, f.u1), y1: Math.max(f.u0, f.u1) } : { x0: Math.min(f.u0, f.u1), x1: Math.max(f.u0, f.u1), y0: f.c0, y1: f.c1 }; return inR(r, Math.min(f.h0, f.h1) - 1.5, Math.max(f.h0, f.h1) + 8); });
+}
+// a box from a to b with a w × dp section (dp vertical), for stringers
+function beamR(list, a, b, w, dp) { const len = a.distanceTo(b), g = new THREE.BoxGeometry(w, dp, len); g.lookAt(new V3().subVectors(b, a)); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); list.push(g); }
+// Decks and landings in the pillars' facing: a stone slab, or open bar grating in a metal frame when the pillars are metal; treads the same on two
+// metal stringers; columns under the plaza stairs' landings; the rails. Built into the monument by buildMonument().
+function buildUpper(G) {
+  const R = UPPER; if (!R || !R.ok) return;
+  const grate = $('#facing').value === 'metal', DK = grate ? G.grate : G.facing, rm = RAILS[railMode()];
+  for (const p of R.pads) {
+    boxP(DK, p.x0, p.x1, p.y0, p.y1, p.h - DECK_T, p.h);
+    if (grate) for (const [x0, x1, y0, y1] of [[p.x0, p.x1, p.y0, p.y0 + 0.06], [p.x0, p.x1, p.y1 - 0.06, p.y1], [p.x0, p.x0 + 0.06, p.y0, p.y1], [p.x1 - 0.06, p.x1, p.y0, p.y1]]) boxP(G.metal, x0, x1, y0, y1, p.h - DECK_T - 0.02, p.h + 0.01);
+    if (p.ground) for (const [x, y] of [[p.x0, p.y0], [p.x1, p.y0], [p.x0, p.y1], [p.x1, p.y1]]) { const cx = x + Math.sign((p.x0 + p.x1) / 2 - x) * 0.2, cy = y + Math.sign((p.y0 + p.y1) / 2 - y) * 0.2; boxP(G.metal, cx - 0.1, cx + 0.1, cy - 0.1, cy + 0.1, 0, p.h - DECK_T); }   // a plaza stair's landings stand on slim columns
+  }
+  for (const f of R.flights) {
+    const W = (u, c, h) => f.ax === 'y' ? new V3(c, h, -u) : new V3(u, h, -c), tt = grate ? 0.15 : 0.2;
+    for (let i = 1; i < f.m; i++) { const [a, b] = sortR(f.u0 + f.d * (i - 1) * TREAD, f.u0 + f.d * i * TREAD), h = f.h0 + i * f.r; if (f.ax === 'y') boxP(DK, f.c0, f.c1, a, b, h - tt, h); else boxP(DK, a, b, f.c0, f.c1, h - tt, h); }
+    if (f.m < 2) continue;
+    for (const c of [f.c0 + 0.07, f.c1 - 0.07]) beamR(G.metal, W(f.u0 - f.d * 0.3, c, f.h0 + f.r - 0.55), W(f.u1 + f.d * 0.3, c, f.h1 - 0.55), 0.14, 0.95);
+  }
+  // rails: slim posts at most Φ³ ft apart, the wire or hand-rail on top, and for the guard eleven cables 3½″ apart under it
+  for (const run of railRuns(R)) {
+    const P = run.map(([x, y, h]) => new V3(x, h, -y));
+    for (let i = 0; i < P.length - 1; i++) {
+      const a = P[i], b = P[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(L / RAIL_SP - 1e-6));
+      for (let j = 0; j <= n; j++) { const q = a.clone().lerp(b, j / n); rod(G.metal, q, q.clone().setY(q.y + rm.h + 0.02), 0.1); }
+      rod(G.metal, a.clone().setY(a.y + rm.h), b.clone().setY(b.y + rm.h), rm.top);
+      for (let k = 1; k <= rm.cables; k++) rod(G.metal, a.clone().setY(a.y + k * CABLE_SP), b.clone().setY(b.y + k * CABLE_SP), 0.025);
+    }
+  }
+}
+// Greying out (D11): an option stays on the list but is disabled where this side, ratio, tier set and base leave no room for a deck; the note says why.
+function syncUpperUi() {
+  const sel = $('#upper'), m = sel.value, opts = [...sel.options];
+  UPPER_OK = {};
+  for (const o of opts) { if (o.value === 'off') continue; const p = upperPlan(o.value, false); UPPER_OK[o.value] = p; o.disabled = !p.ok; }
+  $('#rails').disabled = m === 'off';
+  const btn = document.querySelector('#views button[data-v="up"]'), live = !!(UPPER && UPPER.ok);
+  if (btn) { btn.disabled = !live; btn.title = live ? 'Climb the stairs to the upper walkways' : m === 'off' ? 'Choose Upper walkways under Form first' : 'No upper walkway is built in this design'; }
+  $('#upperNote').textContent = upperNoteText();
+}
+function upperNoteText() {
+  const m = upperMode(), off = Object.entries(UPPER_OK).filter(([, p]) => !p.ok).map(([k, p]) => UPPER_NAMES[k][0].toUpperCase() + UPPER_NAMES[k].slice(1) + ': ' + (p.why[0] || 'no room') + '.');
+  const rails = railMode() === 'wire' ? 'Rails are a single wire hand-rail at 36″ on slim posts. A public build needs the 42″ cable guard wherever the drop is over 30″.' : 'Rails are a cable guard to 42″, cables 3½″ apart, as a public build needs wherever the drop is over 30″.';
+  const base = 'Decks stand on the colonnade beams: risers 7″ at most on 11″ treads, stairs 44″ (36″ where a lane is narrow), a landing every 12′ of rise, 36″ clear on every deck and 8′ clear under it. Walk up (in the dock) climbs them.';
+  if (m === 'off') return base + ' ' + rails + (off.length ? ' Greyed here: ' + off.join(' ') : '');
+  if (!UPPER || !UPPER.ok) return 'None built: ' + (UPPER && UPPER.why.length ? UPPER.why.join('; ') : 'no room') + '. ' + base;
+  return upperSpec() + '. ' + (UPPER.why.length ? 'Left out: ' + UPPER.why.join('; ') + '. ' : '') + rails;
+}
+const deckLevels = () => UPPER.decks.map(v => ftin(v.h) + (UPPER.mode === 'prom' ? '' : ' (tier ' + (v.k + 1) + ')')).join(' · ');
+function upperSpec() {
+  const R = UPPER; if (!R || !R.ok) return upperMode() === 'off' ? 'none' : 'none built here';
+  const g = $('#facing').value === 'metal' ? 'open bar grating in a metal frame' : 'stone slabs (' + facingText() + ')';
+  const what = { walls: 'decks on the beam tops of the rising tiers, ' + ftin(R.decks[0].w) + ' wide', lanes: 'terraces over the ring lanes on the outer beam of each, ' + ftin(R.decks[0].w) + ' wide', prom: 'a promenade ' + ftin(PROM_W) + ' (Φ³ ft) wide cantilevered outside the outer colonnade' }[R.mode];
+  const sides = R.decks[0].sE !== null || R.decks[0].sS !== null ? 'on all four faces, stopping short of the open corner' : 'on the north and west faces';
+  return UPPER_NAMES[R.mode][0].toUpperCase() + UPPER_NAMES[R.mode].slice(1) + ': ' + what + ', ' + sides + '; deck surfaces ' + deckLevels() + ' above grade, in ' + g;
+}
+function stairSpec() {
+  const R = UPPER; if (!R || !R.ok) return 'none';
+  const s = R.stairs.map(t => ftin(Math.abs(t.rise)) + ' rise in ' + t.n + ' risers of ' + ftin(Math.abs(t.r)).replace(/^0′-/, '') + ', ' + t.flights + (t.flights > 1 ? ' flights' : ' flight') + ', ' + ftin(t.run) + ' run, ' + Math.round(t.w * 12) + '″ wide');
+  return (R.mode === 'prom' ? 'one up on the west and one down on the north, each ' + s[0] : s.length + (s.length > 1 ? ' stairs' : ' stair') + ' up the west face, each the other way: ' + s.join('; ')) + '; 11″ treads, a landing at most every 12′ of rise';
+}
+const railSpec = () => railMode() === 'wire' ? 'single wire hand-rail at 36″ on slim posts at most Φ³ ft apart, both sides of every stair and deck (a public build needs the 42″ cable guard where the drop is over 30″)' : 'cable guard to 42″ with cables 3½″ apart, posts at most Φ³ ft apart, both sides of every stair and deck';
+const pathLen = P => { let s = 0; for (let i = 1; i < P.length; i++) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]); return s; };
 function buildMonument() {
   capReset();
+  const upWas = walk && walk.up ? JSON.stringify(UPPER && UPPER.path) : null;
+  UPPER = upperPlan(upperMode());   // the upper walkways (S26), before the decor that keeps out of them
   const d = D();
   if (monument) { world.remove(monument); disposeTree(monument); }
   labelObjs.splice(0).forEach(o => o.parent && o.parent.remove(o));
   anims.length = 0; setArcLook();
   monument = new THREE.Group(); world.add(monument);
-  const G = { stone: [], metal: [], accent: [], dark: [], glass: [], water: [], film: [], fall: [], solid: [], screen: [], hedge: [], facing: [], pwater: [], halo: [] };
+  const G = { stone: [], metal: [], accent: [], dark: [], glass: [], water: [], film: [], fall: [], solid: [], screen: [], hedge: [], facing: [], pwater: [], halo: [], grate: [] };
   const GP = $('#facing').value === 'metal' ? G.metal : G.facing;   // pillars and beams: the metal, or a stone veneer (S22)
   // parapet walls with coping (the first four are the perimeter, a curb in a sunken court); the three diagonals
   WALLS.forEach(([x0, x1, y0, y1], i) => { const t = i < 4 ? PT : PY; boxP(G.stone, x0 + INS, x1 - INS, y0 + INS, y1 - INS, WY - 0.02, t - CAP); boxP(G.stone, x0, x1, y0, y1, t - CAP, t); });
@@ -3176,6 +3510,7 @@ function buildMonument() {
   }
   boxP(G.fall, p0, p1, p2 + ef, p2 + ef + tf, WY, mk[1][4] + 0.06); boxP(G.fall, p1 - ef - tf, p1 - ef, p2, p3, WY, mk[1][4] + 0.06);
   }
+  buildUpper(G); addMesh(monument, G.grate, M.grate);
   addMesh(monument, G.facing, M.facing); addMesh(monument, G.pwater, M.poolWater, false);
   if (G.halo.length) { const hm = new THREE.Mesh(mergeGeometries(G.halo, false), M.pool); hm.renderOrder = 4; hm.userData.noAO = true; monument.add(hm); G.halo.forEach(g => g.dispose()); }
   addMesh(monument, G.stone, M.stone); addMesh(monument, G.metal, M.metal); addMesh(monument, G.accent, M.accent); addMesh(monument, G.dark, M.dark);
@@ -3190,7 +3525,8 @@ function buildMonument() {
     const s = new THREE.SpotLight('#ffd7a1', 0, 170, 0.42, 0.7, 1.3); s.position.set(x, WY + 0.3, -y); s.target.position.set(cx, 70 * KH, -cy);
     s.visible = false; monument.add(s, s.target); ups.push(s);
   }
-  syncCanopyUi();
+  syncCanopyUi(); syncUpperUi();
+  if (upWas !== null && walk && walk.up && JSON.stringify(UPPER.path) !== upWas) { if (UPPER.ok) startUp(); else stopWalk(); }   // a change moved the climb under a running Walk up
   const cg = new THREE.Group(); if (sOn) cg.position.set(CELL[0], 0, -CELL[1]); monument.add(cg);   // the free cell, or the middle of the open court
   const cen = d.center !== 'none' ? buildCenter(cg, d) : null, roof = buildCanopy(d);
   REF = { screen, solid, hedge, fall, ups, top: sOn ? APEX : Math.max(WY + 8, cen ? cen.top : 0), roof, centerLight: cen && cen.light, rotors: cen && cen.rotors, vane: cen && cen.vane };
@@ -3199,7 +3535,7 @@ function buildMonument() {
   buildDecor();
   buildLabels(d);
   setSeasonal(); setInfill(); updateSpecs(d, REF.dome); drawPlan(d, REF.dome);
-  { const sg = capSig(); if (sg !== CAPSIG) { CAPSIG = sg; if (siteGroup) buildSite(); if (plazaTrees) buildTrees(); if (peopleGroup) buildPeople(); } }   // the lamps, trees and people stay under the canopy (S23)
+  { const sg = capSig(), us = UPPER.ok ? JSON.stringify([UPPER.decks.map(v => [v.k, v.h, v.ci, v.co, v.sE, v.sS]), UPPER.flights.map(f => [f.u0, f.c0])]) : ''; if (sg !== CAPSIG) { CAPSIG = sg; USIG = us; if (siteGroup) buildSite(); if (plazaTrees) buildTrees(); if (peopleGroup) buildPeople(); } else if (us !== USIG) { USIG = us; if (peopleGroup) buildPeople(); } }   // people on the decks follow them (S26)   // the lamps, trees and people stay under the canopy (S23)
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
 
@@ -3419,7 +3755,16 @@ function buildPeople() {
     const p = curve.getPointAt(f), tg = curve.getTangentAt(f), o = Math.min(3.4, LANE * 0.25), side = new V3(-tg.z, 0, tg.x).multiplyScalar(f * 10 % 2 > 1 ? o : -o);
     add(p.x + side.x, WY, p.z + side.z, Math.atan2(tg.x, tg.z), 1, 0.92 + r() * 0.14);
   }
-  if (COURT > 5) add(4.6 * PS0 * KP, WY, 4.4 * PS0 * KP, -2.36, 0);   // at the foot of the spire, where the court has room
+  if (COURT > 5) add(4.6 * PS0 * KP, WY, 4.4 * PS0 * KP, -2.36, 0);
+  // a few people on the upper decks (S26): along each deck's north band, where no stair stands, two or three a deck
+  if (UPPER && UPPER.ok) UPPER.decks.forEach((v, i) => {
+    if (v.w < 5 && i === UPPER.decks.length - 1) return;   // the top wall deck is the walk's turn-round; nobody stands in the way
+    const o = v.w > 5 ? v.w / 4 : 0;
+    [[-0.3, -o, 0.2], [0.35, o, -1.1], [0.7, 0, 2.6]].slice(0, v.w > 5 ? 3 : 2).forEach(([fx, dy, face], j) => {
+      const x = v.cm * fx, y = v.cm + dy; if (x > v.nE - 1 || x < -v.co + 1 || upperHit(x, y, v.h - 0.5, v.h + 6, 1.5, true)) return;
+      add(x, v.h, -y, face + i, (i + j) % 2, 0.94 + r() * 0.1);
+    });
+  });   // at the foot of the spire, where the court has room
   const geos = [personGeo(false), personGeo(true)], m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
   [0, 1].forEach(w => {
     const mine = spots.filter(s => s.walk === w && !underCap(s.x, s.z, s.y + 6.5 * s.s, 0.7 * s.s)), im = new THREE.InstancedMesh(geos[w], M.people, mine.length);
@@ -3576,6 +3921,7 @@ function invalidate() { dirty = Math.max(dirty, 2); }
 function markView(v) { document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); current = v; if (REF.roof) REF.roof.visible = v !== 'plan'; if (REF.drains) setRain(v === 'rain'); renderer.shadowMap.needsUpdate = true; try { history.replaceState(null, '', '#' + v); } catch (e) {} }
 function goView(v, instant) {
   if (v === 'walk') return startWalk();
+  if (v === 'up') return startUp();
   stopWalk(true);
   const d = VIEWS[v]; if (!d) return;
   world.updateMatrixWorld();
@@ -3598,7 +3944,47 @@ function stopWalk(silent) {
   controls.target.copy(camera.position).add(camera.getWorldDirection(new V3()).multiplyScalar(30));
   if (!silent) goView('aerial');
 }
+// Walk up (S26): the walk HUD over UPPER.path (plan points and the walking surface): up the stairs, along the decks, a pause at the far end
+// for the view over the labyrinth, then down (back the way it came, or down the promenade's north stair). The eye is 5′-3″ over the deck, on the
+// path's center line, so it stays inside the rails.
+function startUp() {
+  if (!UPPER || !UPPER.ok || UPPER.path.length < 2) { goView('aerial'); return; }
+  stopWalk(true); tween = null; controls.enabled = false; world.updateMatrixWorld();
+  const P = UPPER.path.map(([x, y, h]) => new V3(x, h + EYE_UP, -y)), S = [0];
+  for (let i = 1; i < P.length; i++) S.push(S[i - 1] + P[i].distanceTo(P[i - 1]));
+  walk = { up: true, P, S, L: S[S.length - 1], at: S[UPPER.pauseIx], s: 0, t: 0, phase: 'go', paused: false, look: toW(P[1]) };
+  camera.fov = 62; camera.updateProjectionMatrix();
+  $('#walkHud').classList.add('on'); $('#walkPause').textContent = 'Pause'; markView('up');
+}
+function upAt(s) {
+  const { P, S } = walk; let i = 1; while (i < S.length - 1 && S[i] < s) i++;
+  const a = S[i - 1], b = S[i]; return P[i - 1].clone().lerp(P[i], b > a ? Math.min(1, Math.max(0, (s - a) / (b - a))) : 0);
+}
+function updateUp(dt) {
+  if (walk.paused) return;
+  const speed = 4.5 * +$('#walkSpeed').value;
+  let target;
+  if (walk.phase === 'pause') {
+    walk.t += dt * Math.min(2, speed / 4.5);
+    const p = upAt(walk.s); target = new V3(0, Math.max(WY + EYE, p.y - 20), 0);   // out over the labyrinth, toward the center
+    if (walk.t > 6.5) walk.phase = 'down';
+  } else {
+    const end = walk.phase === 'go' ? walk.at : walk.L;
+    walk.s = Math.min(end, walk.s + speed * dt);
+    if (walk.phase === 'go' && walk.s >= walk.at - 1e-6) { walk.phase = 'pause'; walk.t = 0; }
+    else if (walk.phase === 'down' && walk.s >= walk.L - 1e-6) { stopWalk(); return; }
+    target = upAt(Math.min(walk.L, walk.s + 12));
+    if (target.distanceTo(upAt(walk.s)) < 0.5) target = walk.look.clone().applyMatrix4(world.matrixWorld.clone().invert());
+  }
+  const pos = upAt(walk.s);
+  walk.look.lerp(toW(target), 1 - Math.exp(-dt * 3.2));
+  camera.position.copy(toW(pos)); camera.lookAt(walk.look);
+  $('#walkBar i').style.width = (walk.s / walk.L * 100).toFixed(1) + '%';
+  $('#walkTxt').textContent = Math.round(walk.s).toLocaleString() + ' of ' + Math.round(walk.L).toLocaleString() + ' ft · ' + ftr(Math.max(0, pos.y - EYE_UP)) + ' up';
+  const dot = $('#me'); if (dot) { dot.setAttribute('cx', pos.x.toFixed(2)); dot.setAttribute('cy', pos.z.toFixed(2)); dot.setAttribute('opacity', '1'); }
+}
 function updateWalk(dt) {
+  if (walk.up) return updateUp(dt);
   if (walk.paused) return;
   const speed = 4.5 * +$('#walkSpeed').value;
   let pos, target, done;
@@ -3654,6 +4040,16 @@ function drawPlan() {
     if (ep.length) s.push(R(c - POST, c + POST, ep[0] - POST, ep[ep.length - 1] + POST, '#7a4e22'));
   });
   MARKERS.forEach(([a, b, c, d]) => s.push(R(a, b, c, d, '#c9a24a')));
+  if (UPPER && UPPER.ok) {   // the upper decks, landings and stairs (S26), treads drawn across each flight
+    const fc = $('#facing').value === 'metal' ? '#a3a9ae' : '#e2d6bd', sw = f(0.18 * z), o = `fill="${fc}" fill-opacity="0.9" stroke="#5d564b" stroke-width="${sw}"`;
+    UPPER.pads.forEach(p => s.push(`<rect x="${f(p.x0)}" y="${f(-p.y1)}" width="${f(p.x1 - p.x0)}" height="${f(p.y1 - p.y0)}" ${o}/>`));
+    UPPER.flights.forEach(q => {
+      const [a, b] = sortR(q.u0, q.u1); if (b - a < 0.01) return;
+      s.push(q.ax === 'y' ? `<rect x="${f(q.c0)}" y="${f(-b)}" width="${f(q.c1 - q.c0)}" height="${f(b - a)}" ${o}/>` : `<rect x="${f(a)}" y="${f(-q.c1)}" width="${f(b - a)}" height="${f(q.c1 - q.c0)}" ${o}/>`);
+      const d = []; for (let i = 1; i < q.m; i++) { const u = q.u0 + q.d * i * TREAD; d.push(q.ax === 'y' ? `M${f(q.c0)} ${f(-u)}H${f(q.c1)}` : `M${f(u)} ${f(-q.c0)}V${f(-q.c1)}`); }
+      s.push(`<path d="${d.join('')}" stroke="#5d564b" stroke-width="${f(0.1 * z)}" fill="none"/>`);
+    });
+  }
   if (spireOn()) SPIRE.filter(c => c[4] === 0 || c[5] === APEX).forEach(([a, b, c, d]) => s.push(R(a, b, c, d, '#c9a24a')));
   { const pr = poolRect(); s.push(R(pr[0], pr[1], pr[2], pr[3], fMode() === 'dry' ? '#b9b2a2' : '#6fa8c0')); }
   if ($('#tReflect').checked) channelRects()[1].forEach(w => s.push(R(...w, '#6fa8c0')));
@@ -3732,6 +4128,7 @@ function updateSpecs() {
     ['Walls, lanes', 'walls ' + ftin(WALL_T) + ' thick (the diagonals too), ring lanes ' + ftin(LANE) + ' clear' + (narrow ? ', under 36″: a garden labyrinth, walked single file' : '') + '; center court ' + ftin(2 * COURT) + ' square'],
     ['Study model', '89 mm; ' + (SIDE / 89).toFixed(4) + ' ft per mm in plan, ' + (APEX / 55).toFixed(4) + ' in height' + (SIX === SIX0 ? ' (both ≈ Φ)' : '')],
     ['Colonnade tiers', tierTops() + ' above grade (' + $('#tierSet').selectedOptions[0].textContent.split(' · ')[0].toLowerCase() + '), on ' + sidesSpec() + (dead.length ? '; tier ' + dead.join(' and ') + ' too low to clear the wall cap, so no colonnade there' : '')], ['Base level', baseSpec()],
+    ['Upper walkways', upperSpec() + (UPPER && UPPER.ok ? '; Walk up ≈ ' + Math.round(pathLen(UPPER.path) / 10) * 10 + ' ft' : '')], ...(UPPER && UPPER.ok ? [['Stairs', stairSpec()], ['Rails', railSpec()]] : []),
     ['Columns', '36 posts ' + ftin(2 * POST) + ' square (9/8 of the wall) under beams ' + ftin(WALL_T) + ' deep, at ' + ftin(BAY) + ' bays (' + ftin(GRID[4] - GRID[3]) + ' across the center); a beam over a path opening stops at its posts where its underside is under 8′'],
     ['Diagonal lanes', ftin(dl[0]) + ' to ' + ftin(dl[1]) + (dl[0] < 3 ? ', under 36″' : '')],
     ['Parapets', ftin(PY - WY) + ' high (2Φ at every size), ' + ftin(WALL_T) + ' thick' + (WY < 0 ? '; the outer wall rises to the curb, ' + ftin(PT - WY) + ' above the floor' : '')],
@@ -3755,7 +4152,7 @@ function updateSpecs() {
 }
 
 // ---------- UI ----------
-const KEYS = ['side', 'ratio', 'floorPlan', 'tierSet', 'sides', 'base', 'time', 'season', 'stone', 'metal', 'facing', 'pattern', 'infill', 'roof', 'roofCover', 'skirt', 'spire', 'spireT', 'fountain', 'phiMark', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg', 'tCornerStatue'];
+const KEYS = ['side', 'ratio', 'floorPlan', 'tierSet', 'sides', 'base', 'upper', 'rails', 'time', 'season', 'stone', 'metal', 'facing', 'pattern', 'infill', 'roof', 'roofCover', 'skirt', 'spire', 'spireT', 'fountain', 'phiMark', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tSpSculpt', 'tSpBeacon', 'tSpWater', 'tSpSolar', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg', 'tCornerStatue'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { secStates(); } catch (e) {} try { const o = { heights: TIERS.map(t => t[1]) }; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); localStorage.setItem('phiSquare1', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -3884,7 +4281,7 @@ function secStates() {
   const set = (k, t) => { const x = $('#st' + k); if (x && x.textContent !== t) { x.textContent = t; x.title = t; } };
   const pv = el('preset').value;
   set('Presets', pv.startsWith('n:') || pv.startsWith('u:') ? hd(ot('preset')) : 'Your own settings');
-  set('Form', ftS(SIDE) + ' · ' + ratioText() + (XP ? ' · exact Φ' : '') + ' · ' + (el('sides').value === 'four' ? 'rising on all sides' : 'rising N and W'));
+  set('Form', ftS(SIDE) + ' · ' + ratioText() + (XP ? ' · exact Φ' : '') + ' · ' + (el('sides').value === 'four' ? 'rising on all sides' : 'rising N and W') + (UPPER && UPPER.ok ? ' · upper decks' : ''));
   set('Canopy', hd(ot('roof')).toLowerCase() + ' · ' + (spireOn() ? 'spire' : 'no spire'));
   set('Marks', { cascade: 'cascade', modeled: 'as modeled', dry: 'dry' }[el('fountain').value] + ' · ' + { refined: 'refined steps', obelisk: 'obelisk', modeled: 'as modeled' }[el('phiMark').value]);
   set('Style', hd(ot('stone')) + ' · ' + hd(ot('metal')) + (el('infill').value === 'open' ? '' : ' · ' + hd(ot('infill')).toLowerCase()));
@@ -3935,6 +4332,7 @@ function designNotes() {
     'Wall : path ' + ratioText() + (RATIOS[RIX][1] ? ' (' + RATIOS[RIX][1] + ')' : '') + ' · walls ' + ftin(WALL_T) + ' · ring lanes ' + ftin(LANE) + (LANE < 3 ? ' (under 36″: a garden labyrinth, walked single file)' : '') + ' · center court ' + ftin(2 * COURT),
     'Colonnade tiers: ' + tierTops() + ' above grade (' + name('tierSet').split(' · ')[0].toLowerCase() + ') on ' + ($('#sides').value === 'four' ? 'all four sides' : 'the north and west sides') + ' · ' + name('infill'),
     'Base: ' + baseSpec() + ' · ' + ratioNote(),
+    'Upper walkways: ' + upperSpec() + (UPPER && UPPER.ok ? ' · Stairs: ' + stairSpec() + ' · Rails: ' + railSpec() : ''),
     'Measures: ring lanes ' + ftin(LANE) + ' · diagonal lanes ' + ftin(diagLanes()[0]) + ' to ' + ftin(diagLanes()[1]) + ' · parapets ' + ftin(PY - WY) + ' high, ' + ftin(WALL_T) + ' thick · bays ' + ftin(BAY),
     'Open corner faces: ' + name('bearing') + ' (in on the ' + o.in + ', out on the ' + o.out + ') · First turn: ' + name('mirror').split(' · ')[0].toLowerCase() + ' · Latitude: ' + name('lat'),
     'Walk: ≈ ' + Math.round(INSIDE / 10) * 10 + ' ft to the center, ≈ ' + (Math.round(TOTAL / 10) * 10).toLocaleString() + ' ft round trip',
@@ -3953,9 +4351,9 @@ function designNotes() {
 // A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-square-labyrinth', MYKEY = 'phiSquare1.presets', MY_MAX = 30;
-const CFG_SEL = ['floorPlan', 'tierSet', 'sides', 'base', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'roofCover', 'skirt', 'spire', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'facing', 'pattern', 'fountain', 'phiMark', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'rainRate'];
+const CFG_SEL = ['floorPlan', 'tierSet', 'sides', 'base', 'upper', 'rails', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'roofCover', 'skirt', 'spire', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'facing', 'pattern', 'fountain', 'phiMark', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'rainRate'];
 const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', spSculpt: 'tSpSculpt', spBeacon: 'tSpBeacon', spWater: 'tSpWater', spSolar: 'tSpSolar', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg', cornerStatue: 'tCornerStatue' };
-const CFG_DEFAULT = { side: 144, ratio: RATIO0, floorPlan: 'model', tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', roofCover: 'all', oculus: true, skirt: 'off', spire: 'stepped', spireT: 1, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', facing: 'metal', pattern: 'ashlar', fountain: 'cascade', phiMark: 'refined', cornerStatue: false, bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', rainRate: '1', glow: 50, plaqueText: '', time: 14, season: '80' };
+const CFG_DEFAULT = { side: 144, ratio: RATIO0, floorPlan: 'model', tierSet: 'rise', heights: TOPS0.slice(), sides: 'nw', base: 'plinth', upper: 'off', rails: 'wire', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, roof: 'open', roofCover: 'all', oculus: true, skirt: 'off', spire: 'stepped', spireT: 1, spSculpt: false, spBeacon: false, spWater: false, spSolar: false, centerPiece: 'none', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'marble', metal: 'gold', facing: 'metal', pattern: 'ashlar', fountain: 'cascade', phiMark: 'refined', cornerStatue: false, bearing: String(BEAR0), mirror: '0', lat: '38', torches: true, drains: true, ivy: false, floor: true, rills: false, reflect: false, spouts: false, banners: false, chimes: false, globes: false, vines: false, planters: false, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', rainRate: '1', glow: 50, plaqueText: '', time: 14, season: '80' };
 // Named designs that show the range of the square. Each is a full design: whatever it leaves out comes from CFG_DEFAULT.
 const PRESETS = {
   default: { label: 'Default', note: 'Gold leaf and white marble, open colonnades, the open corner to the southeast with its stylized cascade and a refined Phi mark, at 38° N on an equinox afternoon.',
@@ -3980,6 +4378,8 @@ const PRESETS = {
     cfg: { side: 21, ratio: 6, base: 'flush', infill: 'hedge', vines: true, ivy: true, stone: 'travertine', metal: 'bronze', spire: 'stepped', spireT: 1, skirt: 'off', season: '172', time: 11, fountain: 'cascade', phiMark: 'obelisk', facing: 'metal', cornerStatue: false } },
   marble: { label: 'Marble colonnade', note: 'The full 144′ square with white-marble pillars and beams (joints every Φ ft) and gold for the ribs, plates and apex; travertine floors, four stepped sides, the three figures in the bays and one on the open-corner mark in place of its top step, late afternoon.',
     cfg: { side: 144, ratio: RATIO0, sides: 'four', tierSet: 'fibRise', stone: 'travertine', metal: 'gold', facing: 'marble', niche: 'cycle', cornerStatue: true, inlay: 'sun55', spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', time: 16 } },
+  terraces: { label: 'Stepped pyramid terraces', note: 'The model’s even steps (19′-5″ a tier, 45° faces) on all four sides, a terrace over every lane and a stair zigzagging up the west face to the top one, cable guards to 42″; limestone and bronze, travertine-faced pillars and stone decks, late afternoon. Walk up (in the dock) climbs it.',
+    cfg: { side: 144, ratio: RATIO0, sides: 'four', tierSet: 'rise', upper: 'lanes', rails: 'guard', stone: 'limestone', metal: 'bronze', facing: 'travertine', spire: 'stepped', spireT: 1, skirt: 'off', fountain: 'cascade', phiMark: 'refined', cornerStatue: false, time: 16 } },
   goldcanvas: { label: 'Golden canvas pyramid', note: 'Tensioned canvas running down to the ground over four stepped sides, the walkways 6′ below grade, gold on limestone, and the gilded spire; the corner cascade stands outside the canvas, which leaves a gap round the open corner.',
     cfg: { side: 144, ratio: RATIO0, base: 'sunk6', roof: 'canvas', skirt: 'pitch', sides: 'four', tierSet: 'fibRise', stone: 'limestone', metal: 'gold', spire: 'stepped', spireT: 1, spSculpt: true, fountain: 'cascade', phiMark: 'refined', facing: 'metal', cornerStatue: false, time: 15 } }
 };
@@ -4029,6 +4429,8 @@ function applyConfig(c) {
   // a design from before S22 has the marks as modeled, metal pillars and no figure on the open-corner mark unless it had bay statues
   if (c.floorPlan === undefined) $('#floorPlan').value = 'model';   // a design from before the exact plan is on the study model's plan
   if (c.roofCover === undefined) $('#roofCover').value = 'all';
+  if (c.upper === undefined) $('#upper').value = 'off';   // a design from before S26 has no upper walkways
+  if (c.rails === undefined) $('#rails').value = 'wire';
   if (c.fountain === undefined) $('#fountain').value = 'modeled';
   if (c.phiMark === undefined) $('#phiMark').value = 'modeled';
   if (c.facing === undefined) $('#facing').value = 'metal';
@@ -4223,7 +4625,7 @@ function bindUI() {
     setLayout(+$('#side').value, +$('#ratio').value);
     setTops(TIER_SETS[set] || cleanHeights(tops.map(t => t * KH / kh0), SIX));
     if (SIX !== six0 || !!XP !== xp0) { buildSite(); buildTrees(); setShadowBox(); }
-    if (walk) stopWalk(true); setForm(); if (current !== 'plan') goView(current === 'walk' ? 'aerial' : current); else goView('plan'); updateSun(); save(); })); };
+    if (walk) stopWalk(true); setForm(); if (current !== 'plan') goView(current === 'walk' || current === 'up' ? 'aerial' : current); else goView('plan'); updateSun(); save(); })); };
   // Wall : path previews its ratio while dragged and builds on release (S25)
   $('#ratio').addEventListener('input', () => { const k = RATIOS[+$('#ratio').value]; $('#ratioV').textContent = '1 : ' + (Number.isInteger(k[0]) ? k[0] : k[0].toFixed(2)) + (k[1] ? ' · ' + k[1] : ''); });
   $('#ratio').addEventListener('change', relayout);
@@ -4239,8 +4641,10 @@ function bindUI() {
   });
   $('#side').addEventListener('input', () => { const q = SIDE_STOPS[+$('#side').value]; $('#sideV').textContent = ftS(q[0]); });
   $('#side').addEventListener('change', relayout);
-  $('#base').addEventListener('change', () => busy(() => { if (walk) stopWalk(true); setForm(); if (current !== 'plan') goView(current === 'walk' ? 'aerial' : current); updateSun(); save(); }));
+  $('#base').addEventListener('change', () => busy(() => { if (walk) stopWalk(true); setForm(); if (current !== 'plan') goView(current === 'walk' || current === 'up' ? 'aerial' : current); updateSun(); save(); }));
   const rebuild = () => { buildMonument(); markView(current); updateSun(); save(); };
+  // Upper walkways and rails (S26): a new deck plan stops a walk; the people on the decks follow
+  for (const id of ['upper', 'rails']) $('#' + id).addEventListener('change', () => busy(() => { const w = current === 'up'; if (w) stopWalk(true); buildMonument(); if (peopleGroup) buildPeople(); if (w) goView('aerial'); else markView(current); updateSun(); save(); }));
   for (const id of ['roof', 'roofCover', 'centerPiece', 'niche', 'tOculus', 'skirt', 'facing', 'fountain', 'phiMark', 'tCornerStatue']) $('#' + id).addEventListener('change', () => busy(async () => {
     if (id === 'facing') await applyFacing();
     if (needStatues()) await ensureStatues();
@@ -4301,7 +4705,7 @@ function bindUI() {
   addEventListener('keydown', e => { if (e.key === 'Escape' && walk) stopWalk(); });
   controls.addEventListener('change', invalidate);
   controls.addEventListener('start', () => { tween = null; });
-  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== current && (VIEWS[h] || h === 'walk')) goView(h); });
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== current && (VIEWS[h] || h === 'walk' || (h === 'up' && UPPER && UPPER.ok))) goView(h); });
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); labelR.setSize(innerWidth, innerHeight); sheetOffset(); offCur = offTarget; applyOffset(); camera.updateProjectionMatrix(); invalidate();
@@ -4359,7 +4763,7 @@ async function boot() {
     sh.fragmentShader = 'uniform sampler2D macroMap;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, vMapUv * 0.27 + 0.31).rgb, 0.4);\n diffuseColor.rgb *= mix(0.72, 1.2, texture2D(macroMap, vMapUv * 0.026).r);');
   };
   M.bark.map = makeBark(); M.leaf.map = makeLeaves(false); M.hedge.map = makeLeaves(true); M.shrub.map = M.hedge.map;
-  M.screen.alphaMap = makeLattice(); M.drain.map = makeGrate(); M.copper.map = makeCoil(); M.flowDot.map = makeGlow('rgba(56,189,248,1)'); M.rill.bumpMap = makeRipple(); M.fall.alphaMap = makeStreak();
+  M.screen.alphaMap = makeLattice(); GRATE_MAP = makeBarGrate(); M.drain.map = makeGrate(); M.copper.map = makeCoil(); M.flowDot.map = makeGlow('rgba(56,189,248,1)'); M.rill.bumpMap = makeRipple(); M.fall.alphaMap = makeStreak();
   M.canvas.map = makeWeave(); M.ivy.map = makeIvyLeaf(); M.flower.map = makeFlower(); M.pool.map = makeGlow('rgba(255,200,140,.55)'); M.wash.map = makeWash();
   setImage(await loadStoredImage());
   restore(); setGfx(GFX_KEY, true); setLevel(baseMode()); layoutRoute(); syncForm(); setInlay();
@@ -4374,12 +4778,12 @@ async function boot() {
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
-  window.__lab = { canopyFit, skirtFit, capAt, capSig, treeUnderCap, monumentGroup: () => monument, M, renderer, scene, camera, controls, goView, sunLight, world, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get TOTAL() { return TOTAL; }, designNotes, getConfig, applyConfig, presetCfg: k => ({ ...PRESETS[k].cfg }), marks: { poolClear, poolRect, openTops, cornerFigure, MARKERS, get SIDE() { return SIDE; }, get APEX() { return APEX; } }, perf: PERF, stages: STAGES, busy: () => BUSY, statues: () => STATP };
+  window.__lab = { upper: () => UPPER, upperPlan, railRuns, walk: () => walk, canopyFit, skirtFit, capAt, capSig, treeUnderCap, monumentGroup: () => monument, M, renderer, scene, camera, controls, goView, sunLight, world, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get TOTAL() { return TOTAL; }, designNotes, getConfig, applyConfig, presetCfg: k => ({ ...PRESETS[k].cfg }), marks: { poolClear, poolRect, openTops, cornerFigure, MARKERS, get SIDE() { return SIDE; }, get APEX() { return APEX; } }, perf: PERF, stages: STAGES, busy: () => BUSY, statues: () => STATP };
   stage('scene', 75, 'Setting the stone…');
   await Promise.all([mats, plaza, grass.then(t => { M.grass.map = t; M.grass.needsUpdate = true; })]);
   stage('stone maps', 85, 'Lighting the sky…'); await frame();
   updateSun(); refreshEnv();
-  const h = location.hash.slice(1); goView(VIEWS[h] || h === 'walk' ? h : 'aerial', true);
+  const h = location.hash.slice(1); goView(VIEWS[h] || h === 'walk' || (h === 'up' && UPPER && UPPER.ok) ? h : 'aerial', true);
   if (renderer.compileAsync) { try { await renderer.compileAsync(scene, camera); } catch (e) {} }
   stage('shaders');
   renderer.shadowMap.needsUpdate = true;

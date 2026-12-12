@@ -1,20 +1,19 @@
-# Handoff · square-labyrinth (11 Dec 2026, owner notes, outside the step list)
+# Handoff · square-labyrinth (12 Dec 2026, after S26)
 
 ## State
-`index.html` is the circular's shell with the square: parapets, diagonals, colonnade tiers, styled marks, spire, canopy and program, water and fire, wind, plasma, planting, statues, inlays, images, plaque and banners. Nine views, two sheet tabs in sections, eleven presets plus My presets. S25 made the load faster (see `AGENTS.md`, Speed).
+`index.html` is the circular's shell with the square: parapets, diagonals, colonnade tiers, styled marks, spire, canopy and program, water and fire, wind, plasma, planting, statues, inlays, images, plaque and banners, and now upper walkways. Ten views (Walk up after Walk the path), two sheet tabs in sections, twelve presets plus My presets. Phase 4 is done.
 
-## This session (11 Dec owner notes)
-- Top-right black blocks (both sites, second pass): the first fix (sheet blur, layers) was a guess and the glitch stayed. The screenshot shows black at sky depth, behind the far hills, with a straight vertical edge and a regular dash pattern of surviving sky pixels. That is the Sky box: Sky.js puts every vertex on the far plane (`z = w`), its side faces straddle the camera plane, and on some GPUs stretches of it drop out and show the clear colour. Now the sky is a 64 × 32 sphere (small triangles only), its depth is `w * 0.99999`, and the clear colour follows the fog (`updateSun()`), so a miss shows haze, never black. Pixel-identical on software GL (12 sky shots, 5 views). Still needs a look on the real GPU where it happened. The earlier CSS changes stay (harmless).
-- Four sides, inverted: posts and beams now reach the end of every wall on the south and east sides (`sideOn()`); the exact plan's ring corners were missing a square and are filled.
-- Exact Φ plan: the three diagonal walls meet the center room, ring 1, ring 2 and the Phi mark in one mitre (`diagP`); Exact starts at Wall : path 1 : 10/Φ.
-- `docs/exact-phi-plan.svg` and `.png`: the 144′ plan, black outlines on white.
-- New steps S29 (ivy canvas roof on wooden trusses) and S30 (background picker) in `BUILD-PLAN.md`.
-Checked headless (software GL): both plans, four sides, inverted, several sizes and ratios, no console errors; ratio switch tested.
+## This session (S26, D11)
+- Form › Upper walkways (`#upper`: Off · On the wall tops · Over the lanes · Outer promenade) and Rails (`#rails`: single wire hand-rail at 36″, or cable guard to 42″). Decks on the beams of the rising faces (four faces with four sides, short of the open corner), stairs at human scale (7″ risers, 11″ treads, 44″ wide, a landing every 12′), rails on every open edge and both sides of every flight, decks dropped where the canopy leaves under Φ⁴ ft of headroom. Options grey out with the reason; inverted tiers grey them all.
+- Walk up: the walk HUD on the stair-and-deck path, eye 5′-3″, a pause at the top deck, then down. Walk the path is unchanged.
+- Plan SVG, Plan & specs (Upper walkways, Stairs, Rails), design notes, people on the decks, new preset "Stepped pyramid terraces". `upper` and `rails` are in the design JSON; old designs load Off.
+- Checked headless: 144′, 89′ and 55′ × five base levels × two side sets × four tier sets × three modes, with every path on a deck, flight or the plaza, and every flight within the stair rules. Old JSON loads, every view opens, no console errors.
+- Outside audit (milestone): Nemotron (NVIDIA, through OpenRouter; NVIDIA's own API is blocked here) and a second free model. Notes dismissed in the PR.
 
 ## Known problems
-- fps can't be checked here; 60 fps in Walk and Rain at Balanced needs a real GPU. Covers (Follow) awaits the owner's details.
-- Exact plan: a 54′ lintel spans the east side of ring 1 between its free wall end and the diagonal (as modeled for open lanes).
-- Carried over: spire through a closed apex, low eaves at 21′ and 34′, small-side pool and figure, marks' lips not in plan view, small sides' ramps and channel, diagonals off 45° away from 1 : 5, Approach above eye level, no canopy sun shadow, plan view lacks the plaque.
+- Walls mode needs 36″ between rails, so it is greyed below 144′; the promenade needs 8′ under the outer beam, so it is greyed at 55′ and on low outer tiers.
+- fps can't be checked here; Walk up at Balanced on a phone needs a real device.
+- Carried over: spire through a closed apex, low eaves at 21′ and 34′, small-side pool and figure, marks' lips not in plan view, small sides' ramps and channel, diagonals off 45° away from 1 : 5, Approach above eye level, no canopy sun shadow, plan view lacks the plaque, sky fix unconfirmed on the GPU that showed it.
 
 ## Next
-S26 stairs, upper walkways and Walk up (Opus · high), built here first; then S27, S28, S29, S30. S18 release is still open.
+S27 lifelike people and rendering (Sonnet · high). The circular ports S26 as its S25 with the same names. S18 release is still open.
