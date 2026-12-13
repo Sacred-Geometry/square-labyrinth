@@ -1,29 +1,21 @@
-# Handoff · square-labyrinth (13 Dec 2026, after S28; wording and port notes added)
+# Handoff · square-labyrinth (13 Dec 2026, after S30)
 
 ## State
-`index.html` is the circular's shell with the square: parapets, diagonals, colonnade tiers, styled marks, spire, canopy and program, water and fire, wind, plasma, planting, statues, inlays, images, plaque, banners and upper walkways. Eleven views (Marks after Center, Walk up after Walk the path), two sheet tabs in sections, fifteen presets plus My presets.
+`index.html` is the circular's shell with the square: parapets, diagonals, colonnade tiers, styled marks, spire, canopy and program, water and fire, wind, plasma, planting, statues, inlays, images, plaque, banners and upper walkways. Eleven views, nine sheet sections, seventeen presets plus My presets. Site and sun now has a **Background** picker.
 
-## This session (S28)
-- **Phi mark · Obelisk** (`full`, new default): the tip of the pyramidion is the cap (apex ÷ Φ²). Shaft base = cap ÷ Φ⁵, top = base ÷ Φ, pyramidion = top × Φ in the accent. Three plinth steps inside the cap, narrowed where a lane is tight. The stepped arm becomes the wall's end. A gilded Φ faces the entrance. S22's version stays as Sculptural (value `obelisk`), so saved designs keep it.
-- **Corner fountain · Golden spiral cascade** (`spiral`, new default): a core to the cap (21′), Ø cap ÷ Φ⁵. A stone band on a golden spiral steps 13 · 8 · 5 with a bronze runnel and a sheet at each quarter turn. The golden-rectangle pool (side ÷ Φ⁶ by ÷ Φ) has polished coping and runs into the spiral's eye. Eight arcs meet at the core's foot. The pool lights and the sheets glow after dusk, with no new point lights. The corner statue is greyed with this style.
-- **Marks view**: a dock button and `#marks`, with a HUD switch between Phi mark and Open corner. It is framed from each mark's height and footprint. Presets, specs, plan, notes and JSON updated.
-- Checked headless: 58 combinations (every side, both plans, three bases, every style, four ratios), all 15 presets, round-trip, old designs and every view. Both marks stay at or under their caps on the built geometry. There were no console errors.
-- Outside audit: OpenRouter (Nemotron 3 Ultra) gave 10 notes. One was fixed (the sheets no longer get the metal environment strength) and nine were dismissed. NVIDIA was overloaded and returned no final report.
+## This session (S30)
+- **Background picker** (ported from the circular, same names): `#background` (City park default · Beach · Mountains · Forest · Desert · Small lake with gondolas · Indoor museum) and `#tSkyline` in Site and sun, `bgNote`. In the design JSON; old designs load as City park, no skyline. Presets Gondola lake and Museum hall.
+- **Fit to the square:** every set keeps its scenery beyond the plaza's half-diagonal (`bgR()`, 165′ at 144′) and its ground has the plaza's square cut out, so a sunken court shows no ground. `bgClear()` keeps trees off the open-corner diagonal and the east and south approach lanes. The lake has a square sheet of water over the floor (`WY` + 0.2) and gondolas along `walkCurves.in`, scaled to the narrowest lane. The beach sea lies north in the local frame.
+- **Museum (D13):** a hall twice the plaza's side with a skylight, a Thinker and benches; the door is in the east wall on the route in. Gallery panels stand 0.16′ off each face of every walled bay, from the cap to the beam's underside, hung with lit pictures. They leave clear what stands in a bay (I16).
+- The City park is now persistent `cityRoot`/`cityNear`; `bgRefit()` rebuilds the other sets when the plaza, floor or route moves. `texJob()` runs `drawBg` in the texture workers.
+- Checked headless (swiftshader): every set, all views in the museum, sunk base, mirror and turn, 21′ side, Plan view, presets, round-trip, Graphics switches. No console errors after one fix (a set freed while `compileAsync` was pending is now disposed afterwards).
+- Outside audit: OpenRouter gave notes that were all undefined-identifier guesses on a partial snippet. NVIDIA returned 502 and a disconnect, so no report.
 
 ## Known problems
-- At 21′ and 34′ on the raised plinth the corner mark's low steps clamp to 3″ above the floor (an S20 rule), so the spiral's quarters are level there. At 21′ the obelisk falls back to refined steps.
-- The pool is about 1′ from the route at 21′. The obelisk's plinth is 2′-5″ from it at 144′ (the top block was 3′-8″).
-- The branch `s28-marks-obelisk-spiral` is still on the remote. The proxy refused to delete it.
-- Carried over: Inside the labyrinth greyed at 55′, spiral stairs need about 14′ of rise, fps not checked on a phone, and the sky fix is unconfirmed on the GPU that showed the problem.
+- Tall museum panels carry one row of pictures at eye height. The distant skyline is barely visible from the aerial view.
+- The circular's `bgGet` has the same `compileAsync`-vs-dispose race; it needs the `S.compiling` fix here ported back.
+- Set builds take 5–15 s on software GL; not timed on a phone.
+- Carried over: Inside the labyrinth greyed at 55′, spiral stairs need about 14′ of rise, the sky fix is unconfirmed on the GPU that showed the problem, branch `s28-marks-obelisk-spiral` is still on the remote.
 
-## Next: port the background picker and skyline (S30, built on the circular)
-Copy the circular's section `// ---------- background scenery (S30)` (BG, BG_LOOK, `bgSet`/`bgGet`/`bgShow`/`applyBg`/`bgRefit`/`bgRebuildAll`, the set builders, `drawBg` and the `kind: 'bg'` worker branch, `bgTex`) and its `#background` select, `#tSkyline` tick and `bgNote` in `secSite` after Latitude. Keep the ids and names. Also: `background` and `skyline` in `KEYS`, `CFG_SEL`, `CFG_CHK`, `CFG_DEFAULT`, `getConfig()`/`applyConfig()` (missing means City park, no skyline); `BG_LOOK` read by `updateSun()`; `bgShow()` in `markView()` (Plan shows the plain city site); `bgRegisterCity()` after `buildTrees()`; `bgRefit()` where `setLayout()` changes the side or ratio; `bgRebuildAll()` on a Graphics change; specs row Background, design notes line, README, AGENTS, presets Gondola lake and Museum hall.
-Square-specific fits, none of them a straight copy:
-- **Ground and plaza:** the plaza is a 233′ square (not a Ø 144′ disc) and the plan is 144′ square; every set's ground, `bgClear()` radius (use the plaza's half-diagonal, about 165′) and the lake island (165′ in the circular) must clear it, and the shore, ridges and the museum hall (340′) grow to match.
-- **Entrance and route:** visitors enter by the east opening of the open corner (southeast) and leave by the south opening; the circular's entrance axis exclusion (`z > 40 && |x| < 24`) becomes the two openings' walks and the causeways. Gondolas follow `ROUTE_IN`/`ROUTE_OUT` instead of `walkCurves`; the lanes are 16′-2″ and the diagonals 9′-4″ to 10′-6″ (scale the boats and gondoliers to the narrowest lane, as at 21′ on the circular).
-- **Lake:** the shallow-water disc over the floor (`WY` + 0.2) becomes a square over `floorAt()` (the base level moves `WY`; sunken floors need the water to stay above the floor and below the parapet).
-- **Mirror and turn:** the square's mirrored plan flips across the open-corner diagonal and Entrance faces turns the world group, so the sets (which are children of `world`) turn with it; check the beach's "north in the local frame" and the museum's door.
-- **Museum (needs the owner's call):** the circular's gallery lines the ring faces from floor to cornice. The square's walls are parapets (`PARA`, 3′-3″), with colonnade posts and beams above on the rising sides, so there is no tall blank wall to hang art on. Options: (a) a "gallery panel" infill from the wall cap to the beam underside in each `colBays()` bay, so the rising sides become picture walls and the south and east stay low; (b) raise the walls in the museum set only; (c) hang pictures on the three diagonals and the spire's piers. The circular's `buildGallery()`, `ART`, the five paintings and `galleryShow()` carry over unchanged in spirit (straight faces make the flat-picture path, not the curved one, the main one).
-- **Skyline and trees:** `buildSkyline()` is ring-based and should carry over; the near trees (`plazaTrees`) must keep off the 233′ plaza.
-- **Already changed here (this round):** "rendering" became "visualizer" in the title card, meta, README and AGENTS; the golden-ratio notes and a few "every/always/exactly" phrases were softened (Exact Φ reads "lines drawn from Φ"). Keep the same wording in the port.
-Then: S27 lifelike people and visualizer (name change only), S18 release.
+## Next: S27 lifelike people and visualizer (name change only), then S18 release
+Run the outside audits again before the release.
