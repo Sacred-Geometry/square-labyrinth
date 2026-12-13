@@ -48,7 +48,7 @@ Note: circular-labyrinth gets matching steps (its S23 to S26 copy S24 to S27 her
 
 ## 11 Dec round · Roofs and backgrounds
 - [ ] S29 Ivy canvas roof on wooden trusses, fully grown in summer (Sonnet · high; the circular ports it as its S29)
-- [ ] S30 Background picker: beach, city park, mountains, forest, desert, lake with gondolas, museum (Sonnet · high; built on the circular first, the square ports it)
+- [x] S30 Background picker: beach, city park, mountains, forest, desert, lake with gondolas, museum (Sonnet · high; built on the circular first, the square ports it)
 
 Note: S26 (stairs, upper walkways, Walk up) is built here first and ported to the circular's S25.
 
