@@ -4525,7 +4525,7 @@ function updateSun() {
 function refreshEnv() {
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(envScene, 0, 1, 2000); scene.environment = envRT.texture; envDirty = false; lastEnv = performance.now();
-  for (const m of [M.metal, M.accent, M.screen, M.water, M.poolWater, M.jet, M.rill, M.domeGlass, M.copper, M.polish, M.sheet]) { const first = !m.envMap; m.envMap = envRT.texture; m.envMapIntensity = metalEnv; if (first) m.needsUpdate = true; }
+  for (const m of [M.metal, M.accent, M.screen, M.water, M.poolWater, M.jet, M.rill, M.domeGlass, M.copper, M.polish]) { const first = !m.envMap; m.envMap = envRT.texture; m.envMapIntensity = metalEnv; if (first) m.needsUpdate = true; }
 }
 
 // ---------- post-processing ----------
