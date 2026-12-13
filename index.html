@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <title>Square Labyrinth</title>
-<meta name="description" content="Lifelike 3D architectural rendering of the Square Labyrinth, a 144 x 144 x 89 ft public park monument concept built on the golden ratio.">
+<meta name="description" content="Interactive 3D visualizer for the Square Labyrinth, a 144 x 144 x 89 ft public park monument concept that uses the golden ratio.">
 <meta name="author" content="Sacred Geometry">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://sacred-geometry.github.io/square-labyrinth/">
@@ -22,14 +22,14 @@
 <meta name="twitter:image" content="https://sacred-geometry.github.io/square-labyrinth/social/og.png">
 <meta name="twitter:title" content="Square Labyrinth">
 <meta name="twitter:description" content="A lifelike 3D concept of a 144 x 144 x 89 ft public park monument built on the golden ratio.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Square Labyrinth","url":"https://sacred-geometry.github.io/square-labyrinth/","description":"A lifelike 3D concept of a 144 x 144 x 89 ft public park monument built on the golden ratio.","image":"https://sacred-geometry.github.io/square-labyrinth/social/og.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Sacred Geometry","url":"https://sacred-geometry.github.io/square-labyrinth/"},"about":{"@type":"CreativeWork","name":"Square Labyrinth monument concept","description":"A 144 x 144 x 89 ft square labyrinth with a central spire, sized by the golden ratio from an 89 mm study model.","license":"https://creativecommons.org/licenses/by-nc/4.0/"},"relatedLink":["https://sacred-geometry.github.io/circular-labyrinth/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Square Labyrinth","url":"https://sacred-geometry.github.io/square-labyrinth/","description":"An interactive 3D visualizer for a 144 x 144 x 89 ft public park monument concept that uses the golden ratio.","image":"https://sacred-geometry.github.io/square-labyrinth/social/og.png","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Sacred Geometry","url":"https://sacred-geometry.github.io/square-labyrinth/"},"about":{"@type":"CreativeWork","name":"Square Labyrinth monument concept","description":"A 144 x 144 x 89 ft square labyrinth with a central spire, sized by the golden ratio from an 89 mm study model.","license":"https://creativecommons.org/licenses/by-nc/4.0/"},"relatedLink":["https://sacred-geometry.github.io/circular-labyrinth/"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: formal, calm, monumental: an architect's competition board, not a web app
    IDEA: the sibling sheet to the Circular Labyrinth: same title block, dock and Design + Plan sheet, so features port between the two
-   PICTURE: the full-bleed WebGL rendering of the 144 ft square labyrinth in its square plaza, under a real sun
+   PICTURE: the full-bleed WebGL visualizer of the 144 ft square labyrinth in its square plaza, under a real sun
    COLOUR and TYPE: travertine-white frosted panels, ink #1d1a16, statuary bronze accent; Cinzel inscription capitals + Figtree
    LAYOUT: title block top left, views and sun dock along the bottom, Design + Plan sheet on the right; stacks below 600px */
 :root{color-scheme:light dark;--panel:light-dark(rgba(250,248,244,.9),rgba(26,24,21,.88));--ink:light-dark(#1d1a16,#f1ece4);--muted:light-dark(#5b544a,#bdb4a6);--line:light-dark(rgba(29,26,22,.15),rgba(241,236,228,.16));--bronze:light-dark(#8a5a2b,#d6a86f);--chip:light-dark(rgba(29,26,22,.06),rgba(241,236,228,.09));--on:light-dark(#1d1a16,#f1ece4);--onInk:light-dark(#faf8f4,#1d1a16)}
@@ -203,7 +203,7 @@ a{color:var(--bronze)}
 <header id="title" class="glass">
   <button id="titleMin" class="x" aria-label="Minimize title">×</button>
   <h1>Square Labyrinth</h1>
-  <p class="kick">Concept rendering for a public park monument · sibling site: <a href="https://sacred-geometry.github.io/circular-labyrinth/">Circular Labyrinth</a></p>
+  <p class="kick">Concept visualizer for a public park monument · sibling site: <a href="https://sacred-geometry.github.io/circular-labyrinth/">Circular Labyrinth</a></p>
   <p class="sub"><b id="sizeLine">144′ × 144′ × 89′</b> · <span id="subLine">open corner to the southeast</span></p>
 </header>
 
@@ -254,7 +254,7 @@ a{color:var(--bronze)}
     <label class="field"><span>Floor plan</span>
       <select id="floorPlan" aria-describedby="planNote">
         <option value="model" selected>Study model · Fibonacci cubes</option>
-        <option value="exact">Exact Φ · every line from Φ</option>
+        <option value="exact">Exact Φ · lines drawn from Φ</option>
       </select></label>
     <label class="field"><span>Tier heights</span>
       <select id="tierSet">
@@ -273,7 +273,7 @@ a{color:var(--bronze)}
     </div>
     <div class="hint"><span class="hs">Apex, plaza and lane widths follow the base side.</span><button type="button" class="info" aria-expanded="false" aria-controls="layoutNote" aria-label="More about base side and wall : path" title="More">ⓘ</button></div>
     <p class="more" id="layoutNote" hidden></p>
-    <div class="hint"><span class="hs">The model was built in cubes; Exact Φ draws each line to the golden ratio.</span><button type="button" class="info" aria-expanded="false" aria-controls="planNote" aria-label="More about the floor plan" title="More">ⓘ</button></div>
+    <div class="hint"><span class="hs">The model was built in cubes; Exact Φ draws the plan's lines from the golden ratio.</span><button type="button" class="info" aria-expanded="false" aria-controls="planNote" aria-label="More about the floor plan" title="More">ⓘ</button></div>
     <p class="more" id="planNote" hidden></p>
     <div class="hint"><span class="hs">Tier tops above grade, in Fibonacci steps.</span><button type="button" class="info" aria-expanded="false" aria-controls="tierNote" aria-label="More about tier heights" title="More">ⓘ</button></div>
     <p class="more" id="tierNote" hidden></p>
@@ -645,14 +645,14 @@ a{color:var(--bronze)}
     <div class="secBody">
     <h3>The golden ratio in the plan</h3>
     <p>The footprint is 144′ and the spire 89′, consecutive Fibonacci numbers, so 144 ÷ 89 = 1.618 ≈ Φ. The plan comes from an 89 mm study model, scaled by 144 ÷ 89 ft per mm across and 89 ÷ 55 ft per mm up; both are within 0.01 % of Φ, so every model millimetre is very nearly Φ feet. The open-corner marker steps 3 · 5 · 8 · 13 mm and the Point B marker 5 · 8 · 13 · 21 mm, so each step rises about Φ times the one before. The plaza is 233′ square, the Fibonacci number after 144.</p>
-    <p>Base side sets the size: 21′, 34′, 55′, 61.8′ (100 ÷ Φ), 89′ or 144′. The apex is always the next Fibonacci number down and the plaza the next one up, so side : apex stays Φ. Wall : path sets how the square is shared: the center court keeps 13/89 of the side, and the four walls and three lanes share the rest, so 1 : 5 is the study model's 2 mm walls and 10 mm lanes. Heights come down with the apex; people, steps, ramps, guards, torches and the plaque keep their size.</p>
-    <p>The stone is laid to the same measures. Ashlar courses are Φ ft high with blocks 2Φ long, so each course is a 1 : 2Φ block and four blocks make the 8Φ ft texture repeat. Herringbone bricks are Φ × 2Φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging Φ ft across.</p>
+    <p>Base side sets the size: 21′, 34′, 55′, 61.8′ (100 ÷ Φ), 89′ or 144′. The apex is the next Fibonacci number down and the plaza the next one up, so side : apex stays close to Φ. Wall : path sets how the square is shared: the center court keeps 13/89 of the side, and the four walls and three lanes share the rest, so 1 : 5 is the study model's 2 mm walls and 10 mm lanes. Heights come down with the apex; people, steps, ramps, guards, torches and the plaque keep their size.</p>
+    <p>The stone follows related measures. Ashlar courses are Φ ft high with blocks 2Φ long, so each course is a 1 : 2Φ block and four blocks make the 8Φ ft texture repeat. Herringbone bricks are Φ × 2Φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging Φ ft across.</p>
     <h3>About the design</h3>
     <p>A labyrinth is not a maze: there is one path and no wrong turns. Visitors step up to the open corner and enter through its east opening, climb a diagonal neck toward the center, then circle the four rings from the inside out before a parallel diagonal tail delivers them to the central spire. They leave the same way and out through the south opening.</p>
     <p>The north and west sides of every ring rise as post-and-lintel colonnades that step up like the faces of a pyramid, while the south and east sides stay at parapet height so the whole composition opens toward the entrance. Two Fibonacci marks announce the open corner, where water winds down a golden spiral (it widens by Φ every quarter turn and steps down 21 · 13 · 8 · 5) into a golden-rectangle pool, and the Phi mark on the main diagonal, an obelisk whose gilded tip is its cap; neither stands past its Fibonacci height, and the stepped forms of the study model stay as styles. The Marks view looks at each. Entrance faces turns the whole plan so the open corner faces any of eight directions.</p>
     <p>Added for the park setting: a fountain at the open corner, entrance and exit stairs, 1 : 12 ramps, a 233′ square plaza, planting and night lighting.</p>
     <h3>Credits</h3>
-    <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth">Bronze Square Labyrinth</a> by Giacomo Aureo, after the <a href="https://bronzesquare.wixsite.com/labyrinth/post/three-wise-men-labyrinths-basic-bronze-silver-and-gold">Three Wise Men labyrinths</a>. Sibling project: <a href="https://sacred-geometry.github.io/circular-labyrinth/">Circular Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/square-labyrinth">Sacred-Geometry/square-labyrinth</a>. Rendered with three.js.</p>
+    <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth">Bronze Square Labyrinth</a> by Giacomo Aureo, after the <a href="https://bronzesquare.wixsite.com/labyrinth/post/three-wise-men-labyrinths-basic-bronze-silver-and-gold">Three Wise Men labyrinths</a>. Sibling project: <a href="https://sacred-geometry.github.io/circular-labyrinth/">Circular Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/square-labyrinth">Sacred-Geometry/square-labyrinth</a>. Built with three.js.</p>
     </div>
   </details>
     <p class="fine" id="fineSun">Concept visualization for discussion. Not for construction.</p>
@@ -683,7 +683,7 @@ a{color:var(--bronze)}
   <p class="fine">Drag to orbit the mark; the view turns round it.</p>
 </div>
 
-<nav id="dock" class="glass" aria-label="Rendering controls">
+<nav id="dock" class="glass" aria-label="Visualizer controls">
   <div class="grp" id="views" role="group" aria-label="Camera views">
     <button data-v="aerial">Aerial</button>
     <button data-v="elevation">Elevation</button>
@@ -4840,7 +4840,7 @@ function openMarkSpec() {
 const FOUNTAIN_NAME = { spiral: 'Golden spiral cascade', cascade: 'Stylized cascade', modeled: 'As modeled', dry: 'Dry' }, PHI_NAME = { full: 'Obelisk', refined: 'Refined steps', obelisk: 'Sculptural', modeled: 'As modeled' };
 function phiMarkSpec() {
   const st = [7, 8, 9, 10].map(i => ftin(mTop(MARKERS[i][4]))).join(' · '), s = phiStyle(), O = obeliskGeo();
-  if (s === 'full' && O.ok) return 'an obelisk on Point B whose pyramidion ends exactly at the cap, ' + ftin(O.cap) + ' (apex ÷ Φ²), never above it: a stepped plinth ' + ftin(3 * O.r) + ' high (three steps of ' + ftin(O.r) + ', the base ÷ Φ³, ' + O.steps.map(ftin).join(' · ') + ' square, ' + (O.full ? 'each Φ^⅓ wider than the one above, the lowest Φ × the base, ' : 'narrowed in proportion where the lane is narrow, ') + ftin(rectClear(O.rect)) + ' from the walking route), a square shaft ' + ftin(O.b) + ' at the base (the cap ÷ Φ⁵, 1 : ' + ((O.cap - WY) / O.b).toFixed(1) + ' to its full height) tapering to ' + ftin(O.tp) + ' (÷ Φ) over ' + ftin(O.hs) + ' in ' + ($('#facing').value === 'metal' ? 'the stone' : 'the pillar facing') + ', and a pyramidion ' + ftin(O.hp) + ' high (the top side × Φ) in the accent metal; a Φ ' + ftin(O.gh) + ' high is cut and gilded into the face toward the entrance. The steps of the other styles (' + st + ') give way to the end of the wall, so the lanes either side stay apart';
+  if (s === 'full' && O.ok) return 'an obelisk on Point B whose pyramidion ends at the cap, ' + ftin(O.cap) + ' (apex ÷ Φ²), never above it: a stepped plinth ' + ftin(3 * O.r) + ' high (three steps of ' + ftin(O.r) + ', the base ÷ Φ³, ' + O.steps.map(ftin).join(' · ') + ' square, ' + (O.full ? 'each Φ^⅓ wider than the one above, the lowest Φ × the base, ' : 'narrowed in proportion where the lane is narrow, ') + ftin(rectClear(O.rect)) + ' from the walking route), a square shaft ' + ftin(O.b) + ' at the base (the cap ÷ Φ⁵, 1 : ' + ((O.cap - WY) / O.b).toFixed(1) + ' to its full height) tapering to ' + ftin(O.tp) + ' (÷ Φ) over ' + ftin(O.hs) + ' in ' + ($('#facing').value === 'metal' ? 'the stone' : 'the pillar facing') + ', and a pyramidion ' + ftin(O.hp) + ' high (the top side × Φ) in the accent metal; a Φ ' + ftin(O.gh) + ' high is cut and gilded into the face toward the entrance. The steps of the other styles (' + st + ') give way to the end of the wall, so the lanes either side stay apart';
   return 'steps ' + st + ' (apex ÷ Φ² to Φ⁵), the cap ' + ftin(mTop(MARKERS[7][4])) + '; ' + (s === 'modeled' ? 'as modeled, plain steps' : s === 'obelisk' ? 'sculptural: a footing, a short square shaft tapering by 1/Φ and a bronze pyramid that ends at the cap, over the steps with bronze nosings' : s === 'full' ? 'refined steps (the cap is too low here for an obelisk on its plinth)' : 'refined steps: a bronze cap plate and nosing on every step');
 }
 function updateSpecs() {
@@ -5045,7 +5045,7 @@ function syncForm() {
 function planNoteText() {
   if (!XP) { const dl = diagLanes(); return 'The study model, built in 89 mm cubes on Fibonacci numbers: its lines sit within 0.02 % of the golden section, but its diagonal lanes (' + ftin(dl[0]) + ' to ' + ftin(dl[1]) + ') are narrower than the ring lanes (' + ftin(LANE) + '). Exact Φ draws every line from Φ and makes the whole path one width.'; }
   const m = XP.m, bo = XP.H - m;
-  return 'Every line from Φ. Along the main diagonal A to B to the center to C is φ : 1 : Φ (B is ' + ftin(bo) + ' from the center on each axis); the mouth and the center room are one square of ' + ftin(m) + ' (side ÷ 2Φ²); the rings stand ' + ftin(XP.P) + ' apart (Φ × side ÷ 12), which is one bay; and the diagonals are as wide across as the ring lanes (' + ftin(LANE) + ' clear), so the neck, the tail and the lanes are one width. That moves the diagonals out and two wall ends with them. Selecting Exact moves Wall : path to 1 : 10/Φ, a wall about one seventh of the pitch; every other ratio still works and the lines do not move. The wall ends and the diagonals meet in one mitre at every ratio. A built labyrinth can only get so close to Φ: stone comes in whole sizes, joints and tolerances move a line by an inch or more, and the walls have thickness.';
+  return 'Lines drawn from Φ. Along the main diagonal A to B to the center to C is φ : 1 : Φ (B is ' + ftin(bo) + ' from the center on each axis); the mouth and the center room are one square of ' + ftin(m) + ' (side ÷ 2Φ²); the rings stand ' + ftin(XP.P) + ' apart (Φ × side ÷ 12), which is one bay; and the diagonals are as wide across as the ring lanes (' + ftin(LANE) + ' clear), so the neck, the tail and the lanes are one width. That moves the diagonals out and two wall ends with them. Selecting Exact moves Wall : path to 1 : 10/Φ, a wall about one seventh of the pitch; every other ratio still works and the lines do not move. The wall ends and the diagonals meet in one mitre at every ratio. A built labyrinth can only get so close to Φ: stone comes in whole sizes, joints and tolerances move a line by an inch or more, and the walls have thickness.';
 }
 function matchTierSet() { const d = TIERS.map(t => t[1]); return Object.keys(TIER_SETS).find(k => TIER_SETS[k].every((v, i) => Math.abs(v - d[i]) < 1e-3)) || 'custom'; }
 // a new base level moves the floor: the route, the base, the monument and the people follow
