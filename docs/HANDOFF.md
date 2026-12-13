@@ -1,4 +1,4 @@
-# Handoff · square-labyrinth (13 Dec 2026, after S28)
+# Handoff · square-labyrinth (13 Dec 2026, after S28; wording and port notes added)
 
 ## State
 `index.html` is the circular's shell with the square: parapets, diagonals, colonnade tiers, styled marks, spire, canopy and program, water and fire, wind, plasma, planting, statues, inlays, images, plaque, banners and upper walkways. Eleven views (Marks after Center, Walk up after Walk the path), two sheet tabs in sections, fifteen presets plus My presets.
@@ -16,5 +16,14 @@
 - The branch `s28-marks-obelisk-spiral` is still on the remote. The proxy refused to delete it.
 - Carried over: Inside the labyrinth greyed at 55′, spiral stairs need about 14′ of rise, fps not checked on a phone, and the sky fix is unconfirmed on the GPU that showed the problem.
 
-## Next
-Port the obelisk, the golden spiral cascade and the Marks view to the circular (same names). S27 lifelike people and rendering. S18 release.
+## Next: port the background picker and skyline (S30, built on the circular)
+Copy the circular's section `// ---------- background scenery (S30)` (BG, BG_LOOK, `bgSet`/`bgGet`/`bgShow`/`applyBg`/`bgRefit`/`bgRebuildAll`, the set builders, `drawBg` and the `kind: 'bg'` worker branch, `bgTex`) and its `#background` select, `#tSkyline` tick and `bgNote` in `secSite` after Latitude. Keep the ids and names. Also: `background` and `skyline` in `KEYS`, `CFG_SEL`, `CFG_CHK`, `CFG_DEFAULT`, `getConfig()`/`applyConfig()` (missing means City park, no skyline); `BG_LOOK` read by `updateSun()`; `bgShow()` in `markView()` (Plan shows the plain city site); `bgRegisterCity()` after `buildTrees()`; `bgRefit()` where `setLayout()` changes the side or ratio; `bgRebuildAll()` on a Graphics change; specs row Background, design notes line, README, AGENTS, presets Gondola lake and Museum hall.
+Square-specific fits, none of them a straight copy:
+- **Ground and plaza:** the plaza is a 233′ square (not a Ø 144′ disc) and the plan is 144′ square; every set's ground, `bgClear()` radius (use the plaza's half-diagonal, about 165′) and the lake island (165′ in the circular) must clear it, and the shore, ridges and the museum hall (340′) grow to match.
+- **Entrance and route:** visitors enter by the east opening of the open corner (southeast) and leave by the south opening; the circular's entrance axis exclusion (`z > 40 && |x| < 24`) becomes the two openings' walks and the causeways. Gondolas follow `ROUTE_IN`/`ROUTE_OUT` instead of `walkCurves`; the lanes are 16′-2″ and the diagonals 9′-4″ to 10′-6″ (scale the boats and gondoliers to the narrowest lane, as at 21′ on the circular).
+- **Lake:** the shallow-water disc over the floor (`WY` + 0.2) becomes a square over `floorAt()` (the base level moves `WY`; sunken floors need the water to stay above the floor and below the parapet).
+- **Mirror and turn:** the square's mirrored plan flips across the open-corner diagonal and Entrance faces turns the world group, so the sets (which are children of `world`) turn with it; check the beach's "north in the local frame" and the museum's door.
+- **Museum (needs the owner's call):** the circular's gallery lines the ring faces from floor to cornice. The square's walls are parapets (`PARA`, 3′-3″), with colonnade posts and beams above on the rising sides, so there is no tall blank wall to hang art on. Options: (a) a "gallery panel" infill from the wall cap to the beam underside in each `colBays()` bay, so the rising sides become picture walls and the south and east stay low; (b) raise the walls in the museum set only; (c) hang pictures on the three diagonals and the spire's piers. The circular's `buildGallery()`, `ART`, the five paintings and `galleryShow()` carry over unchanged in spirit (straight faces make the flat-picture path, not the curved one, the main one).
+- **Skyline and trees:** `buildSkyline()` is ring-based and should carry over; the near trees (`plazaTrees`) must keep off the 233′ plaza.
+- **Already changed here (this round):** "rendering" became "visualizer" in the title card, meta, README and AGENTS; the golden-ratio notes and a few "every/always/exactly" phrases were softened (Exact Φ reads "lines drawn from Φ"). Keep the same wording in the port.
+Then: S27 lifelike people and visualizer (name change only), S18 release.

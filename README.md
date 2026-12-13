@@ -1,6 +1,6 @@
 # Square Labyrinth
 
-A lifelike 3D architectural rendering of a **144′ × 144′ × 89′** square labyrinth, proposed as a monument for a public park. It is developed from the 89 mm *Phi Pyramidal Labyrinth* study model and the [Bronze Square Labyrinth](https://bronzesquare.wixsite.com/labyrinth) concept.
+An interactive 3D visualizer for a **144′ × 144′ × 89′** square labyrinth concept, proposed as a monument for a public park. It is developed from the 89 mm *Phi Pyramidal Labyrinth* study model and the [Bronze Square Labyrinth](https://bronzesquare.wixsite.com/labyrinth) concept.
 
 **Live site:** https://sacred-geometry.github.io/square-labyrinth/
 
@@ -47,7 +47,7 @@ In other words, **1 mm of the model becomes Φ feet**.
 The STL is one merged, axis-aligned mesh (2,594 triangles). It was decomposed by height into walls, frames, markers and the spire:
 
 - **Orientation (assumed).** The model's +Y axis is taken as true north, so the open corner faces southeast.
-- **Tiers.** On the north and west side of each ring, posts rise from the ground to the ring's height and carry a 2 mm lintel. The south and east sides are parapet only. The rendering keeps this exactly. Columns are drawn 2.25 mm (3′-8″) square, so they stand slightly proud of the 3′-3″ wall as pilasters.
+- **Tiers.** On the north and west side of each ring, posts rise from the ground to the ring's height and carry a 2 mm lintel. The south and east sides are parapet only. The visualizer follows this. Columns are drawn 2.25 mm (3′-8″) square, so they stand slightly proud of the 3′-3″ wall as pilasters.
 - **Diagonals.** The STL approximates the three diagonals with 1 mm stair-steps. They are drawn as straight walls on the lines x + y = −11.5, 0.5 and 11.5 mm.
 - **Center.** Three stepped piers (SW, NW, NE) leave the southeast quarter open, which echoes the open corner. Cross-shaped plates sit at 4, 7, 12, 20 and 33 mm, and a cross cap with a 55 mm apex sits on top. Piers are rendered in the frame metal; plates, cap and apex are in the accent metal (gold leaf in the default palette).
 - **Corner fountain.** Water runs over the Fibonacci steps of the open-corner marker and falls into a small pool in the open inside corner (the 1 mm recess in the model).
@@ -80,7 +80,7 @@ The page carries Open Graph and Twitter card tags with a 1200 × 630 preview (`s
 ## Repository layout
 
 ```
-index.html        The whole rendering in one file: HTML, CSS and an ES-module script
+index.html        The whole visualizer in one file: HTML, CSS and an ES-module script
 README.md         This file
 LICENSE           MIT for the code; the design is CC BY-NC 4.0 (see below)
 AGENTS.md         Notes for coding agents (CLAUDE.md points to it)
@@ -116,7 +116,7 @@ The v0.1 open questions are answered. The answers arrive with the rebuild on the
 
 - Concept: *Bronze Square Labyrinth* by Giacomo Aureo, after the Three Wise Men labyrinths.
 - Study model: *89mm Phi Pyramidal Labyrinth* (STL).
-- Rendering: [three.js](https://threejs.org/) (MIT).
+- 3D engine: [three.js](https://threejs.org/) (MIT).
 
 ## License
 
