@@ -1,9 +1,12 @@
-# Handoff · square-labyrinth (13 Dec 2026, after S30)
+# Handoff · square-labyrinth (15 Dec 2026, after the banner color notes)
 
 ## State
 `index.html` is the circular's shell with the square: parapets, diagonals, colonnade tiers, styled marks, spire, canopy and program, water and fire, wind, plasma, planting, statues, inlays, images, plaque, banners and upper walkways. Eleven views, nine sheet sections, seventeen presets plus My presets. Site and sun now has a **Background** picker.
 
-## This session (S30)
+## Owner notes, 15 Dec (outside the numbered steps)
+- **Banner color picker**, ported from the Yin Yang Generator: Custom color with a swatch and hex box under Style, kept in the design JSON. Indigo is the default banner color. `colorField()` is meant for reuse: see `AGENTS.md`, "Color picker". Checked headless: pick, type, reload, JSON in and out, an old saved red, no console errors.
+
+## Last step (S30)
 - **Background picker** (ported from the circular, same names): `#background` (City park default · Beach · Mountains · Forest · Desert · Small lake with gondolas · Indoor museum) and `#tSkyline` in Site and sun, `bgNote`. In the design JSON; old designs load as City park, no skyline. Presets Gondola lake and Museum hall.
 - **Fit to the square:** every set keeps its scenery beyond the plaza's half-diagonal (`bgR()`, 165′ at 144′) and its ground has the plaza's square cut out, so a sunken court shows no ground. `bgClear()` keeps trees off the open-corner diagonal and the east and south approach lanes. The lake has a square sheet of water over the floor (`WY` + 0.2) and gondolas along `walkCurves.in`, scaled to the narrowest lane. The beach sea lies north in the local frame.
 - **Museum (D13):** a hall twice the plaza's side with a skylight, a Thinker and benches; the door is in the east wall on the route in. Gallery panels stand 0.16′ off each face of every walled bay, from the cap to the beam's underside, hung with lit pictures. They leave clear what stands in a bay (I16).
