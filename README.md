@@ -1,6 +1,6 @@
 # Square Labyrinth
 
-An interactive 3D visualizer for a **144′ × 144′ × 89′** square labyrinth concept, proposed as a monument for a public park. It is developed from the 89 mm *Phi Pyramidal Labyrinth* study model and the [Bronze Square Labyrinth](https://bronzesquare.wixsite.com/labyrinth) concept.
+An interactive 3D visualizer for a square labyrinth concept, proposed as a monument for a public park. The default size is **144′ × 144′ × 89′**; the base side can be set anywhere from 21′ to 144′, and the apex and plaza follow the Fibonacci numbers either side of it, so side : apex stays close to Φ. It is developed from the 89 mm *Phi Pyramidal Labyrinth* study model and the [Bronze Square Labyrinth](https://bronzesquare.wixsite.com/labyrinth) concept.
 
 **Live site:** https://sacred-geometry.github.io/square-labyrinth/
 
@@ -55,16 +55,21 @@ The STL is one merged, axis-aligned mesh (2,594 triangles). It was decomposed by
 
 ## Using the viewer
 
-- **Views:** Aerial, Approach (from the southeast walk, looking up at the monument), **Eye level** (level gaze at 5′-5″ from the same spot), Entrance (on the entrance landing), Plan, Elevation (from the south) and **Walk the path**. The walk is a first-person tour at 5′-5″ eye height: in to the center, a pause to look up the spire, then back out through the south exit. It has 1×, 4× and 10× speed. The views can be linked directly, for example `#walk` or `#plan`.
+- **Views:** Aerial, Approach (from the southeast walk, looking up at the monument), **Eye level** (level gaze at 5′-5″ from the same spot), Entrance (on the entrance landing), Center (down on the floor inlay), Plan, Elevation (from the south), **Rain** (under the canopy oculus), **Walk the path**, **Walk up** (a climb of the upper walkways, pausing to look out over the labyrinth) and **Marks** (the open-corner fountain and the Phi mark, framed close). The walks are first-person tours at 5′-5″ eye height with 1×, 4× and 10× speed; Walk the path goes in to the center, pauses to look up the spire, then leaves through the south exit. The views can be linked directly, for example `#walk`, `#up` or `#marks`.
 - **Sun:** time of day from 5 am to 9:30 pm and a season (winter, spring, summer, autumn), in solar time at the latitude chosen in the Design sheet (38° N by default). After sunset the line-point uplights, center light well and plaza lamps come on.
+- **Size and layout:** the base side (21′, 34′, 55′, 61.8′, 89′ or 144′), the wall : path ratio (how the square is shared between the walls, the lanes and the center court), the tier heights, the four-sided or north-and-west colonnades, the base level (raised plinth, flush, low, or sunken), and an exact Φ plan as an alternative to the study model's floor plan.
 - **Design sheet:** presets (Default, plus your own saved in the browser), Copy and Paste JSON, Export PNG; stone, metal and coursing pattern (gold leaf and white marble by default); which way the open corner faces (southeast by default), a mirrored plan, the latitude, and a **Background** (City park by default; beach, mountains, forest, desert, a small lake with gondolas, or an indoor museum whose colonnade bays are hung with painted pictures). Copy design notes puts the current settings and measures on the clipboard.
 - **Canopy and spire:** an optional square pyramid over the whole labyrinth (glass on bronze ribs, or tensioned canvas that can carry on to the ground on its own pitch or the golden pyramid's, with gabled portals over the openings and a gap at the open corner), with an oculus of 144 ÷ Φ⁴ (21′) at the apex. The spire program has four toggles: sculptural (gilded piers and a golden helix), a lit beacon after dusk, water down the piers into the center well, and a solar marker (noon shadows of the apex on the solstices and equinox, following the latitude). The spire's piers follow the wall thickness (a slider steps them by Φ), or the spire can be left out for an open court. The center piece (golden sphere, plasma globe or a statue) is scaled to the free cell under the spire, or stands at full size in the open court.
 - **Colonnade infill:** open (as modeled), diamond-lattice metal screens, or solid stone walls up to the lintels.
+- **Pillars and beams:** metal by default, or faced in stone (white marble, granite, travertine, basalt, onyx) in slabs of Φ feet. The spire's cross plates, apex and canopy ribs stay metal.
+- **Upper walkways:** decks on the colonnade beams, on the wall tops, over the lanes or along an outer promenade, reached by stairs (straight flights, or spirals where one fits), with a rim walk and a stair route inside the labyrinth on some plans. Each deck keeps 8′ clear beneath it, and a canopy is trimmed to clear the walkways.
 - **Toggles:** people, labels and dimensions (off by default), plaza trees, and soft-shadow ambient occlusion (heavier on the GPU).
+- **Graphics:** Fast, Balanced or Lifelike, which sets the pixel density, the sun's shadow map, the anti-aliasing and the particle counts for the device in hand. It is a device setting, not part of a saved design.
+- **Marks:** the open-corner mark carries a golden spiral cascade of water by default (a stepped cascade or a dry mark are also choices), and the Phi mark is an obelisk whose gilded tip is its Fibonacci cap. Neither rises above its cap.
 - **Water and fire:** three rills beside the diagonals, a reflecting channel round the plaza, spouts on the parapets, slot drains along the walls, drains round the spire, and torches and floor lights that come on after dusk.
 - **Wind, plasma, planting and statues:** banners on the beams and the spire's cross plates, chimes, plasma globes, hedge and shrub walls, vines and planters, and five-foot statues in the bays.
 - **Center, inlay and plaque:** a 21′ floor inlay in the inner court (seven patterns, or your own image), and an entrance plaque with your own text.
-- **Presets:** Default, Classic · as modeled, Four-sided pyramid, Glass pyramid, Canvas pavilion, Sunken garden and Night fire, plus any design you save in the browser.
+- **Presets:** Default, Classic · as modeled, Four-sided pyramid, Glass pyramid, Canvas pavilion, Sunken garden, Night fire, Courtyard 55′, Garden 21′, Marble colonnade, Golden canvas pyramid, Gondola lake, Museum hall, Stepped pyramid terraces, Climb to the center and Belvedere 89′, plus any design you save in the browser.
 - The page shares its shell with the [Circular Labyrinth](https://sacred-geometry.github.io/circular-labyrinth/), so features port between the two.
 - The title box and the settings bar can each be minimized with their ×.
 - Drag to orbit, right-drag or two fingers to pan, and scroll or pinch to zoom. Esc leaves the walk.
@@ -75,7 +80,7 @@ The [Circular Labyrinth](https://sacred-geometry.github.io/circular-labyrinth/) 
 
 ## Sharing and search
 
-The page carries Open Graph and Twitter card tags with a 1200 × 630 preview (`social/og.png`), a canonical URL, and JSON-LD describing the concept. The preview is a plain render of the default view; regenerate it if the default look changes.
+The page carries a meta description, Open Graph and Twitter card tags with a 1200 × 630 preview (`social/og.png`), a canonical URL, and JSON-LD describing the concept and its sister site. The preview is a plain render of the default view; regenerate it if the default look changes. The meta and JSON-LD text states the default size and the 21′ to 144′ range, so update it if either changes.
 
 ## Repository layout
 

@@ -55,5 +55,5 @@ Note: S26 (stairs, upper walkways, Walk up) is built here first and ported to th
 
 ## Phase 5 · Share and publish
 - [x] S17 README, social preview and SEO pass (Haiku · low)
-- [ ] S17 again: README and SEO after the 6 Dec round, before S18 (Haiku · low)
+- [x] S17 again: README and SEO after the 6 Dec round, before S18 (Haiku · low)
 - [ ] S18 Release v1.0 on GitHub Pages (owner)
