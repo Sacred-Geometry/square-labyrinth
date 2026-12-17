@@ -1204,7 +1204,7 @@ function texPool() {
     for (let i = 0; i < n; i++) {
       const w = new Worker(url);
       w.onmessage = e => { const j = TEXW.jobs.get(e.data.id); if (!j) return; TEXW.jobs.delete(e.data.id); e.data.err ? j.no(new Error(e.data.err)) : j.ok(e.data.r); };
-      w.onerror = e => { e.preventDefault(); TEXW.pool = TEXW.pool.filter(x => x !== w); };
+      w.onerror = e => { e.preventDefault(); TEXW.pool = TEXW.pool.filter(x => x !== w); for (const [id, j] of TEXW.jobs) if (j.w === w) { TEXW.jobs.delete(id); j.no(new Error('texture worker failed')); } };   // a crashed worker's jobs reject, so callers fall back to the page
       TEXW.pool.push(w);
     }
   } catch (e) { TEXW.pool = []; }
@@ -1212,7 +1212,7 @@ function texPool() {
 }
 function texJob(msg) {   // one job (a background texture) on the next worker; rejects where there are none, so the caller draws it on the page
   const pool = texPool(); if (!pool.length) return Promise.reject(new Error('no texture workers'));
-  return new Promise((ok, no) => { const id = TEXW.next++; TEXW.jobs.set(id, { ok, no }); pool[id % pool.length].postMessage({ id, ...msg }); });
+  return new Promise((ok, no) => { const id = TEXW.next++, w = pool[id % pool.length]; TEXW.jobs.set(id, { ok, no, w }); w.postMessage({ id, ...msg }); });
 }
 async function stonePixAsync(p, mode, tile, S, SY) {
   const pool = texPool(); if (!pool.length) return stonePix(p, mode, tile, S, SY);
@@ -1220,7 +1220,7 @@ async function stonePixAsync(p, mode, tile, S, SY) {
   for (let i = 0; i < k; i++) {
     const y0 = i * rows, y1 = Math.min(SY, y0 + rows); if (y0 >= y1) break;
     const id = TEXW.next++;
-    parts.push(new Promise((ok, no) => { TEXW.jobs.set(id, { ok, no }); pool[i].postMessage({ id, a: [p, mode, tile, S, SY, y0, y1] }); }));
+    parts.push(new Promise((ok, no) => { TEXW.jobs.set(id, { ok, no, w: pool[i] }); pool[i].postMessage({ id, a: [p, mode, tile, S, SY, y0, y1] }); }));
   }
   const res = await Promise.all(parts), c = new Uint8ClampedArray(S * SY * 4), b = new Uint8ClampedArray(S * SY * 4);
   let o = 0; for (const r of res) { c.set(r.c, o); b.set(r.b, o); o += r.c.length; }
@@ -1384,7 +1384,7 @@ const makeGrass = () => texOf(drawGrass(cnv(1024)), 18);
 async function grassAsync() {
   const pool = texPool(); if (!pool.length) return makeGrass();
   try {
-    const id = TEXW.next++, bmp = await new Promise((ok, no) => { TEXW.jobs.set(id, { ok, no }); pool[pool.length - 1].postMessage({ id, kind: 'grass' }); });
+    const id = TEXW.next++, bmp = await new Promise((ok, no) => { const w = pool[pool.length - 1]; TEXW.jobs.set(id, { ok, no, w }); w.postMessage({ id, kind: 'grass' }); });
     const c = cnv(1024); c.getContext('2d').drawImage(bmp, 0, 0); bmp.close(); return texOf(c, 18);
   } catch (e) { return makeGrass(); }
 }
