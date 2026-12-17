@@ -1,24 +1,19 @@
-# Handoff · square-labyrinth (15 Dec 2026, after the banner color notes)
+# Handoff · square-labyrinth (17 Dec 2026, after S17 again)
 
 ## State
-`index.html` is the circular's shell with the square: parapets, diagonals, colonnade tiers, styled marks, spire, canopy and program, water and fire, wind, plasma, planting, statues, inlays, images, plaque, banners and upper walkways. Eleven views, nine sheet sections, seventeen presets plus My presets. Site and sun now has a **Background** picker.
+`index.html` is the circular's shell with the square: a golden-ratio monument, 144′ × 144′ × 89′ by default, with a base side from 21′ to 144′ and wall : path set in Form. It has colonnade tiers, an optional spire and canopy (glass or canvas, down to grade), water and fire, wind, plasma, planting, statues, inlays, images, upper walkways with stairs and Walk up, the Marks view (golden spiral cascade, obelisk Phi mark), pillar facing in stone, Graphics (Fast, Balanced, Lifelike) and a Background picker. Thirteen views in the dock, nine sheet sections, the presets and My presets.
 
-## Owner notes, 15 Dec (outside the numbered steps)
-- **Banner color picker**, ported from the Yin Yang Generator: Custom color with a swatch and hex box under Style, kept in the design JSON. Indigo is the default banner color. `colorField()` is meant for reuse: see `AGENTS.md`, "Color picker". Checked headless: pick, type, reload, JSON in and out, an old saved red, no console errors.
-
-## Last step (S30)
-- **Background picker** (ported from the circular, same names): `#background` (City park default · Beach · Mountains · Forest · Desert · Small lake with gondolas · Indoor museum) and `#tSkyline` in Site and sun, `bgNote`. In the design JSON; old designs load as City park, no skyline. Presets Gondola lake and Museum hall.
-- **Fit to the square:** every set keeps its scenery beyond the plaza's half-diagonal (`bgR()`, 165′ at 144′) and its ground has the plaza's square cut out, so a sunken court shows no ground. `bgClear()` keeps trees off the open-corner diagonal and the east and south approach lanes. The lake has a square sheet of water over the floor (`WY` + 0.2) and gondolas along `walkCurves.in`, scaled to the narrowest lane. The beach sea lies north in the local frame.
-- **Museum (D13):** a hall twice the plaza's side with a skylight, a Thinker and benches; the door is in the east wall on the route in. Gallery panels stand 0.16′ off each face of every walled bay, from the cap to the beam's underside, hung with lit pictures. They leave clear what stands in a bay (I16).
-- The City park is now persistent `cityRoot`/`cityNear`; `bgRefit()` rebuilds the other sets when the plaza, floor or route moves. `texJob()` runs `drawBg` in the texture workers.
-- Checked headless (swiftshader): every set, all views in the museum, sunk base, mirror and turn, 21′ side, Plan view, presets, round-trip, Graphics switches. No console errors after one fix (a set freed while `compileAsync` was pending is now disposed afterwards).
-- Outside audit: OpenRouter gave notes that were all undefined-identifier guesses on a partial snippet. NVIDIA returned 502 and a disconnect, so no report.
+## This session (S17 again)
+- Meta, Open Graph, Twitter and JSON-LD text: default size and the 21′–144′ range; "lifelike" dropped from the 3D description.
+- Plan & specs, About: the spire and canopy options, upper walkways, Graphics and Marks.
+- README rewritten for size, wall : path, the new views, facing, walkways, marks, Graphics and the full preset list.
+- `social/og.png` re-rendered headless from the current default (clean, no interface).
+- PR #35 squash-merged to `main` (no CI is configured on the repo). Work was on `claude/sharp-johnson-fsjcvr`, not an `s17-` branch.
 
 ## Known problems
-- Tall museum panels carry one row of pictures at eye height. The distant skyline is barely visible from the aerial view.
-- The circular's `bgGet` has the same `compileAsync`-vs-dispose race; it needs the `S.compiling` fix here ported back.
-- Set builds take 5–15 s on software GL; not timed on a phone.
-- Carried over: Inside the labyrinth greyed at 55′, spiral stairs need about 14′ of rise, the sky fix is unconfirmed on the GPU that showed the problem, branch `s28-marks-obelisk-spiral` is still on the remote.
+- Lifelike people are not built yet (S27). The page's people are still scale figures.
+- The page has no favicon, so each load logs a `/favicon.ico` 404. Harmless; the page itself logs no errors.
+- Carried over: tall museum panels show one row of pictures; the distant skyline is faint from the aerial view; the circular's `bgGet` has the same compile-vs-dispose race; set builds take 5–15 s on software GL; the sky fix is unconfirmed on the GPU that showed the problem.
 
-## Next: S27 lifelike people and visualizer (name change only), then S18 release
-Run the outside audits again before the release.
+## Next: S27 lifelike people and rendering (Sonnet · high)
+Then S18 release. Run the outside audits before the release.
