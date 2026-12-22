@@ -1,5 +1,10 @@
 # Handoff · square-labyrinth (17 Dec 2026, after the S2 outside audit)
 
+## In progress: page audit (22 Dec 2026, branch `claude/project-thread-o4b89e`, draft PR)
+- Done: self-hosted fonts; sheet, toast and walk controls sit above the dock at any height; local seasons south of the equator (`sunDay()`); keyboard orbit (`orbitKey()`), tab arrow keys and focus return; WebGL 2, CDN and no-JavaScript fallbacks (`__labStop`); specs that went stale or misstated a measure; a Φ definition and corrected wording under More.
+- Also: the plaza lamps light at night again (their line had slipped into a comment); solstice marks follow the hemisphere.
+- Left: finish the browser checks (walk, Marks, phone, fallbacks, every preset), then update README and AGENTS.md.
+
 ## State
 `index.html` is the circular's shell with the square: parapets, diagonals, colonnade tiers, styled marks, spire, canopy and program, water and fire, wind, plasma, planting, statues, inlays, images, plaque, banners and upper walkways. Eleven views, nine sheet sections, seventeen presets plus My presets. Site and sun now has a **Background** picker.
 
