@@ -143,6 +143,7 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 a{color:var(--bronze)}
 #walkHud{position:fixed;bottom:var(--dockTop,96px);left:50%;transform:translateX(-50%);padding:10px 14px;display:none;gap:10px;align-items:center;width:min(560px,calc(100% - 32px))}
 #walkHud.on{display:flex}
+@media(min-width:861px){body:has(#sheet:not(.off)) :is(#walkHud,#toast){left:calc(50% - 198px)}}
 #rainHud{position:fixed;top:178px;left:16px;padding:10px 14px;display:none;width:min(420px,calc(100% - 32px));max-height:calc(100vh - 340px);overflow:auto}
 #rainHud.on{display:block}
 #rainHud .rh{display:flex;gap:10px;align-items:center;justify-content:space-between}#rainHud .rh b{font-size:15px}

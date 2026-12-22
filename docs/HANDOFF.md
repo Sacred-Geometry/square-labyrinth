@@ -1,9 +1,10 @@
-# Handoff · square-labyrinth (17 Dec 2026, after the S2 outside audit)
+# Handoff · square-labyrinth (22 Dec 2026, after the page audit)
 
-## In progress: page audit (22 Dec 2026, branch `claude/project-thread-o4b89e`, draft PR)
+## Page audit (22 Dec 2026, outside the numbered steps)
 - Done: self-hosted fonts; sheet, toast and walk controls sit above the dock at any height; local seasons south of the equator (`sunDay()`); keyboard orbit (`orbitKey()`), tab arrow keys and focus return; WebGL 2, CDN and no-JavaScript fallbacks (`__labStop`); specs that went stale or misstated a measure; a Φ definition and corrected wording under More.
 - Also: the plaza lamps light at night again (their line had slipped into a comment); solstice marks follow the hemisphere.
-- Left: finish the browser checks (walk, Marks, phone, fallbacks, every preset), then update README and AGENTS.md.
+- Also: walk controls keep clear of the open sheet; share image redrawn from the current default design.
+- Checked headless (software GL): every preset (no NaN, no console errors), Rain, Marks, walk, phone width, keyboard, design JSON round trip, noon sun at 42° N and 34° S, no WebGL and no JavaScript. Not checked on a real GPU or phone.
 
 ## State
 `index.html` is the circular's shell with the square: parapets, diagonals, colonnade tiers, styled marks, spire, canopy and program, water and fire, wind, plasma, planting, statues, inlays, images, plaque, banners and upper walkways. Eleven views, nine sheet sections, seventeen presets plus My presets. Site and sun now has a **Background** picker.
@@ -27,7 +28,6 @@
 
 ## Known problems
 - Tall museum panels carry one row of pictures at eye height. The distant skyline is barely visible from the aerial view.
-- The circular's `bgGet` has the same `compileAsync`-vs-dispose race; it needs the `S.compiling` fix here ported back.
 - Set builds take 5–15 s on software GL; not timed on a phone.
 - Carried over: Inside the labyrinth greyed at 55′, spiral stairs need about 14′ of rise, the sky fix is unconfirmed on the GPU that showed the problem, branch `s28-marks-obelisk-spiral` is still on the remote.
 
