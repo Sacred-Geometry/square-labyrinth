@@ -58,7 +58,7 @@ The STL is one merged, axis-aligned mesh (2,594 triangles). It was decomposed by
 ## Using the viewer
 
 - **Views:** Aerial, Approach (from the southeast walk, looking up at the monument), **Eye level** (level gaze at 5′-5″ from the same spot), Entrance (on the entrance landing), Center (down on the floor inlay), Plan, Elevation (from the south), **Rain** (under the canopy oculus), **Walk the path**, **Walk up** (a climb of the upper walkways, pausing to look out over the labyrinth) and **Marks** (the open-corner fountain and the Phi mark, framed close). The walks are first-person tours at 5′-5″ eye height with 1×, 4× and 10× speed; Walk the path goes in to the center, pauses to look up the spire, then leaves through the south exit. The views can be linked directly, for example `#walk`, `#up` or `#marks`.
-- **Sun:** time of day from 5 am to 9:30 pm and a season (winter, spring, summer, autumn), in solar time at the latitude chosen in the Design sheet (38° N by default). After sunset the line-point uplights, center light well and plaza lamps come on.
+- **Sun:** time of day from 5 am to 9:30 pm and a season (winter, spring, summer, autumn), in solar time at the latitude chosen in the Design sheet (38° N by default; south of the equator the seasons are the local ones). After sunset the line-point uplights, center light well and plaza lamps come on.
 - **Size and layout:** the base side (21′, 34′, 55′, 61.8′, 89′ or 144′), the wall : path ratio (how the square is shared between the walls, the lanes and the center court), the tier heights, the four-sided or north-and-west colonnades, the base level (raised plinth, flush, low, or sunken), and an exact Φ plan as an alternative to the study model's floor plan.
 - **Design sheet:** presets (Default, plus your own saved in the browser), Copy and Paste JSON, Export PNG; stone, metal and coursing pattern (gold leaf and white marble by default); which way the open corner faces (southeast by default), a mirrored plan, the latitude, and a **Background** (City park by default; beach, mountains, forest, desert, a small lake with gondolas, or an indoor museum whose colonnade bays are hung with painted pictures). Copy design notes puts the current settings and measures on the clipboard.
 - **Canopy and spire:** an optional square pyramid over the whole labyrinth (glass on bronze ribs, or tensioned canvas that can carry on to the ground on its own pitch or the golden pyramid's, with gabled portals over the openings and a gap at the open corner), with an oculus of 144 ÷ Φ⁴ (21′) at the apex. The spire program has four toggles: sculptural (gilded piers and a golden helix), a lit beacon after dusk, water down the piers into the center well, and a solar marker (noon shadows of the apex on the solstices and equinox, following the latitude). The spire's piers follow the wall thickness (a slider steps them by Φ), or the spire can be left out for an open court. The center piece (golden sphere, plasma globe or a statue) is scaled to the free cell under the spire, or stands at full size in the open court.
@@ -75,6 +75,8 @@ The STL is one merged, axis-aligned mesh (2,594 triangles). It was decomposed by
 - The page shares its shell with the [Circular Labyrinth](https://sacred-geometry.github.io/circular-labyrinth/), so features port between the two.
 - The title box and the settings bar can each be minimized with their ×.
 - Drag to orbit, right-drag or two fingers to pan, and scroll or pinch to zoom. Esc leaves the walk.
+- From the keyboard: Tab to the 3D view, then turn it with the arrow keys and zoom with + and −. The sheet's tabs take the arrow keys, Home and End.
+- If the 3D viewer can't start (no WebGL 2, no JavaScript, or the library is blocked), the page shows a picture and the main measures instead.
 
 ## Sister site
 
@@ -92,6 +94,7 @@ README.md         This file
 LICENSE           MIT for the code; the design is CC BY-NC 4.0 (see below)
 AGENTS.md         Notes for coding agents (CLAUDE.md points to it)
 statues/          Three original statue figures as compressed glTF (CC0)
+fonts/            Cinzel and Figtree (Latin subsets) with their OFL texts
 social/og.png     The 1200 × 630 social preview
 tools/            make-statues.mjs, which models the statues (dev only)
 docs/             BUILD-PLAN.md (the step list) and HANDOFF.md (current state)
@@ -99,7 +102,7 @@ docs/             BUILD-PLAN.md (the step list) and HANDOFF.md (current state)
 .github/workflows/unpack-zip.yml   Unpacks an uploaded zip into the repo
 ```
 
-There is no build step. `index.html` loads three.js 0.170.0 from jsDelivr through an import map. All textures (stone, pavers, grass, bark, leaves, metal) are generated procedurally in the browser, so the only binaries are the statue files.
+There is no build step. `index.html` loads three.js 0.170.0 from jsDelivr through an import map. All textures (stone, pavers, grass, bark, leaves, metal) are generated procedurally in the browser, so the only binaries are the statue files, the two typefaces and the preview image.
 
 ## Publishing on GitHub Pages
 
@@ -124,6 +127,7 @@ The v0.1 open questions are answered. The answers arrive with the rebuild on the
 - Concept: *Bronze Square Labyrinth* by Giacomo Aureo, after the Three Wise Men labyrinths.
 - Study model: *89mm Phi Pyramidal Labyrinth* (STL).
 - 3D engine: [three.js](https://threejs.org/) (MIT).
+- Typefaces: Cinzel and Figtree (SIL Open Font License), served from `fonts/`.
 
 ## License
 
