@@ -1,3 +1,5 @@
+<img src="favicon.svg" width="72" height="72" alt="">
+
 # Square Labyrinth
 
 An interactive 3D visualizer for a square labyrinth concept, proposed as a monument for a public park. The default size is **144′ × 144′ × 89′**; the base side can be set anywhere from 21′ to 144′, and the apex and plaza follow the Fibonacci numbers either side of it, so side : apex stays close to Φ. It is developed from the 89 mm *Phi Pyramidal Labyrinth* study model and the [Bronze Square Labyrinth](https://bronzesquare.wixsite.com/labyrinth) concept.
