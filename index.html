@@ -583,6 +583,8 @@ a{color:var(--bronze)}
         <option value="180">South</option><option value="225">Southwest</option><option value="270">West</option><option value="315">Northwest</option>
         <option value="0">North</option><option value="45">Northeast</option><option value="90">East</option><option value="135" selected>Southeast</option>
       </select></label>
+    <div class="hint"><span class="hs">Eight directions here; on a real site, let the land lead.</span><button type="button" class="info" aria-expanded="false" aria-controls="nSiting" aria-label="More about siting the entrance" title="More">ⓘ</button></div>
+    <p class="more" id="nSiting" hidden>The eight compass directions are a starting point. On a real site, the lay of the land and what is already there can also decide where the open corner and the center go: slopes and drainage, existing paths and gates, mature trees, water, rock, buildings, views, and sun and wind. The open corner can face any bearing in between, toward the natural way in. The center can sit on a spot that already draws people, such as a rise, a clearing, a fine tree or the end of a long view.</p>
     <label class="field"><span>First turn</span>
       <select id="mirror">
         <option value="0">Right · as drawn</option>
@@ -5624,6 +5626,7 @@ function updateSpecs() {
     ['Diagonal lanes', dlText(dl) + (dl[0] < 3 ? ', under 36″' : '')],
     ['Parapets', ftin(PY - WY) + ' high (2Φ at every size), ' + ftin(WALL_T) + ' thick' + (WY < 0 ? '; the outer wall rises to the curb, ' + ftin(PT - WY) + ' above the floor' : '')],
     ['Open corner', 'facing ' + o.corner + '; ' + ftin(OPEN1 - OPEN0) + ' openings, in on the ' + o.in + ' side, out on the ' + o.out + '; first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
+    ['Siting', 'set the open corner and the center by the lay of the land and existing features; any bearing works, not only the eight here'],
     ['Open-corner mark', openMarkSpec() + (MARKERS.some(m => m[4] < WY + 0.25) ? '; a step that would fall below the raised floor stands 3″ above it' : '')], ['Phi mark', phiMarkSpec()],
     ['Human scale', 'people, the 5′-5″ eye, steps, ramps, 42″ guards, the plaque, torches, the 36″ of floor round the spire and the 8′ clear in the canvas portals keep their size at every base side'],
     ['Wall-cap pieces', 'globes, bay statues, chimes and planters scale with the wall cap (' + ftin(WALL_T) + '; 3′-2⅞″ on the 144′ model) and are left out where it is under 1′' + (capOn() ? '' : ', as here') + '; statues also need a 2½′ figure'],
