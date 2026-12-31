@@ -1,5 +1,8 @@
 # Handoff · square-labyrinth (22 Dec 2026, after the page audit)
 
+## Siting note (31 Dec 2026, outside the numbered steps)
+- Added: the siting note under Entrance faces and the specs row Siting, also on the circular.
+
 ## Page audit (22 Dec 2026, outside the numbered steps)
 - Done: self-hosted fonts; sheet, toast and walk controls sit above the dock at any height; local seasons south of the equator (`sunDay()`); keyboard orbit (`orbitKey()`), tab arrow keys and focus return; WebGL 2, CDN and no-JavaScript fallbacks (`__labStop`); specs that went stale or misstated a measure; a Φ definition and corrected wording under More.
 - Also: the plaza lamps light at night again (their line had slipped into a comment); solstice marks follow the hemisphere.

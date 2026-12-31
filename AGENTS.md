@@ -105,6 +105,7 @@ The square is rebuilt on the circular's finished page instead of porting feature
 - **Seasons:** `#season` holds the northern day of the year. `sunDay()` turns it to the local season south of the equator (`SOUTH_DAY`). Use `sunDay()` for any sun position, never `+$('#season').value`.
 - **Fallback:** `window.__labStop(why)` (a plain script, so it runs when the module can't) replaces the loader with `social/og.png` and the main measures when WebGL 2 is missing or the CDN fails; `<noscript>` shows the same. Keep both, and the share image, in step with the default design.
 - **Fonts:** Cinzel and Figtree are served from `fonts/` (Latin subsets, OFL texts beside them). No Google Fonts or other third-party font requests.
+- **Siting note** (`nSiting`, a hint under Entrance faces, and the specs row Siting): the eight bearings are a starting point; the lay of the land and existing features can also decide where the open corner and the center go. Same id on both sites; keep the wording in step.
 - **Measures in text** must name what they measure (clear opening or center to center, wall or shrub) and use ≈ where Fibonacci quotients stand for Φ. A change that alters a spec must refresh the specs.
 
 ## Ground rules
