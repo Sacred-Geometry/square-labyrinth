@@ -82,7 +82,7 @@ The [Circular Labyrinth](https://sacred-geometry.github.io/circular-labyrinth/) 
 
 ## Sharing and search
 
-The page carries a meta description, Open Graph and Twitter card tags with a 1200 × 630 preview (`social/og.png`), a canonical URL, and JSON-LD describing the concept and its sister site. The preview is a plain render of the default view; regenerate it if the default look changes. The meta and JSON-LD text states the default size and the 21′ to 144′ range, so update it if either changes.
+The page carries a meta description, Open Graph and Twitter card tags with a 1200 × 630 preview (`social/og.png`), a canonical URL, and JSON-LD describing the concept and its sister site. The preview is a plain render of the default design, a little closer than the opening view; regenerate it if the default look changes, and raise `?v=` on its address in the head. The meta and JSON-LD text states the default size and the 21′ to 144′ range, so update it if either changes.
 
 ## Repository layout
 
